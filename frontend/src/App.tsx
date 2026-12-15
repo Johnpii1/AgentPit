@@ -1,8 +1,27 @@
+import { Routes, Route } from 'react-router-dom'
 
 import HomePage from './pages/HomePage'
+import DashboardPage from './pages/DashboardPage'
+import AgentsPage from './pages/AgentsPage'
+import NewAgentPage from './pages/NewAgentPage'
+import PoliciesPage from './pages/PoliciesPage'
+import SimulationsPage from './pages/SimulationsPage'
+import EvaluationPage from './pages/EvaluationPage'
+import ActivityPage from './pages/ActivityPage'
 
 function App() {
-  return <HomePage />
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/agents" element={<AgentsPage />} />
+      <Route path="/agents/new" element={<NewAgentPage />} />
+      <Route path="/policies" element={<PoliciesPage />} />
+      <Route path="/simulations" element={<SimulationsPage />} />
+      <Route path="/evaluations" element={<EvaluationPage />} />
+      <Route path="/activity" element={<ActivityPage />} />
+    </Routes>
+  )
 }
 
 export default App

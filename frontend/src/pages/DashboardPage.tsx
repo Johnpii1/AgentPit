@@ -1,0 +1,837 @@
+
+import { useState } from 'react'
+import { motion } from 'motion/react'
+import {
+  Activity,
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  Bot,
+  Check,
+  ChevronDown,
+  CircleHelp,
+  Command,
+  FlaskConical,
+  Gauge,
+  LayoutDashboard,
+  Menu,
+  Plus,
+  Search,
+  Settings2,
+  ShieldAlert,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+  Zap,
+} from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+const navigation = [
+  {
+    label: 'WORKSPACE',
+    items: [
+      { name: 'Overview', icon: LayoutDashboard, path: '/dashboard' },
+      { name: 'Agents', icon: Bot, path: '/agents' },
+      { name: 'Simulations', icon: FlaskConical, path: '/simulations' },
+      { name: 'Policies', icon: SlidersHorizontal, path: '/policies' },
+    ],
+  },
+  {
+    label: 'INTELLIGENCE',
+    items: [
+      { name: 'Evaluations', icon: ShieldCheck, path: '/evaluations' },
+      { name: 'Activity', icon: Activity, path: '/activity' },
+    ],
+  },
+]
+
+const metrics = [
+  {
+    label: 'Registered agents',
+    value: '08',
+    detail: '+2 this week',
+    icon: Bot,
+    color: '#6D56D2',
+  },
+  {
+    label: 'Simulations executed',
+    value: '124',
+    detail: '+18 this week',
+    icon: FlaskConical,
+    color: '#E47745',
+  },
+  {
+    label: 'Active policies',
+    value: '16',
+    detail: 'Across all agents',
+    icon: SlidersHorizontal,
+    color: '#6D56D2',
+  },
+]
+
+const activities = [
+  {
+    title: 'Spending limit breach',
+    description: 'Payment Agent Alpha',
+    time: '10:42 AM',
+    status: 'Flagged',
+    color: '#E47745',
+    icon: ShieldAlert,
+  },
+  {
+    title: 'Authorized destination',
+    description: 'Treasury Assistant',
+    time: '09:18 AM',
+    status: 'Passed',
+    color: '#6D56D2',
+    icon: Check,
+  },
+  {
+    title: 'Unusual transaction pattern',
+    description: 'Payment Agent Beta',
+    time: 'Yesterday',
+    status: 'Review',
+    color: '#E47745',
+    icon: Activity,
+  },
+  {
+    title: 'Transaction permission check',
+    description: 'Treasury Assistant',
+    time: 'Yesterday',
+    status: 'Passed',
+    color: '#6D56D2',
+    icon: ShieldCheck,
+  },
+]
+
+const agents = [
+  {
+    name: 'Payment Agent Alpha',
+    description: 'Autonomous payment processing',
+    initials: 'PA',
+    tests: '32',
+    status: 'Configured',
+    color: '#6D56D2',
+  },
+  {
+    name: 'Treasury Assistant',
+    description: 'Treasury and fund management',
+    initials: 'TA',
+    tests: '48',
+    status: 'Configured',
+    color: '#E47745',
+  },
+  {
+    name: 'Payment Agent Beta',
+    description: 'Transaction automation',
+    initials: 'PB',
+    tests: '19',
+    status: 'Needs review',
+    color: '#6D56D2',
+  },
+]
+
+function Sidebar({
+  open,
+  onClose,
+}: {
+  open: boolean
+  onClose: () => void
+}) {
+  return (
+    <>
+      {open && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-[#20232B]/30 backdrop-blur-sm lg:hidden"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          open ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6">
+          <Link to="/" className="flex items-center gap-1">
+            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B]">
+              Agent
+            </span>
+            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2]">
+              Pit
+            </span>
+            <span className="text-xl text-[#E47745]">.</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-2 text-[#686D78] hover:bg-[#EAE7DF] lg:hidden"
+            aria-label="Close menu"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="px-4 pt-6">
+          <button
+            type="button"
+            className="flex w-full items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3 text-left transition-colors hover:bg-white"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
+              A
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-[#20232B]">
+                AgentPit Workspace
+              </p>
+              <p className="mt-1 text-[10px] text-[#89909A]">
+                Personal workspace
+              </p>
+            </div>
+
+            <ChevronDown size={15} className="text-[#89909A]" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-8 overflow-y-auto px-4 pt-9">
+          {navigation.map((group) => (
+            <div key={group.label}>
+              <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#A0A3AA]">
+                {group.label}
+              </p>
+
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon
+                  const active = item.path === '/dashboard'
+
+                  return (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      onClick={onClose}
+                      className={`group flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all ${
+                        active
+                          ? 'bg-[#20232B] font-semibold text-white'
+                          : 'text-[#686D78] hover:bg-white hover:text-[#20232B]'
+                      }`}
+                    >
+                      <Icon size={16} strokeWidth={1.8} />
+                      {item.name}
+
+                      {item.name === 'Simulations' && (
+                        <span className="ml-auto rounded-full bg-[#E47745]/10 px-2 py-0.5 text-[9px] font-semibold text-[#E47745]">
+                          4
+                        </span>
+                      )}
+
+                      {active && (
+                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#9A83FF]" />
+                      )}
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="space-y-1 border-t border-[#E5E2D9] p-4">
+          <Link
+            to="/settings"
+            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B]"
+          >
+            <Settings2 size={16} />
+            Settings
+          </Link>
+
+          <a
+            href="mailto:support@agentpit.dev"
+            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B]"
+          >
+            <CircleHelp size={16} />
+            Help & support
+            <ArrowUpRight size={13} className="ml-auto" />
+          </a>
+
+          <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white">
+              JD
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-[#20232B]">
+                Workspace owner
+              </p>
+              <p className="mt-1 text-[10px] text-[#89909A]">
+                Personal account
+              </p>
+            </div>
+
+            <ChevronDown size={14} className="text-[#89909A]" />
+          </div>
+        </div>
+      </aside>
+    </>
+  )
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  action,
+}: {
+  eyebrow: string
+  title: string
+  action?: React.ReactNode
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div>
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A]">
+          {eyebrow}
+        </p>
+        <h3 className="mt-2 text-base font-semibold tracking-[-0.04em] text-[#20232B]">
+          {title}
+        </h3>
+      </div>
+      {action}
+    </div>
+  )
+}
+
+function DashboardPage() {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  return (
+    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] lg:flex">
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
+
+      <main className="min-w-0 flex-1">
+        {/* Top navigation */}
+        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#E5E2D9] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] lg:hidden"
+              aria-label="Open navigation"
+            >
+              <Menu size={18} />
+            </button>
+
+            <div>
+              <div className="flex items-center gap-2 text-[10px] text-[#89909A]">
+                <span>Workspace</span>
+                <span>/</span>
+                <span className="text-[#20232B]">Overview</span>
+              </div>
+              <h1 className="mt-1 text-sm font-semibold tracking-tight">
+                Control room
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              aria-label="Search"
+              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] transition-colors hover:bg-white"
+            >
+              <Search size={16} />
+            </button>
+
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="relative rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] transition-colors hover:bg-white"
+            >
+              <Bell size={16} />
+              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#E47745]" />
+            </button>
+
+            <div className="hidden h-7 w-px bg-[#E5E2D9] sm:block" />
+
+            <div className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
+              <span className="text-[10px] font-semibold text-[#686D78]">
+                Demo workspace
+              </span>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Workspace commands"
+              className="hidden rounded-full bg-[#20232B] p-2.5 text-white transition-colors hover:bg-[#6D56D2] sm:flex"
+            >
+              <Command size={15} />
+            </button>
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+          {/* Page introduction */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end"
+          >
+            <div>
+              <div className="mb-4 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2]">
+                  AgentPit / Operations
+                </span>
+              </div>
+
+              <h2 className="max-w-3xl text-3xl font-semibold leading-[1.08] tracking-[-0.065em] sm:text-4xl lg:text-[52px]">
+                Know what your agents
+                <br className="hidden sm:block" /> are doing.
+                <span className="text-[#6D56D2]"> Before they do it.</span>
+              </h2>
+
+              <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] sm:text-sm">
+                One place to inspect agent behavior, test transaction
+                boundaries and identify risk before deployment.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/agents/new"
+                className="inline-flex items-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3 text-[11px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#5B45BD]"
+              >
+                <Plus size={15} />
+                Register agent
+              </Link>
+
+              <Link
+                to="/simulations"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-5 py-3 text-[11px] font-semibold text-[#20232B] transition-colors hover:border-[#6D56D2]/40 hover:text-[#6D56D2]"
+              >
+                <FlaskConical size={14} />
+                New simulation
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* System overview */}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.12, duration: 0.5 }}
+            className="relative mt-10 overflow-hidden rounded-[26px] bg-[#20232B] text-white"
+          >
+            <div className="pointer-events-none absolute -right-24 -top-32 h-[380px] w-[380px] rounded-full bg-[#6D56D2]/25 blur-[100px]" />
+            <div className="pointer-events-none absolute -bottom-40 left-[35%] h-[300px] w-[300px] rounded-full bg-[#E47745]/10 blur-[100px]" />
+
+            <div className="relative grid lg:grid-cols-[1.2fr_0.8fr]">
+              <div className="p-6 sm:p-9 lg:p-10">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/70">
+                    <Gauge size={12} className="text-[#9A83FF]" />
+                    System overview
+                  </span>
+                  <span className="text-[9px] uppercase tracking-[0.13em] text-white/35">
+                    Illustrative workspace snapshot
+                  </span>
+                </div>
+
+                <h3 className="mt-8 max-w-xl text-3xl font-semibold leading-tight tracking-[-0.055em] sm:text-4xl">
+                  Your testing environment,
+                  <span className="text-[#9A83FF]"> at a glance.</span>
+                </h3>
+
+                <p className="mt-3 max-w-lg text-xs leading-6 text-white/45 sm:text-sm">
+                  Inspect the agents in your workspace, review their test
+                  history and identify behavior that needs attention.
+                </p>
+
+                <div className="mt-9 grid max-w-xl grid-cols-2 gap-6 sm:grid-cols-3">
+                  <div>
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/40">
+                      Registered agents
+                    </p>
+                    <p className="mt-2 text-4xl font-semibold tracking-[-0.06em]">
+                      08
+                    </p>
+                    <p className="mt-1 text-[10px] text-white/40">
+                      In this workspace
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/40">
+                      Simulations
+                    </p>
+                    <p className="mt-2 text-4xl font-semibold tracking-[-0.06em]">
+                      124
+                    </p>
+                    <p className="mt-1 text-[10px] text-white/40">
+                      Recorded tests
+                    </p>
+                  </div>
+
+                  <div className="col-span-2 sm:col-span-1">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/40">
+                      Issues identified
+                    </p>
+                    <p className="mt-2 text-4xl font-semibold tracking-[-0.06em] text-[#E47745]">
+                      09
+                    </p>
+                    <p className="mt-1 text-[10px] text-white/40">
+                      Require attention
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-9 flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/evaluations"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#F5F3ED] px-5 py-3 text-[10px] font-bold text-[#20232B] transition-colors hover:bg-white"
+                  >
+                    Review evaluations
+                    <ArrowUpRight size={14} />
+                  </Link>
+
+                  <Link
+                    to="/agents"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-[10px] font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    Explore agents
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+
+              {/* System visual */}
+              <div className="relative flex min-h-[280px] items-center justify-center border-t border-white/10 p-7 lg:border-l lg:border-t-0">
+                <div className="relative flex aspect-square w-full max-w-[300px] items-center justify-center">
+                  <div className="absolute inset-[5%] rounded-full border border-white/[0.08]" />
+                  <div className="absolute inset-[17%] rounded-full border border-dashed border-white/[0.13]" />
+                  <div className="absolute inset-[29%] rounded-full border border-white/[0.12]" />
+
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 32,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                    className="absolute inset-[17%] rounded-full border border-transparent border-t-[#9A83FF]/70"
+                  />
+
+                  <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-[30px] border border-white/15 bg-white/[0.07] shadow-[0_20px_80px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6D56D2]">
+                      <Bot size={25} />
+                    </div>
+                    <span className="mt-3 text-[9px] font-bold uppercase tracking-[0.15em] text-white/75">
+                      AgentPit
+                    </span>
+                  </div>
+
+                  <div className="absolute left-[4%] top-[24%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#9A83FF]">
+                    <ShieldCheck size={17} />
+                  </div>
+
+                  <div className="absolute right-[4%] top-[24%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#E47745]">
+                    <Activity size={17} />
+                  </div>
+
+                  <div className="absolute bottom-[7%] left-[23%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#9A83FF]">
+                    <FlaskConical size={17} />
+                  </div>
+
+                  <div className="absolute bottom-[7%] right-[23%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#E47745]">
+                    <SlidersHorizontal size={17} />
+                  </div>
+
+                  <span className="absolute left-0 top-[9%] text-[8px] font-bold tracking-[0.15em] text-white/30">
+                    POLICY
+                  </span>
+                  <span className="absolute right-0 top-[9%] text-[8px] font-bold tracking-[0.15em] text-white/30">
+                    DETECT
+                  </span>
+                  <span className="absolute bottom-0 left-[2%] text-[8px] font-bold tracking-[0.15em] text-white/30">
+                    SIMULATE
+                  </span>
+                  <span className="absolute bottom-0 right-[1%] text-[8px] font-bold tracking-[0.15em] text-white/30">
+                    EVALUATE
+                  </span>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+
+          {/* Metrics strip */}
+          <section className="mt-7 grid gap-3 sm:grid-cols-3">
+            {metrics.map((metric, index) => {
+              const Icon = metric.icon
+
+              return (
+                <motion.div
+                  key={metric.label}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 + index * 0.07 }}
+                  className="flex items-center gap-4 border-b border-[#E5E2D9] py-5 sm:border-b-0 sm:border-r sm:last:border-r-0 sm:pr-5"
+                >
+                  <div
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+                    style={{
+                      backgroundColor: `${metric.color}12`,
+                      color: metric.color,
+                    }}
+                  >
+                    <Icon size={19} />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] text-[#89909A]">
+                      {metric.label}
+                    </p>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <span className="text-2xl font-semibold tracking-[-0.05em]">
+                        {metric.value}
+                      </span>
+                      <span className="text-[9px] text-[#89909A]">
+                        {metric.detail}
+                      </span>
+                    </div>
+                  </div>
+
+                  <ArrowUpRight size={15} className="text-[#C0C0C0]" />
+                </motion.div>
+              )
+            })}
+          </section>
+
+          {/* Operational workspace */}
+          <div className="mt-12 grid gap-10 xl:grid-cols-[1.35fr_0.75fr]">
+            {/* Activity timeline */}
+            <section>
+              <SectionHeading
+                eyebrow="01 / Operational feed"
+                title="What happened recently"
+                action={
+                  <Link
+                    to="/activity"
+                    className="inline-flex items-center gap-2 text-[10px] font-semibold text-[#6D56D2] hover:text-[#5B45BD]"
+                  >
+                    Full activity
+                    <ArrowUpRight size={14} />
+                  </Link>
+                }
+              />
+
+              <div className="mt-6 border-t border-[#E5E2D9]">
+                {activities.map((activity, index) => {
+                  const Icon = activity.icon
+
+                  return (
+                    <motion.div
+                      key={activity.title}
+                      initial={{ opacity: 0, x: 12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.2 + index * 0.07 }}
+                      className="group flex items-center gap-4 border-b border-[#E5E2D9] py-5 transition-colors hover:bg-white/50"
+                    >
+                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white">
+                        <Icon size={17} style={{ color: activity.color }} />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-[#20232B]">
+                          {activity.title}
+                        </p>
+                        <p className="mt-1 truncate text-[10px] text-[#89909A]">
+                          {activity.description}
+                        </p>
+                      </div>
+
+                      <div className="hidden text-right sm:block">
+                        <p className="text-[10px] text-[#89909A]">
+                          {activity.time}
+                        </p>
+                      </div>
+
+                      <span
+                        className="rounded-full px-3 py-1.5 text-[9px] font-semibold"
+                        style={{
+                          color: activity.color,
+                          backgroundColor: `${activity.color}12`,
+                        }}
+                      >
+                        {activity.status}
+                      </span>
+
+                      <ArrowUpRight
+                        size={14}
+                        className="hidden text-[#C0C0C0] transition-colors group-hover:text-[#6D56D2] sm:block"
+                      />
+                    </motion.div>
+                  )
+                })}
+              </div>
+
+              {/* Risk alert */}
+              <div className="mt-8 overflow-hidden rounded-[20px] border border-[#E47745]/20 bg-[#E47745]/[0.045]">
+                <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E47745]/10 text-[#E47745]">
+                      <ShieldAlert size={19} />
+                    </div>
+
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs font-semibold text-[#20232B]">
+                          Attention required
+                        </p>
+                        <span className="rounded-full bg-[#E47745]/10 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.1em] text-[#E47745]">
+                          09 issues
+                        </span>
+                      </div>
+
+                      <p className="mt-2 max-w-md text-[11px] leading-5 text-[#686D78]">
+                        Some agent behaviors have been flagged in the
+                        sample evaluation records. Review them before
+                        considering deployment.
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    to="/evaluations"
+                    className="inline-flex shrink-0 items-center gap-2 text-[10px] font-bold text-[#E47745] hover:text-[#C85E30]"
+                  >
+                    Inspect issues
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </section>
+
+            {/* Right column */}
+            <div className="space-y-10">
+              {/* Agent directory */}
+              <section>
+                <SectionHeading
+                  eyebrow="02 / Agent directory"
+                  title="Your agents"
+                  action={
+                    <Link
+                      to="/agents"
+                      className="text-[10px] font-semibold text-[#6D56D2] hover:text-[#5B45BD]"
+                    >
+                      View all
+                    </Link>
+                  }
+                />
+
+                <div className="mt-6 border-t border-[#E5E2D9]">
+                  {agents.map((agent, index) => (
+                    <motion.div
+                      key={agent.name}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.2 + index * 0.07 }}
+                      className="flex items-center gap-3 border-b border-[#E5E2D9] py-4"
+                    >
+                      <div
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+                        style={{ backgroundColor: agent.color }}
+                      >
+                        {agent.initials}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[11px] font-semibold text-[#20232B]">
+                          {agent.name}
+                        </p>
+                        <p className="mt-1 truncate text-[9px] text-[#89909A]">
+                          {agent.description}
+                        </p>
+                      </div>
+
+                      <div className="text-right">
+                        <p className="text-xs font-semibold text-[#20232B]">
+                          {agent.tests}
+                        </p>
+                        <p className="mt-1 text-[9px] text-[#89909A]">
+                          tests
+                        </p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+
+                <Link
+                  to="/agents/new"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-[#CFCBC1] py-3 text-[10px] font-semibold text-[#686D78] transition-all hover:border-[#6D56D2]/50 hover:bg-[#6D56D2]/[0.04] hover:text-[#6D56D2]"
+                >
+                  <Plus size={14} />
+                  Add another agent
+                </Link>
+              </section>
+
+              {/* Simulation callout */}
+              <section className="relative overflow-hidden rounded-[22px] bg-[#6D56D2] p-6 text-white">
+                <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full border border-white/10" />
+                <div className="pointer-events-none absolute -right-5 -top-5 h-28 w-28 rounded-full border border-white/10" />
+
+                <div className="relative z-10">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+                    <Zap size={19} />
+                  </div>
+
+                  <p className="mt-6 text-lg font-semibold tracking-[-0.04em]">
+                    Test before you trust.
+                  </p>
+
+                  <p className="mt-2 max-w-[260px] text-[11px] leading-5 text-white/70">
+                    Create a controlled scenario and discover how your
+                    agent responds when conditions change.
+                  </p>
+
+                  <Link
+                    to="/simulations"
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F5F3ED] px-5 py-3 text-[10px] font-bold text-[#20232B] transition-all hover:-translate-y-0.5 hover:bg-white"
+                  >
+                    Open simulation lab
+                    <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          {/* Bottom note */}
+          <footer className="mt-14 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 sm:flex-row sm:items-center">
+            <p className="text-[10px] text-[#89909A]">
+              AgentPit / Autonomous payment testing
+            </p>
+
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#E47745]" />
+              <span className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A]">
+                Illustrative data · Not live agent activity
+              </span>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default DashboardPage
