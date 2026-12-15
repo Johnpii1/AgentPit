@@ -20,14 +20,30 @@ function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="relative overflow-hidden border-t border-[#E5E2D9] bg-[#F5F3ED] px-5 pt-20 sm:px-8 lg:px-10">
-      {/* Ambient light */}
-      <div className="pointer-events-none absolute -right-40 top-0 h-[350px] w-[350px] rounded-full bg-[#6D56D2]/[0.07] blur-[120px]" />
-      <div className="pointer-events-none absolute -left-40 bottom-0 h-[300px] w-[300px] rounded-full bg-[#E47745]/[0.06] blur-[120px]" />
+    <footer className="relative isolate overflow-hidden border-t border-[#E5E2D9] bg-[#F5F3ED] px-5 pt-20 sm:px-8 lg:px-10">
+
+      {/* Large Stellar background watermark */}
+      <div className="pointer-events-none absolute -right-24 top-[-100px] -z-10 h-[650px] w-[650px] sm:-right-10 sm:top-[-150px] sm:h-[800px] sm:w-[800px] lg:right-[2%] lg:top-[-230px] lg:h-[950px] lg:w-[950px]">
+        <img
+          src={stellarLogo}
+          alt=""
+          aria-hidden="true"
+          className="h-full w-full object-contain opacity-[0.11] blur-[2px] mix-blend-multiply"
+        />
+      </div>
+
+      {/* Ambient purple and orange lighting */}
+      <div className="pointer-events-none absolute -right-20 top-10 -z-10 h-[450px] w-[450px] rounded-full bg-[#6D56D2]/[0.10] blur-[130px]" />
+
+      <div className="pointer-events-none absolute right-[15%] top-[35%] -z-10 h-[300px] w-[300px] rounded-full bg-[#E47745]/[0.07] blur-[120px]" />
+
+      <div className="pointer-events-none absolute -left-40 bottom-0 -z-10 h-[300px] w-[300px] rounded-full bg-[#6D56D2]/[0.05] blur-[120px]" />
 
       <div className="relative mx-auto max-w-[1440px]">
-        {/* Top footer */}
+
+        {/* Main footer content */}
         <div className="grid gap-16 border-b border-[#E5E2D9] pb-16 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+
           {/* Brand */}
           <div className="max-w-[430px]">
             <Link
@@ -50,11 +66,13 @@ function Footer() {
               <span className="text-[10px] uppercase tracking-[0.15em] text-[#89909A]">
                 Built on
               </span>
+
               <img
                 src={stellarLogo}
                 alt="Stellar"
                 className="h-6 w-6 object-contain opacity-75"
               />
+
               <span className="text-sm font-medium text-[#686D78]">
                 Stellar
               </span>
@@ -75,6 +93,7 @@ function Footer() {
                     className="group inline-flex items-center gap-2 text-sm text-[#686D78] transition-colors hover:text-[#6D56D2]"
                   >
                     {link.label}
+
                     <ArrowUpRight
                       size={13}
                       className="opacity-0 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
@@ -85,7 +104,7 @@ function Footer() {
             </ul>
           </div>
 
-          {/* Resources */}
+          {/* Resources links */}
           <div>
             <h3 className="mb-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#20232B]">
               Resources
@@ -99,6 +118,7 @@ function Footer() {
                     className="group inline-flex items-center gap-2 text-sm text-[#686D78] transition-colors hover:text-[#6D56D2]"
                   >
                     {link.label}
+
                     <ArrowUpRight
                       size={13}
                       className="opacity-0 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
@@ -112,6 +132,7 @@ function Footer() {
 
         {/* Bottom footer */}
         <div className="flex flex-col items-start justify-between gap-5 py-7 sm:flex-row sm:items-center">
+
           <p className="text-xs text-[#89909A]">
             © {year} AgentPit. All rights reserved.
           </p>
@@ -123,7 +144,9 @@ function Footer() {
               aria-hidden="true"
               className="h-5 w-5 object-contain opacity-60"
             />
+
             <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
+
             <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#686D78]">
               Built for the future of AI payments
             </span>

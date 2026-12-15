@@ -6,6 +6,9 @@ import {
   Zap,
   Activity,
   LockKeyhole,
+  Network,
+  CircleDot,
+  Fingerprint,
 } from 'lucide-react'
 import stellarlogo from '../../assets/images/stellar1.png'
 
@@ -13,20 +16,23 @@ const transactionSteps = [
   {
     number: '01',
     label: 'Agent initiates',
-    detail: 'Payment request received',
-    status: 'RECEIVED',
+    detail: 'A payment request enters the testing environment.',
+    status: 'REQUEST',
+    icon: Zap,
   },
   {
     number: '02',
-    label: 'AgentPit validates',
-    detail: 'Rules and permissions checked',
-    status: 'VERIFIED',
+    label: 'AgentPit evaluates',
+    detail: 'Permissions, limits and policies are inspected.',
+    status: 'POLICY CHECK',
+    icon: ShieldCheck,
   },
   {
     number: '03',
-    label: 'Stellar network',
-    detail: 'Payment workflow prepared',
-    status: 'READY',
+    label: 'Stellar connection',
+    detail: 'The payment workflow is prepared for network interaction.',
+    status: 'NETWORK LAYER',
+    icon: Network,
   },
 ]
 
@@ -44,7 +50,7 @@ const capabilities = [
     icon: Activity,
     title: 'Transparent decisions',
     description:
-      'Understand what an agent wants to do, and why it made that decision.',
+      'Inspect what an agent intends to do and understand the decisions behind it.',
     color: '#E47745',
   },
   {
@@ -52,119 +58,158 @@ const capabilities = [
     icon: Zap,
     title: 'Payment-ready workflows',
     description:
-      'Explore autonomous payment experiences designed around Stellar.',
+      'Explore autonomous payment experiences designed around Stellar infrastructure.',
     color: '#9A83FF',
   },
 ]
 
-function TransactionPanel() {
+function NetworkOrb() {
   return (
-    <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#292B35] p-5 sm:p-7">
-      <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#6D56D2]/20 blur-[90px]" />
+    <div className="relative flex h-[230px] w-full items-center justify-center">
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}
+        className="absolute h-[205px] w-[205px] rounded-full border border-white/[0.12]"
+      >
+        <span className="absolute left-1/2 top-[-4px] h-2 w-2 -translate-x-1/2 rounded-full bg-[#9A83FF] shadow-[0_0_18px_#9A83FF]" />
+        <span className="absolute bottom-7 left-2 h-1.5 w-1.5 rounded-full bg-[#E47745]" />
+      </motion.div>
 
-      <div className="relative flex items-center justify-between border-b border-white/10 pb-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6D56D2]/20 text-[#B7A8FF]">
-            <Activity size={18} />
-          </div>
+      <motion.div
+        animate={{ rotate: -360 }}
+        transition={{ duration: 45, repeat: Infinity, ease: 'linear' }}
+        className="absolute h-[155px] w-[155px] rounded-full border border-dashed border-white/[0.16]"
+      >
+        <span className="absolute right-3 top-5 h-2 w-2 rounded-full bg-[#E47745] shadow-[0_0_16px_#E47745]" />
+      </motion.div>
 
-          <div>
-            <p className="text-[10px] font-bold tracking-[0.15em] text-white">
-              PAYMENT PIPELINE
-            </p>
-            <p className="mt-1 text-[9px] text-white/35">
-              Agent transaction lifecycle
-            </p>
-          </div>
-        </div>
+      <motion.div
+        animate={{ y: [0, -7, 0], scale: [1, 1.025, 1] }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        className="relative z-10 flex  items-center justify-center  shadow-[0_20px_70px_rgba(0,0,0,0.2)] backdrop-blur-xl"
+      >
+        <img
+          src={stellarlogo}
+          alt="Stellar"
+          className="h-[68px] w-[68px] object-contain"
+        />
+      </motion.div>
 
-        <div className="flex items-center gap-2 rounded-full border border-[#9A83FF]/20 bg-[#9A83FF]/10 px-3 py-1.5">
-          <motion.span
-            className="h-1.5 w-1.5 rounded-full bg-[#9A83FF]"
-            animate={{ opacity: [1, 0.3, 1] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          />
-          <span className="text-[8px] font-semibold tracking-wider text-[#B7A8FF]">
-            LIVE PREVIEW
-          </span>
-        </div>
+      <div className="absolute left-[7%] top-[28%] flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-2 backdrop-blur-md">
+        <CircleDot size={11} className="text-[#9A83FF]" />
+        <span className="text-[8px] font-semibold tracking-wider text-white/60">
+          NETWORK
+        </span>
       </div>
 
-      <div className="relative py-7">
-        <div className="absolute bottom-12 left-[19px] top-12 w-px bg-gradient-to-b from-[#9A83FF] via-[#E47745] to-[#9A83FF]/20" />
-
-        <div className="space-y-6">
-          {transactionSteps.map((step, index) => (
-            <motion.div
-              key={step.number}
-              initial={{ opacity: 0, x: -12 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.2, duration: 0.5 }}
-              className="relative flex items-center gap-4"
-            >
-              <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#9A83FF]/30 bg-[#353144] text-[10px] font-bold text-[#C8BCFF]">
-                {step.number}
-              </div>
-
-              <div className="min-w-0 flex-1 rounded-xl border border-white/[0.07] bg-white/[0.035] px-4 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-white">
-                    {step.label}
-                  </p>
-                  <span className="text-[8px] font-bold tracking-[0.12em] text-[#B7A8FF]">
-                    {step.status}
-                  </span>
-                </div>
-
-                <p className="mt-1 text-[10px] text-white/40">
-                  {step.detail}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-        <div className="flex items-center gap-2 text-white/45">
-          <LockKeyhole size={13} />
-          <span className="text-[9px]">
-            Controlled payment workflow
-          </span>
-        </div>
-
-        <span className="text-[9px] text-white/30">
-          CONCEPTUAL PREVIEW
+      <div className="absolute bottom-[17%] right-[5%] flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-2 backdrop-blur-md">
+        <Fingerprint size={11} className="text-[#E47745]" />
+        <span className="text-[8px] font-semibold tracking-wider text-white/60">
+          TRUST LAYER
         </span>
       </div>
     </div>
   )
 }
 
-function StellarLogo() {
+function PipelineStep({
+  step,
+  index,
+}: {
+  step: (typeof transactionSteps)[number]
+  index: number
+}) {
+  const Icon = step.icon
+
   return (
     <motion.div
-      animate={{
-        y: [0, -12, 0, -7, 0],
-      }}
-      transition={{
-        duration: 3.5,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      }}
-      whileHover={{
-        scale: 1.12,
-        rotate: 5,
-      }}
-      className="mb-7 flex h-28 w-28 items-center justify-center"
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.15, duration: 0.5 }}
+      className="relative grid grid-cols-[42px_1fr] gap-4"
     >
-      <img
-        src={stellarlogo}
-        alt="Stellar logo"
-        className="h-full w-full object-contain"
-      />
+      <div className="relative z-10 flex h-[42px] w-[42px] items-center justify-center rounded-2xl border border-[#9A83FF]/25 bg-[#6D56D2]/15 text-[#B7A8FF]">
+        <Icon size={17} />
+      </div>
+
+      <div className="min-w-0 border-b border-white/[0.08] pb-5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-semibold text-white">
+            {step.label}
+          </h4>
+          <span className="text-[8px] font-bold tracking-[0.14em] text-[#B7A8FF]">
+            {step.status}
+          </span>
+        </div>
+        <p className="max-w-sm text-[11px] leading-5 text-white/40">
+          {step.detail}
+        </p>
+      </div>
     </motion.div>
+  )
+}
+
+function TransactionPanel() {
+  return (
+    <div className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#292B35] p-6 sm:p-8 lg:p-9">
+      <div className="absolute -right-24 -top-24 h-[300px] w-[300px] rounded-full bg-[#6D56D2]/20 blur-[100px]" />
+      <div className="absolute -bottom-32 -left-20 h-[250px] w-[250px] rounded-full bg-[#E47745]/10 blur-[90px]" />
+
+      <div className="relative mb-9 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="mb-2 flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#9A83FF]" />
+            <span className="text-[9px] font-bold tracking-[0.2em] text-[#B7A8FF]">
+              SYSTEM ARCHITECTURE
+            </span>
+          </div>
+          <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+            From agent intent to network.
+          </h3>
+        </div>
+
+        <div className="rounded-full border border-[#9A83FF]/20 bg-[#9A83FF]/10 px-3 py-2">
+          <span className="text-[8px] font-bold tracking-[0.15em] text-[#B7A8FF]">
+            CONCEPTUAL MODEL
+          </span>
+        </div>
+      </div>
+
+      <div className="relative">
+        <div className="absolute bottom-10 left-[20px] top-5 w-px bg-gradient-to-b from-[#9A83FF] via-[#E47745] to-white/10" />
+
+        <div className="space-y-6">
+          {transactionSteps.map((step, index) => (
+            <PipelineStep
+              key={step.number}
+              step={step}
+              index={index}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="relative mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E47745]/10 text-[#E47745]">
+            <LockKeyhole size={14} />
+          </div>
+          <div>
+            <p className="text-[10px] font-semibold text-white">
+              Inspect before execution
+            </p>
+            <p className="mt-1 text-[9px] text-white/35">
+              Testing workflow illustration
+            </p>
+          </div>
+        </div>
+
+        <span className="text-[8px] font-bold tracking-[0.13em] text-white/30">
+          NOT A LIVE PAYMENT
+        </span>
+      </div>
+    </div>
   )
 }
 
@@ -172,129 +217,172 @@ function Stellar() {
   return (
     <section
       id="stellar"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-16 sm:px-8 lg:py-20"
+      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-20 sm:px-8 lg:py-28"
     >
       <div className="relative mx-auto max-w-[1440px]">
-        {/* Editorial heading */}
-        <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div className="mb-14 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
-            <div className="mb-5 flex items-center gap-3">
+            <div className="mb-6 flex items-center gap-3">
               <span className="h-px w-8 bg-[#6D56D2]" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2]">
-                Infrastructure partnership
+              <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#6D56D2]">
+                The network behind the experience
               </span>
             </div>
 
             <motion.h2
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7 }}
-              className="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-[#20232B] sm:text-5xl lg:text-[68px]"
+              className="max-w-4xl text-[42px] font-semibold leading-[0.98] tracking-[-0.065em] text-[#20232B] sm:text-6xl lg:text-[76px]"
             >
-              Autonomous money needs
-              <span className="text-[#6D56D2]"> trusted rails.</span>
+              Autonomous agents.
+              <br />
+              <span className="text-[#6D56D2]">
+                A network built for payments.
+              </span>
             </motion.h2>
           </div>
 
-          <p className="max-w-sm text-sm leading-6 text-[#686D78] sm:pb-1">
-            AgentPit explores how AI agents can interact with payment
-            infrastructure through controlled, inspectable workflows
-            built with Stellar in mind.
-          </p>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="max-w-md text-sm leading-7 text-[#686D78] lg:justify-self-end lg:pb-2"
+          >
+            AgentPit explores how autonomous agents can interact with payment
+            infrastructure through controlled, inspectable workflows designed
+            with the Stellar ecosystem in mind.
+          </motion.p>
         </div>
 
-        {/* Main feature composition */}
-        <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
-          {/* Clean Stellar identity panel */}
-          <div className="relative flex min-h-[310px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#20232B] p-6 sm:p-8">
-            <div className="relative flex items-center justify-between">
-              <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/40">
+        <div className="grid gap-5 lg:grid-cols-[0.82fr_1.18fr]">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="relative flex min-h-[490px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#20232B] p-6 sm:p-9"
+          >
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(109,86,210,0.22),transparent_48%)]" />
+
+            <div className="relative flex items-center justify-between gap-3">
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/40">
                 Network foundation
               </span>
-
-              <span className="rounded-full border border-white/10 px-3 py-1.5 text-[8px] text-white/50">
+              <span className="rounded-full border border-white/10 px-3 py-2 text-[8px] font-semibold tracking-wider text-white/50">
                 STELLAR ECOSYSTEM
               </span>
             </div>
 
-            <div className="relative mt-8">
-              <StellarLogo />
+            <div className="relative flex flex-1 flex-col justify-center">
+              <NetworkOrb />
 
-              <h3 className="text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">
-                Built around
-                <span className="block text-[#B7A8FF]">
-                  Stellar.
-                </span>
-              </h3>
+              <div className="mt-2">
+                <p className="mb-3 text-[9px] font-bold tracking-[0.2em] text-[#E47745]">
+                  AGENTPIT × STELLAR
+                </p>
 
-              <p className="mt-3 max-w-xs text-xs leading-6 text-white/45">
-                Exploring the next generation of autonomous payment
-                experiences on blockchain infrastructure.
-              </p>
+                <h3 className="text-4xl font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-5xl">
+                  Built around
+                  <span className="block text-[#B7A8FF]">Stellar.</span>
+                </h3>
+
+                <p className="mt-4 max-w-sm text-xs leading-6 text-white/45">
+                  Exploring the future of autonomous payments with a network
+                  designed for moving value.
+                </p>
+              </div>
             </div>
 
-            <div className="relative mt-8 flex items-center justify-between border-t border-white/10 pt-4">
+            <div className="relative flex items-center justify-between border-t border-white/10 pt-5">
               <span className="text-[9px] text-white/40">
-                AgentPit × Stellar
+                PAYMENT INFRASTRUCTURE
               </span>
-              <ArrowUpRight size={16} className="text-[#B7A8FF]" />
+              <ArrowUpRight size={17} className="text-[#B7A8FF]" />
             </div>
-          </div>
+          </motion.div>
 
           <TransactionPanel />
         </div>
 
-        {/* Capability list */}
-        <div className="mt-10 grid gap-6 border-t border-[#DCD9D0] pt-7 sm:grid-cols-3 sm:gap-8">
-          {capabilities.map((item, index) => {
-            const Icon = item.icon
+        <div className="mt-16">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2]">
+                What this enables
+              </p>
+              <h3 className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-[#20232B] sm:text-3xl">
+                Designed for agentic payments.
+              </h3>
+            </div>
 
-            return (
-              <motion.div
-                key={item.number}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.12, duration: 0.5 }}
-                className="group"
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  <div
-                    className="flex h-9 w-9 items-center justify-center rounded-xl"
-                    style={{
-                      backgroundColor: `${item.color}15`,
-                      color: item.color,
-                    }}
-                  >
-                    <Icon size={17} />
+            <span className="text-[9px] font-medium tracking-wider text-[#A6A49D]">
+              THREE CORE CAPABILITIES
+            </span>
+          </div>
+
+          <div className="grid border-y border-[#DCD9D0] sm:grid-cols-3 sm:divide-x sm:divide-[#DCD9D0]">
+            {capabilities.map((item, index) => {
+              const Icon = item.icon
+
+              return (
+                <motion.div
+                  key={item.number}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.12, duration: 0.5 }}
+                  className="group relative py-7 sm:px-6 lg:px-8"
+                >
+                  <div className="mb-7 flex items-center justify-between">
+                    <div
+                      className="flex h-11 w-11 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:-translate-y-1"
+                      style={{
+                        backgroundColor: `${item.color}15`,
+                        color: item.color,
+                      }}
+                    >
+                      <Icon size={19} />
+                    </div>
+
+                    <span className="text-[9px] font-bold tracking-[0.15em] text-[#A6A49D]">
+                      {item.number}
+                    </span>
                   </div>
 
-                  <span className="text-[9px] font-semibold tracking-[0.15em] text-[#A6A49D]">
-                    {item.number}
-                  </span>
-                </div>
+                  <h4 className="text-base font-semibold tracking-tight text-[#20232B]">
+                    {item.title}
+                  </h4>
 
-                <h3 className="text-sm font-semibold text-[#20232B]">
-                  {item.title}
-                </h3>
+                  <p className="mt-3 max-w-xs text-xs leading-6 text-[#686D78]">
+                    {item.description}
+                  </p>
 
-                <p className="mt-2 max-w-xs text-xs leading-5 text-[#686D78]">
-                  {item.description}
-                </p>
-              </motion.div>
-            )
-          })}
+                  <div
+                    className="mt-6 h-[2px] w-8 transition-all duration-500 group-hover:w-16"
+                    style={{ backgroundColor: item.color }}
+                  />
+                </motion.div>
+              )
+            })}
+          </div>
         </div>
 
-        {/* Closing CTA */}
-        <div className="mt-9 flex flex-col justify-between gap-4 border-t border-[#DCD9D0] pt-6 sm:flex-row sm:items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="mt-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-center"
+        >
           <div>
-            <p className="text-base font-semibold tracking-tight text-[#20232B] sm:text-lg">
+            <h3 className="text-xl font-semibold tracking-[-0.04em] text-[#20232B] sm:text-2xl">
               Test the intelligence behind every payment.
-            </p>
-            <p className="mt-1 text-xs text-[#686D78]">
-              Before an autonomous agent gets the green light.
+            </h3>
+            <p className="mt-2 text-xs text-[#686D78]">
+              Prove the behaviour before trusting the execution.
             </p>
           </div>
 
@@ -302,15 +390,15 @@ function Stellar() {
             href="https://stellar.org/"
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex w-fit items-center gap-3 rounded-full bg-[#20232B] px-5 py-3 text-xs font-semibold text-white transition-all duration-300 hover:bg-[#6D56D2]"
+            className="group inline-flex w-fit items-center gap-4 rounded-full bg-[#20232B] px-6 py-4 text-xs font-semibold text-white transition-all duration-300 hover:bg-[#6D56D2]"
           >
             Explore Stellar
             <ArrowUpRight
-              size={15}
-              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              size={16}
+              className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
             />
           </a>
-        </div>
+        </motion.div>
       </div>
     </section>
   )
