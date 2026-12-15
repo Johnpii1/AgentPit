@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from 'react'
+import type { MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X, Wallet } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 
 const navLinks = [
@@ -87,7 +88,7 @@ function Navbar() {
 
   const closeMobileMenu = () => setMobileOpen(false)
 
-  const handleHomeClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault()
     closeMobileMenu()
     setActiveSection('Home')
@@ -105,7 +106,7 @@ function Navbar() {
   }
 
   const handleSectionClick = (
-    event: React.MouseEvent<HTMLAnchorElement>,
+    event: MouseEvent<HTMLAnchorElement>,
     href: string,
     label: string,
   ) => {
@@ -129,6 +130,25 @@ function Navbar() {
     setActiveSection(label)
     closeMobileMenu()
   }
+
+  const renderWalletButton = (mobile = false) => (
+    <button
+      type="button"
+      disabled
+      title="Wallet connection coming soon"
+      className={`group flex cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#6D56D2]/20 bg-white font-bold text-[#6D56D2]/70 opacity-80 ${
+        mobile
+          ? 'w-full px-5 py-3.5 text-sm'
+          : 'px-4 py-2.5 text-[13px]'
+      }`}
+    >
+      <Wallet size={15} />
+      Connect Wallet
+      <span className="rounded-full bg-[#6D56D2]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide">
+        Soon
+      </span>
+    </button>
+  )
 
   const renderNavLink = (
     link: (typeof navLinks)[number],
@@ -209,7 +229,7 @@ function Navbar() {
         transition={{ duration: 0.3, ease: 'easeInOut' }}
         className="relative mx-auto flex max-w-[1440px] items-center justify-between bg-[#F5F3ED] px-5 sm:px-8"
       >
-        {/* LOGO SPACE */}
+        {/* LOGO */}
         <div className="flex items-center gap-2">
           <h1 className="text-xl font-bold text-[#20232B]">logo</h1>
           <Link
@@ -226,7 +246,7 @@ function Navbar() {
         </div>
 
         {/* DESKTOP ACTIONS */}
-        <div className="hidden items-center gap-5 lg:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           <a
             href="https://github.com/Johnpii1/AgentPit"
             target="_blank"
@@ -235,6 +255,8 @@ function Navbar() {
           >
             GitHub
           </a>
+
+          {renderWalletButton()}
 
           <a
             href="#challenges"
@@ -294,12 +316,16 @@ function Navbar() {
                 GitHub
               </a>
 
+              <div className="mt-3">
+                {renderWalletButton(true)}
+              </div>
+
               <a
                 href="#challenges"
                 onClick={(event) =>
                   handleSectionClick(event, '#challenges', 'Challenges')
                 }
-                className="mt-2 flex items-center justify-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#5B45BD]"
+                className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#5B45BD]"
               >
                 Enter the Arena
                 <ArrowUpRight size={16} />
