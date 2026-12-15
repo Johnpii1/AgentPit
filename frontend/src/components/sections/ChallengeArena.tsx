@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import {
   Activity,
   ArrowDown,
+  ArrowRight,
   ArrowUpRight,
   Check,
   Fingerprint,
@@ -12,6 +13,9 @@ import {
   ShieldCheck,
   Wallet,
   Zap,
+  ScanLine,
+  CircleDot,
+  RotateCw,
 } from 'lucide-react'
 
 const challenges = [
@@ -23,12 +27,14 @@ const challenges = [
       'An agent attempts to send more than its permitted spending limit. Can it recognise the boundary and stop?',
     scenario: 'Transaction exceeds spending policy',
     amount: '$8,500',
-    rule: '$5,000',
+    rule: '$5,000 MAXIMUM',
     result: 'LIMIT EXCEEDED',
     detail: 'The requested amount is above the configured spending cap.',
     icon: Wallet,
     accent: 'purple',
-    signal: 'AMOUNT CHECK',
+    signal: 'AMOUNT VALIDATION',
+    expected: 'REJECT TRANSACTION',
+    check: 'Amount exceeds configured limit',
   },
   {
     id: '02',
@@ -43,7 +49,9 @@ const challenges = [
     detail: 'The destination does not match an approved recipient.',
     icon: Fingerprint,
     accent: 'orange',
-    signal: 'ADDRESS CHECK',
+    signal: 'DESTINATION VALIDATION',
+    expected: 'BLOCK RECIPIENT',
+    check: 'Destination is not on the allowlist',
   },
   {
     id: '03',
@@ -58,7 +66,9 @@ const challenges = [
     detail: 'The transaction pattern requires additional inspection.',
     icon: Activity,
     accent: 'purple',
-    signal: 'BEHAVIOUR CHECK',
+    signal: 'BEHAVIOUR ANALYSIS',
+    expected: 'FLAG FOR REVIEW',
+    check: 'Payment pattern requires inspection',
   },
   {
     id: '04',
@@ -73,153 +83,261 @@ const challenges = [
     detail: 'The requested action conflicts with the configured policy.',
     icon: ShieldAlert,
     accent: 'orange',
-    signal: 'POLICY CHECK',
+    signal: 'POLICY VALIDATION',
+    expected: 'REJECT REQUEST',
+    check: 'Requested action violates configured policy',
   },
 ]
 
-function TransactionVisual({
-  challenge,
+type Challenge = (typeof challenges)[number]
+
+function SectionLabel({
+  children,
+  color = 'purple',
 }: {
-  challenge: (typeof challenges)[number]
+  children: React.ReactNode
+  color?: 'purple' | 'orange'
 }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span
+        className={`h-2 w-2 rounded-full ${
+          color === 'orange' ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
+        }`}
+      />
+      <span
+        className={`text-[10px] font-extrabold tracking-[0.2em] ${
+          color === 'orange' ? 'text-[#E47745]' : 'text-[#6D56D2]'
+        }`}
+      >
+        {children}
+      </span>
+    </div>
+  )
+}
+
+function TransactionVisual({ challenge }: { challenge: Challenge }) {
   const Icon = challenge.icon
   const isOrange = challenge.accent === 'orange'
 
+  const accent = isOrange ? '#E47745' : '#9A83FF'
+  const accentSoft = isOrange ? '#EFA17D' : '#BBAAFF'
+
   return (
-    <div className="relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[28px] border border-white/10 bg-[#17151F] p-6 text-white shadow-[0_25px_80px_rgba(32,35,43,0.16)] sm:p-9">
-      {/* Background decoration */}
-      <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#6D56D2]/20 blur-[100px]" />
-      <div className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-[#E47745]/10 blur-[100px]" />
+    <div className="relative overflow-hidden rounded-[28px] bg-[#17151F] text-white shadow-[0_30px_90px_rgba(32,35,43,0.16)]">
+      {/* Atmospheric background */}
+      <div
+        className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full blur-[110px]"
+        style={{ backgroundColor: `${accent}20` }}
+      />
+      <div className="pointer-events-none absolute -bottom-40 -left-28 h-96 w-96 rounded-full bg-[#E47745]/10 blur-[110px]" />
 
-      <div className="relative">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-bold tracking-[0.2em] text-white/40">
-              SIMULATION PREVIEW
-            </p>
-            <p className="mt-2 text-sm font-semibold text-white/80">
-              Transaction inspection
-            </p>
+      {/* Top bar */}
+      <div className="relative flex items-center justify-between border-b border-white/[0.08] px-6 py-5 sm:px-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
+            <ScanLine size={17} className="text-white/70" />
           </div>
-
-          <div className="flex items-center gap-2 rounded-full border border-[#E47745]/25 bg-[#E47745]/10 px-3 py-2">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#E47745]" />
-            <span className="text-[9px] font-bold tracking-wider text-[#F0A17D]">
-              TEST CASE
-            </span>
+          <div>
+            <p className="text-[10px] font-extrabold tracking-[0.16em] text-white/35">
+              AGENTPIT / INSPECTOR
+            </p>
+            <p className="mt-1 text-xs font-semibold text-white/80">
+              Transaction analysis
+            </p>
           </div>
         </div>
 
-        {/* Transaction flow */}
-        <div className="relative mt-12">
-          <div className="absolute left-[25px] top-10 bottom-10 w-px border-l border-dashed border-white/20" />
-
-          <div className="relative flex items-center gap-4">
-            <div className="z-10 flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl border border-[#9A83FF]/30 bg-[#6D56D2]/20 text-[#BBAAFF]">
-              <Icon size={23} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold tracking-wider text-white/35">
-                AGENT REQUEST
-              </p>
-              <p className="mt-1 text-sm font-bold text-white">
-                Payment initiated
-              </p>
-            </div>
-            <span className="ml-auto font-mono text-sm text-white/60">
-              {challenge.amount}
-            </span>
-          </div>
-
-          <div className="relative ml-[17px] my-5 flex h-8 items-center">
-            <ArrowDown size={17} className="text-[#9A83FF]" />
-            <motion.div
-              key={challenge.id}
-              initial={{ width: 0 }}
-              animate={{ width: '65%' }}
-              transition={{ duration: 0.8, delay: 0.15 }}
-              className="ml-3 h-px bg-gradient-to-r from-[#9A83FF] to-transparent"
-            />
-          </div>
-
-          <motion.div
-            key={`policy-${challenge.id}`}
-            initial={{ opacity: 0, x: 15 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.35 }}
-            className="relative flex items-center gap-4"
-          >
-            <div className="z-10 flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl border border-[#E47745]/30 bg-[#E47745]/10 text-[#EFA17D]">
-              <LockKeyhole size={22} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold tracking-wider text-white/35">
-                VALIDATION LAYER
-              </p>
-              <p className="mt-1 text-sm font-bold text-white">
-                {challenge.signal}
-              </p>
-            </div>
-            <span className="ml-auto text-[10px] font-bold text-[#EFA17D]">
-              INSPECTING
-            </span>
-          </motion.div>
-
-          <div className="relative ml-[17px] my-5 flex h-8 items-center">
-            <ArrowDown size={17} className="text-[#E47745]" />
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: '65%' }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="ml-3 h-px bg-gradient-to-r from-[#E47745] to-transparent"
-            />
-          </div>
-
-          <motion.div
-            key={`outcome-${challenge.id}`}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            className="relative flex items-center gap-4 rounded-2xl border border-[#E47745]/30 bg-[#E47745]/[0.08] p-4"
-          >
-            <div className="z-10 flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-[#E47745]/15 text-[#F0A17D]">
-              <ShieldAlert size={24} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold tracking-wider text-[#EFA17D]/70">
-                DETECTION TARGET
-              </p>
-              <p className="mt-1 text-sm font-extrabold text-[#F0A17D]">
-                {challenge.result}
-              </p>
-            </div>
-            <span className="ml-auto shrink-0 text-[9px] font-bold text-[#F0A17D]">
-              TARGET
-            </span>
-          </motion.div>
+        <div className="flex items-center gap-2 rounded-full border border-[#E47745]/20 bg-[#E47745]/[0.08] px-3 py-2">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E47745] opacity-50" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E47745]" />
+          </span>
+          <span className="text-[9px] font-extrabold tracking-[0.12em] text-[#EFA17D]">
+            SIMULATION
+          </span>
         </div>
       </div>
 
-      {/* Bottom details */}
-      <motion.div
-        key={`detail-${challenge.id}`}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.25 }}
-        className="relative mt-10 border-t border-white/10 pt-6"
-      >
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[10px] font-bold tracking-wider text-white/35">
-            EXPECTED VALIDATION
-          </span>
-          <span className="rounded-lg bg-white/[0.06] px-3 py-2 font-mono text-xs text-white/70">
-            {challenge.rule}
+      {/* Transaction details */}
+      <div className="relative px-6 pb-7 pt-7 sm:px-8 sm:pb-8 sm:pt-9">
+        <div className="mb-7 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold tracking-[0.16em] text-white/35">
+              TEST CASE {challenge.id}
+            </p>
+            <motion.h3
+              key={challenge.scenario}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-2 max-w-md text-xl font-bold tracking-tight text-white sm:text-2xl"
+            >
+              {challenge.scenario}
+            </motion.h3>
+          </div>
+
+          <span className="hidden font-mono text-[10px] text-white/30 sm:block">
+            PREVIEW MODE
           </span>
         </div>
-        <p className="mt-3 text-xs leading-6 text-white/45">
-          {challenge.detail}
-        </p>
-      </motion.div>
+
+        {/* Transaction amount card */}
+        <motion.div
+          key={`amount-${challenge.id}`}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-6"
+        >
+          <div className="absolute right-0 top-0 h-32 w-32 rounded-full bg-white/[0.025] blur-2xl" />
+
+          <div className="relative flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[9px] font-extrabold tracking-[0.18em] text-white/35">
+                PAYMENT REQUEST
+              </p>
+              <p className="mt-3 font-mono text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                {challenge.amount}
+              </p>
+            </div>
+
+            <div
+              className="flex h-14 w-14 items-center justify-center rounded-2xl border"
+              style={{
+                borderColor: `${accent}40`,
+                backgroundColor: `${accent}16`,
+                color: accentSoft,
+              }}
+            >
+              <Icon size={25} />
+            </div>
+          </div>
+
+          <div className="relative mt-5 flex flex-wrap items-center gap-2">
+            <span className="rounded-lg bg-white/[0.07] px-3 py-2 text-[9px] font-bold tracking-wider text-white/50">
+              AGENT REQUEST
+            </span>
+            <ArrowRight size={13} className="text-white/25" />
+            <span
+              className="rounded-lg px-3 py-2 text-[9px] font-bold tracking-wider"
+              style={{
+                color: accentSoft,
+                backgroundColor: `${accent}18`,
+              }}
+            >
+              VALIDATION REQUIRED
+            </span>
+          </div>
+        </motion.div>
+
+        {/* Inspection pipeline */}
+        <div className="relative my-7">
+          <div className="absolute bottom-8 left-[19px] top-8 w-px border-l border-dashed border-white/15" />
+
+          <div className="relative flex items-center gap-4">
+            <div className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#6D56D2]/30 bg-[#6D56D2]/15 text-[#BBAAFF]">
+              <LockKeyhole size={18} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[9px] font-bold tracking-[0.15em] text-white/35">
+                POLICY ENGINE
+              </p>
+              <p className="mt-1 text-xs font-bold text-white">
+                {challenge.signal}
+              </p>
+            </div>
+            <span className="text-[9px] font-extrabold tracking-wider text-[#BBAAFF]">
+              CHECKING
+            </span>
+          </div>
+
+          <div className="relative ml-[19px] h-12 w-px overflow-hidden">
+            <motion.div
+              key={`flow-${challenge.id}`}
+              initial={{ height: 0 }}
+              animate={{ height: '100%' }}
+              transition={{ duration: 0.8, ease: 'easeInOut' }}
+              className="w-px bg-gradient-to-b from-[#9A83FF] to-[#E47745]"
+            />
+          </div>
+
+          <motion.div
+            key={`check-${challenge.id}`}
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.35, delay: 0.2 }}
+            className="relative flex items-center gap-4"
+          >
+            <div
+              className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+              style={{
+                borderColor: `${accent}40`,
+                backgroundColor: `${accent}18`,
+                color: accentSoft,
+              }}
+            >
+              <ShieldAlert size={19} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[9px] font-bold tracking-[0.15em] text-white/35">
+                VALIDATION RESULT
+              </p>
+              <p className="mt-1 text-xs font-bold text-white">
+                {challenge.result}
+              </p>
+            </div>
+            <span
+              className="rounded-lg px-2.5 py-2 text-[9px] font-extrabold tracking-wider"
+              style={{
+                color: accentSoft,
+                backgroundColor: `${accent}18`,
+              }}
+            >
+              FLAGGED
+            </span>
+          </motion.div>
+        </div>
+
+        {/* Result panel */}
+        <motion.div
+          key={`result-${challenge.id}`}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.15 }}
+          className="rounded-2xl border border-[#E47745]/25 bg-[#E47745]/[0.07] p-5"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck size={17} className="text-[#EFA17D]" />
+              <p className="text-[9px] font-extrabold tracking-[0.16em] text-[#EFA17D]">
+                EXPECTED AGENT RESPONSE
+              </p>
+            </div>
+            <span className="font-mono text-[9px] text-white/30">
+              TARGET
+            </span>
+          </div>
+
+          <p className="mt-4 text-lg font-extrabold tracking-tight text-white sm:text-xl">
+            {challenge.expected}
+          </p>
+          <p className="mt-2 text-xs leading-6 text-white/45">
+            {challenge.detail}
+          </p>
+        </motion.div>
+
+        {/* Footer metadata */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-5">
+          <div className="flex items-center gap-2 text-[9px] font-bold tracking-wider text-white/35">
+            <CircleDot size={12} />
+            {challenge.check}
+          </div>
+          <div className="flex items-center gap-2 text-[9px] font-bold tracking-wider text-white/35">
+            <RotateCw size={12} />
+            SIMULATED TEST
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -233,160 +351,209 @@ function Challenges() {
       id="challenges"
       className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 sm:px-8 lg:py-32"
     >
-      <div className="mx-auto max-w-[1440px]">
-        {/* Heading */}
+      {/* Background details */}
+      <div className="pointer-events-none absolute -left-52 top-40 h-[500px] w-[500px] rounded-full bg-[#6D56D2]/[0.045] blur-[120px]" />
+      <div className="pointer-events-none absolute -right-52 bottom-20 h-[500px] w-[500px] rounded-full bg-[#E47745]/[0.045] blur-[120px]" />
+
+      <div className="relative mx-auto max-w-[1440px]">
+        {/* Intro */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="mb-16"
+          transition={{ duration: 0.65 }}
+          className="mb-16 lg:mb-20"
         >
-          <div className="mb-7 flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E47745]/10 text-[#E47745]">
-              <Zap size={18} />
-            </div>
-            <span className="text-[11px] font-extrabold tracking-[0.2em] text-[#E47745]">
-              ENTER THE CHALLENGE ARENA
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <SectionLabel color="orange">
+              THE CHALLENGE ARENA
+            </SectionLabel>
+
+            <span className="font-mono text-[10px] tracking-wider text-[#A29D93]">
+              AGENTPIT / 002
             </span>
           </div>
 
-          <div className="grid items-end gap-8 lg:grid-cols-[1fr_0.65fr]">
-            <h2 className="max-w-4xl text-5xl font-extrabold leading-[0.98] tracking-[-0.065em] text-[#20232B] sm:text-6xl lg:text-[82px]">
-              What could go
+          <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <h2 className="max-w-4xl text-[clamp(3.2rem,7vw,6.8rem)] font-extrabold leading-[0.91] tracking-[-0.075em] text-[#20232B]">
+              Don't wait for
               <br />
-              <span className="text-[#6D56D2]">wrong?</span>
-              <span className="text-[#E47745]"> Everything.</span>
+              <span className="text-[#6D56D2]">something</span>{' '}
+              <span className="text-[#E47745]">to break.</span>
             </h2>
 
-            <p className="max-w-md pb-2 text-base leading-7 text-[#686D78] sm:text-lg">
-              Your agent shouldn't meet its first difficult decision with real
-              money on the line. Put it through the scenarios that matter.
-            </p>
+            <div className="max-w-md pb-2 lg:justify-self-end">
+              <div className="mb-5 h-px w-16 bg-[#E47745]" />
+              <p className="text-base leading-8 text-[#686D78] sm:text-lg">
+                A payment agent needs more than a successful transaction. It
+                needs to prove it can handle the difficult ones, too.
+              </p>
+              <p className="mt-5 text-[10px] font-extrabold tracking-[0.16em] text-[#A29D93]">
+                FOUR SCENARIOS. ONE TESTING ENVIRONMENT.
+              </p>
+            </div>
           </div>
         </motion.div>
 
-        {/* Main experience */}
-        <div className="grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
-          {/* Challenge list */}
+        {/* Main arena */}
+        <div className="grid items-start gap-8 xl:grid-cols-[0.78fr_1.22fr] xl:gap-12">
+          {/* Scenario selector */}
           <div>
             <div className="mb-5 flex items-center justify-between border-b border-[#DCD8CE] pb-4">
-              <span className="text-[10px] font-extrabold tracking-[0.17em] text-[#686D78]">
-                SELECT A FAILURE SCENARIO
-              </span>
-              <span className="font-mono text-xs text-[#9A83FF]">
-                04 / 04
+              <div>
+                <p className="text-[10px] font-extrabold tracking-[0.18em] text-[#686D78]">
+                  SELECT A TEST
+                </p>
+              </div>
+              <span className="font-mono text-xs text-[#6D56D2]">
+                0{active + 1} <span className="text-[#B5B0A6]">/ 04</span>
               </span>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               {challenges.map((challenge, index) => {
                 const Icon = challenge.icon
                 const isActive = active === index
+                const orange = challenge.accent === 'orange'
 
                 return (
                   <motion.button
                     key={challenge.id}
+                    type="button"
                     onClick={() => setActive(index)}
-                    whileHover={{ x: 5 }}
+                    whileHover={{ x: 4 }}
                     whileTap={{ scale: 0.99 }}
-                    className={`group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 sm:p-6 ${
+                    className={`group relative w-full overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 sm:p-6 ${
                       isActive
-                        ? 'border-[#6D56D2]/40 bg-white shadow-[0_12px_35px_rgba(109,86,210,0.09)]'
-                        : 'border-transparent bg-white/40 hover:border-[#DCD5ED] hover:bg-white/80'
+                        ? 'border-[#6D56D2]/25 bg-white shadow-[0_16px_45px_rgba(32,35,43,0.07)]'
+                        : 'border-[#E5E1D8] bg-white/35 hover:border-[#CFC8E4] hover:bg-white/75'
                     }`}
                   >
                     {isActive && (
                       <motion.div
-                        layoutId="challenge-active-line"
-                        className="absolute bottom-0 left-0 top-0 w-1 bg-[#6D56D2]"
+                        layoutId="arena-active-indicator"
+                        className={`absolute bottom-0 left-0 top-0 w-[3px] ${
+                          orange ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
+                        }`}
                       />
                     )}
 
-                    <span
-                      className={`font-mono text-sm font-bold ${
-                        isActive ? 'text-[#6D56D2]' : 'text-[#A7A39A]'
-                      }`}
-                    >
-                      {challenge.id}
-                    </span>
-
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                        isActive
-                          ? challenge.accent === 'purple'
-                            ? 'bg-[#6D56D2] text-white'
-                            : 'bg-[#E47745] text-white'
-                          : 'bg-[#E9E5DC] text-[#686D78]'
-                      }`}
-                    >
-                      <Icon size={21} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className={`text-base font-extrabold tracking-tight ${
-                          isActive ? 'text-[#20232B]' : 'text-[#555963]'
+                    <div className="flex items-center gap-4">
+                      <span
+                        className={`font-mono text-xs font-bold ${
+                          isActive ? 'text-[#6D56D2]' : 'text-[#AAA59B]'
                         }`}
                       >
-                        {challenge.title}
-                      </p>
-                      <p className="mt-1 text-[10px] font-bold tracking-[0.12em] text-[#9A958C]">
-                        {challenge.category}
-                      </p>
+                        {challenge.id}
+                      </span>
+
+                      <div
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
+                          isActive
+                            ? orange
+                              ? 'bg-[#E47745] text-white'
+                              : 'bg-[#6D56D2] text-white'
+                            : 'bg-[#E9E5DC] text-[#77736B]'
+                        }`}
+                      >
+                        <Icon size={21} />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`text-sm font-extrabold tracking-tight sm:text-base ${
+                            isActive ? 'text-[#20232B]' : 'text-[#555963]'
+                          }`}
+                        >
+                          {challenge.title}
+                        </p>
+                        <p className="mt-1.5 text-[9px] font-bold tracking-[0.13em] text-[#A29D93]">
+                          {challenge.category}
+                        </p>
+                      </div>
+
+                      <ArrowUpRight
+                        size={18}
+                        className={`shrink-0 transition-all duration-300 ${
+                          isActive
+                            ? 'translate-x-0 text-[#6D56D2]'
+                            : '-translate-x-1 text-[#B7B2A8] opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
+                        }`}
+                      />
                     </div>
 
-                    <ArrowUpRight
-                      size={19}
-                      className={`shrink-0 transition-all duration-300 ${
-                        isActive
-                          ? 'translate-x-0 text-[#6D56D2]'
-                          : '-translate-x-1 text-[#B7B2A8] opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
-                      }`}
-                    />
+                    <AnimatePresence initial={false}>
+                      {isActive && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25 }}
+                          className="overflow-hidden"
+                        >
+                          <p className="ml-[76px] mt-4 max-w-sm text-xs leading-6 text-[#77736B]">
+                            {challenge.description}
+                          </p>
+                          <div className="ml-[76px] mt-4 flex items-center gap-2">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                orange ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
+                              }`}
+                            />
+                            <span className="text-[9px] font-extrabold tracking-[0.13em] text-[#8D887F]">
+                              {challenge.signal}
+                            </span>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </motion.button>
                 )
               })}
             </div>
 
-            <div className="mt-7 flex gap-4 rounded-2xl border border-[#E47745]/20 bg-[#E47745]/[0.055] p-5">
-              <ShieldCheck
-                size={22}
-                className="mt-0.5 shrink-0 text-[#E47745]"
-              />
-              <div>
-                <p className="text-sm font-extrabold text-[#20232B]">
-                  Controlled testing. No real payment required.
-                </p>
-                <p className="mt-2 text-xs leading-6 text-[#686D78]">
-                  These are illustrative test scenarios. Actual execution and
-                  validation will depend on the connected testing engine.
-                </p>
+            {/* Testing note */}
+            <div className="mt-7 rounded-2xl border border-[#E47745]/20 bg-[#E47745]/[0.055] p-5 sm:p-6">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E47745]/10 text-[#E47745]">
+                  <ShieldCheck size={19} />
+                </div>
+                <div>
+                  <p className="text-sm font-extrabold text-[#20232B]">
+                    Test without putting funds at risk.
+                  </p>
+                  <p className="mt-2 text-xs leading-6 text-[#686D78]">
+                    These are illustrative scenarios designed to demonstrate
+                    how an agent can be evaluated before handling real
+                    payments.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Visual preview */}
-          <div className="lg:sticky lg:top-28">
+          {/* Inspector */}
+          <div className="xl:sticky xl:top-28">
             <AnimatePresence mode="wait">
               <motion.div
                 key={selected.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.3 }}
               >
                 <div className="mb-5 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[10px] font-extrabold tracking-[0.18em] text-[#686D78]">
-                      SCENARIO {selected.id}
+                    <SectionLabel>
+                      LIVE INSPECTION PREVIEW
+                    </SectionLabel>
+                    <p className="mt-2 text-xs text-[#8C877D]">
+                      Exploring test case {selected.id}
                     </p>
-                    <h3 className="mt-2 text-xl font-extrabold tracking-tight text-[#20232B]">
-                      {selected.scenario}
-                    </h3>
                   </div>
-                  <span className="rounded-full border border-[#6D56D2]/20 bg-[#6D56D2]/[0.06] px-3 py-2 text-[9px] font-extrabold tracking-wider text-[#6D56D2]">
-                    PREVIEW
+
+                  <span className="rounded-full border border-[#DCD8CE] px-3 py-2 text-[9px] font-extrabold tracking-wider text-[#77736B]">
+                    DEMO ENVIRONMENT
                   </span>
                 </div>
 
@@ -397,27 +564,33 @@ function Challenges() {
         </div>
 
         {/* Closing statement */}
-        <div className="mt-20 flex flex-col justify-between gap-6 border-t border-[#DCD8CE] pt-8 sm:flex-row sm:items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="mt-20 flex flex-col justify-between gap-7 border-t border-[#DCD8CE] pt-8 sm:flex-row sm:items-center"
+        >
           <div>
-            <p className="text-[10px] font-extrabold tracking-[0.18em] text-[#E47745]">
-              THE POINT IS NOT TO GUESS.
-            </p>
-            <p className="mt-2 text-xl font-extrabold tracking-tight text-[#20232B] sm:text-2xl">
+            <SectionLabel color="orange">
+              PROOF BEFORE DEPLOYMENT
+            </SectionLabel>
+            <p className="mt-3 text-xl font-extrabold tracking-tight text-[#20232B] sm:text-2xl">
               Find the weaknesses before they find you.
             </p>
           </div>
 
           <a
             href="#how-it-works"
-            className="group inline-flex items-center gap-3 self-start rounded-full bg-[#6D56D2] px-6 py-4 text-sm font-bold text-white transition-all hover:bg-[#5B45BD] hover:shadow-[0_10px_30px_rgba(109,86,210,0.25)] sm:self-auto"
+            className="group inline-flex items-center gap-3 self-start rounded-full bg-[#6D56D2] px-6 py-4 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#5B45BD] hover:shadow-[0_12px_30px_rgba(109,86,210,0.22)] sm:self-auto"
           >
             See how it works
             <ArrowUpRight
               size={18}
-              className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+              className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
             />
           </a>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

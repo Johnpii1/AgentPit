@@ -9,173 +9,326 @@ import {
   Check,
   ArrowUpRight,
   Zap,
+  LockKeyhole,
+  Network,
+  CircleDollarSign,
 } from 'lucide-react'
 
 const stages = [
   {
     number: '01',
-    title: 'Build your agent',
+    title: 'Connect your agent',
     description:
-      'Connect your autonomous agent and define the actions it should perform.',
+      'Bring your autonomous payment agent into a controlled testing environment.',
+    detail: 'AGENT INITIALIZATION',
     color: 'purple',
     icon: Bot,
+    signals: ['Agent detected', 'Connection established', 'Ready to configure'],
   },
   {
     number: '02',
-    title: 'Set the conditions',
+    title: 'Define its boundaries',
     description:
-      'Configure spending limits, permissions, destinations and transaction rules.',
+      'Set spending limits, permissions, approved destinations and transaction policies.',
+    detail: 'POLICY CONFIGURATION',
     color: 'orange',
     icon: SlidersHorizontal,
+    signals: ['Spending limits', 'Access permissions', 'Transaction rules'],
   },
   {
     number: '03',
-    title: 'Run simulations',
+    title: 'Put it to the test',
     description:
-      'Test your agent against realistic payment scenarios and edge cases.',
+      'Run controlled payment scenarios and edge cases to uncover unexpected behavior.',
+    detail: 'SIMULATION ENGINE',
     color: 'purple',
     icon: Activity,
+    signals: ['Scenario execution', 'Behavior analysis', 'Risk detection'],
   },
   {
     number: '04',
-    title: 'Review and deploy',
+    title: 'Verify before deployment',
     description:
-      'Inspect the results, identify risks and deploy with greater confidence.',
+      'Review the evidence, understand policy violations and assess readiness.',
+    detail: 'READINESS REVIEW',
     color: 'orange',
     icon: Rocket,
+    signals: ['Results reviewed', 'Risks identified', 'Readiness assessed'],
   },
 ]
 
-function Chamber({ index }: { index: number }) {
+function ChamberVisual({ index }: { index: number }) {
+  const isPurple = index % 2 === 0
+
   return (
-    <div className="relative mx-auto h-[260px] w-full max-w-[280px]">
-      {/* Ambient glow */}
+    <div className="relative mx-auto h-[270px] w-full max-w-[290px]">
+      {/* Atmospheric light */}
       <div
-        className={`absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[55px] ${
-          index % 2 === 0 ? 'bg-[#9A83FF]/30' : 'bg-[#E47745]/25'
+        className={`absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[65px] ${
+          isPurple ? 'bg-[#6D56D2]/20' : 'bg-[#E47745]/20'
         }`}
       />
 
-      {/* Orbit */}
+      {/* Outer technical ring */}
       <motion.div
         animate={{ rotate: 360 }}
-        transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
-        className="absolute left-1/2 top-[47%] h-[185px] w-[185px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#8C70F5]/40"
-        style={{ transformStyle: 'preserve-3d' }}
+        transition={{
+          duration: index === 2 ? 32 : 45,
+          repeat: Infinity,
+          ease: 'linear',
+        }}
+        className="absolute left-1/2 top-[46%] h-[205px] w-[205px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#6D56D2]/30"
       >
-        <span className="absolute -top-1 left-1/2 h-2.5 w-2.5 rounded-full bg-[#E47745] shadow-[0_0_15px_#E47745]" />
+        <span
+          className={`absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+            isPurple ? 'bg-[#9A83FF]' : 'bg-[#E47745]'
+          } shadow-[0_0_15px_currentColor]`}
+        />
       </motion.div>
 
-      {/* Glass chamber */}
-      <div className="absolute left-1/2 top-[43%] h-[175px] w-[165px] -translate-x-1/2 -translate-y-1/2">
-        <div className="absolute inset-0 rounded-[48%_48%_25%_25%] border border-[#8E76E9]/60 bg-gradient-to-br from-white/90 via-[#C9B9FF]/25 to-[#8D6EF0]/20 shadow-[inset_0_0_25px_rgba(125,90,240,0.15),0_15px_45px_rgba(109,86,210,0.15)] backdrop-blur-sm" />
+      {/* Secondary orbit */}
+      <motion.div
+        animate={{ rotate: -360 }}
+        transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+        className="absolute left-1/2 top-[46%] h-[165px] w-[165px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#9A83FF]/20"
+      >
+        <span className="absolute bottom-4 right-0 h-2 w-2 rounded-full bg-[#E47745] shadow-[0_0_12px_#E47745]" />
+      </motion.div>
 
-        <div className="absolute inset-x-4 top-2 h-5 rounded-full border border-[#9A83FF]/60 bg-white/70 shadow-[0_0_15px_rgba(109,86,210,0.25)]" />
+      {/* Main glass chamber */}
+      <div className="absolute left-1/2 top-[45%] h-[175px] w-[155px] -translate-x-1/2 -translate-y-1/2">
+        <div className="absolute inset-0 rounded-[42%_42%_25%_25%] border border-white/90 bg-gradient-to-br from-white/90 via-white/55 to-[#D8CCFF]/40 shadow-[inset_0_0_35px_rgba(109,86,210,0.12),0_25px_60px_rgba(32,35,43,0.09)] backdrop-blur-xl" />
 
-        <div className="absolute bottom-5 left-1/2 h-10 w-[125px] -translate-x-1/2 rounded-full border border-[#8B6DE8]/60 bg-gradient-to-b from-[#DCD1FF] to-[#8F70ED] shadow-[0_0_20px_rgba(109,86,210,0.3)]" />
+        {/* Chamber glass reflection */}
+        <div className="absolute left-4 top-5 h-24 w-2 rounded-full bg-white/70 blur-[2px]" />
 
-        {/* Chamber contents */}
+        <div
+          className={`absolute inset-x-4 top-2 h-5 rounded-full border ${
+            isPurple
+              ? 'border-[#9A83FF]/40 bg-[#9A83FF]/10'
+              : 'border-[#E47745]/40 bg-[#E47745]/10'
+          }`}
+        />
+
+        {/* Inner platform */}
+        <div className="absolute bottom-5 left-1/2 h-4 w-[115px] -translate-x-1/2 rounded-full border border-white/80 bg-gradient-to-b from-white to-[#D9CEFA] shadow-[0_5px_15px_rgba(109,86,210,0.15)]" />
+
+        {/* Stage 1 - Agent */}
         {index === 0 && (
           <>
             <motion.div
-              animate={{ y: [0, -7, 0] }}
-              transition={{ duration: 2.5, repeat: Infinity }}
-              className="absolute left-1/2 top-[35px] flex h-[88px] w-[82px] -translate-x-1/2 flex-col items-center justify-center rounded-[28px] border border-[#9B82FF] bg-gradient-to-br from-[#28213D] to-[#100D1D] shadow-[0_0_25px_rgba(109,86,210,0.45)]"
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute left-1/2 top-[37px] flex h-[88px] w-[83px] -translate-x-1/2 flex-col items-center justify-center rounded-[25px] border border-[#9A83FF]/70 bg-gradient-to-br from-[#30264C] to-[#14101F] shadow-[0_15px_30px_rgba(109,86,210,0.3)]"
             >
-              <div className="flex gap-3">
-                <span className="h-3 w-3 rounded-full bg-[#A68AFF] shadow-[0_0_10px_#A68AFF]" />
-                <span className="h-3 w-3 rounded-full bg-[#A68AFF] shadow-[0_0_10px_#A68AFF]" />
+              <Bot size={35} className="text-[#BBAAFF]" strokeWidth={1.5} />
+              <div className="mt-2 flex gap-1">
+                <span className="h-1 w-4 rounded-full bg-[#9A83FF]" />
+                <span className="h-1 w-4 rounded-full bg-[#E47745]" />
               </div>
-              <div className="mt-3 h-1.5 w-9 rounded-full bg-[#9A83FF]" />
             </motion.div>
-            <div className="absolute -left-5 top-[65px] rounded-lg border border-[#9A83FF]/60 bg-white/90 p-2 shadow-lg">
-              <Bot size={22} className="text-[#6D56D2]" />
+
+            <div className="absolute -left-6 top-[70px] rounded-xl border border-[#9A83FF]/40 bg-white/95 p-2.5 shadow-lg">
+              <Network size={20} className="text-[#6D56D2]" />
             </div>
           </>
         )}
 
+        {/* Stage 2 - Policy */}
         {index === 1 && (
           <>
-            <div className="absolute left-1/2 top-[32px] w-[115px] -translate-x-1/2 rounded-xl border border-[#9A83FF]/40 bg-white/90 p-3 shadow-lg">
-              {['Spending limits', 'Permissions', 'Destinations', 'Rules'].map(
-                (item) => (
-                  <div key={item} className="mb-2 flex items-center gap-2 last:mb-0">
-                    <span className="flex h-4 w-4 items-center justify-center rounded bg-[#6D56D2] text-white">
-                      <Check size={11} />
-                    </span>
-                    <span className="text-[9px] font-semibold text-[#20232B]">
-                      {item}
-                    </span>
-                  </div>
-                ),
-              )}
+            <div className="absolute left-1/2 top-[35px] w-[115px] -translate-x-1/2 rounded-xl border border-[#E47745]/25 bg-white/95 p-3 shadow-lg">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-[8px] font-extrabold tracking-wider text-[#686D78]">
+                  POLICY RULES
+                </span>
+                <ShieldCheck size={12} className="text-[#E47745]" />
+              </div>
+
+              {['Spending cap', 'Permissions', 'Destinations'].map((item) => (
+                <div key={item} className="mb-2 flex items-center gap-2 last:mb-0">
+                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#E47745]/15 text-[#E47745]">
+                    <Check size={10} />
+                  </span>
+                  <span className="text-[9px] font-semibold text-[#20232B]">
+                    {item}
+                  </span>
+                </div>
+              ))}
             </div>
-            <div className="absolute -right-5 top-[65px] rounded-xl border border-[#E47745]/40 bg-white p-2 shadow-lg">
-              <ShieldCheck size={28} className="text-[#E47745]" />
+
+            <div className="absolute -right-6 top-[70px] rounded-xl border border-[#E47745]/30 bg-white p-2.5 shadow-lg">
+              <LockKeyhole size={21} className="text-[#E47745]" />
             </div>
           </>
         )}
 
+        {/* Stage 3 - Simulation */}
         {index === 2 && (
           <>
             <motion.div
-              animate={{ rotate: [0, 8, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity }}
-              className="absolute left-1/2 top-[40px] flex h-[80px] w-[110px] -translate-x-1/2 items-center justify-center rounded-xl border border-[#9A83FF]/60 bg-white/80 shadow-lg"
+              animate={{ scale: [1, 1.04, 1] }}
+              transition={{ duration: 3, repeat: Infinity }}
+              className="absolute left-1/2 top-[40px] flex h-[85px] w-[115px] -translate-x-1/2 items-center justify-center rounded-xl border border-[#9A83FF]/40 bg-white/95 shadow-lg"
             >
               <div className="flex h-12 items-end gap-2">
-                {[22, 35, 28, 45].map((height, i) => (
+                {[20, 35, 26, 43, 30].map((height, i) => (
                   <motion.div
                     key={i}
-                    animate={{ height: [height, height - 10, height] }}
+                    animate={{ height: [height, height - 12, height] }}
                     transition={{
-                      duration: 1.5,
+                      duration: 1.7,
                       repeat: Infinity,
                       delay: i * 0.15,
                     }}
+                    className="w-3 rounded-t-sm bg-gradient-to-t from-[#6D56D2] to-[#B9A7FF]"
                     style={{ height }}
-                    className="w-3 rounded-t bg-gradient-to-t from-[#6D56D2] to-[#B5A1FF]"
                   />
                 ))}
               </div>
             </motion.div>
-            <div className="absolute bottom-[52px] left-1/2 h-3 w-16 -translate-x-1/2 rounded-full bg-[#E47745] shadow-[0_0_20px_#E47745]" />
+
+            <div className="absolute -left-6 top-[75px] rounded-xl border border-[#9A83FF]/40 bg-white p-2.5 shadow-lg">
+              <Activity size={21} className="text-[#6D56D2]" />
+            </div>
+
+            <motion.div
+              animate={{ opacity: [0.4, 1, 0.4] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="absolute bottom-[48px] left-1/2 h-1.5 w-14 -translate-x-1/2 rounded-full bg-[#E47745] shadow-[0_0_15px_#E47745]"
+            />
           </>
         )}
 
+        {/* Stage 4 - Verification */}
         {index === 3 && (
           <>
             <motion.div
               animate={{ scale: [1, 1.06, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="absolute left-1/2 top-[35px] flex h-[90px] w-[90px] -translate-x-1/2 items-center justify-center rounded-full border border-[#9A83FF]/50 bg-gradient-to-br from-[#BCA8FF] to-[#6D56D2] shadow-[0_0_35px_rgba(109,86,210,0.45)]"
+              transition={{ duration: 2.5, repeat: Infinity }}
+              className="absolute left-1/2 top-[35px] flex h-[90px] w-[90px] -translate-x-1/2 items-center justify-center rounded-full border border-[#E47745]/30 bg-gradient-to-br from-[#F4C0A5] to-[#E47745] shadow-[0_0_35px_rgba(228,119,69,0.25)]"
             >
-              <ShieldCheck size={55} strokeWidth={1.5} className="text-white" />
+              <ShieldCheck size={53} strokeWidth={1.5} className="text-white" />
             </motion.div>
-            <div className="absolute -right-4 top-[75px] rounded-full border border-[#E47745]/50 bg-white p-2 shadow-lg">
-              <Check size={20} className="text-[#E47745]" />
+
+            <div className="absolute -right-6 top-[70px] rounded-xl border border-[#E47745]/40 bg-white p-2.5 shadow-lg">
+              <Check size={21} className="text-[#E47745]" />
             </div>
           </>
         )}
       </div>
 
       {/* Chamber base */}
-      <div className="absolute bottom-[20px] left-1/2 h-7 w-[205px] -translate-x-1/2 rounded-[50%] border border-[#9A83FF]/60 bg-gradient-to-b from-[#DCD2FF] to-[#8D70E8] shadow-[0_10px_20px_rgba(109,86,210,0.2)]">
-        <div className="absolute inset-x-8 top-1 h-1 rounded-full bg-white/80" />
+      <div className="absolute bottom-[20px] left-1/2 h-7 w-[205px] -translate-x-1/2 rounded-[50%] border border-white bg-gradient-to-b from-white to-[#D6C9FA] shadow-[0_12px_25px_rgba(109,86,210,0.12)]">
+        <div className="absolute inset-x-10 top-1 h-1 rounded-full bg-white" />
         <motion.div
-          animate={{ opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className={`absolute bottom-1 left-1/2 h-1 w-14 -translate-x-1/2 rounded-full ${
-            index % 2 === 0 ? 'bg-[#6D56D2]' : 'bg-[#E47745]'
+          animate={{ opacity: [0.35, 1, 0.35] }}
+          transition={{ duration: 2.5, repeat: Infinity }}
+          className={`absolute bottom-1 left-1/2 h-1 w-12 -translate-x-1/2 rounded-full ${
+            isPurple ? 'bg-[#6D56D2]' : 'bg-[#E47745]'
           }`}
         />
       </div>
 
-      {/* Stage number */}
-      <div className="absolute bottom-0 left-1/2 z-10 flex h-10 w-16 -translate-x-1/2 items-center justify-center rounded-xl border border-[#9A83FF]/60 bg-white text-lg font-extrabold text-[#6D56D2] shadow-lg">
+      {/* Number marker */}
+      <div className="absolute bottom-0 left-1/2 z-10 flex h-10 w-16 -translate-x-1/2 items-center justify-center rounded-xl border border-[#DCD5ED] bg-white text-sm font-extrabold tracking-widest text-[#6D56D2] shadow-[0_8px_20px_rgba(32,35,43,0.08)]">
         {stages[index].number}
       </div>
     </div>
+  )
+}
+
+function StageCard({ index }: { index: number }) {
+  const stage = stages[index]
+  const Icon = stage.icon
+  const isPurple = stage.color === 'purple'
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 35 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.65, delay: index * 0.12 }}
+      className="group relative"
+    >
+      <ChamberVisual index={index} />
+
+      <motion.div
+        whileHover={{ y: -6 }}
+        transition={{ duration: 0.25 }}
+        className="relative mx-auto mt-5 max-w-[330px] rounded-[26px] border border-[#E4DFEC] bg-white/75 p-6 shadow-[0_12px_35px_rgba(32,35,43,0.045)] backdrop-blur-xl transition-all duration-300 group-hover:border-[#9A83FF]/50 group-hover:shadow-[0_20px_45px_rgba(109,86,210,0.11)]"
+      >
+        <div className="mb-5 flex items-center justify-between">
+          <div
+            className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
+              isPurple
+                ? 'bg-[#6D56D2]/10 text-[#6D56D2]'
+                : 'bg-[#E47745]/10 text-[#E47745]'
+            }`}
+          >
+            <Icon size={22} strokeWidth={1.8} />
+          </div>
+
+          <span
+            className={`text-[10px] font-extrabold tracking-[0.16em] ${
+              isPurple ? 'text-[#6D56D2]' : 'text-[#E47745]'
+            }`}
+          >
+            {stage.detail}
+          </span>
+        </div>
+
+        <h3 className="text-xl font-bold tracking-tight text-[#20232B]">
+          {stage.title}
+        </h3>
+
+        <p className="mt-3 min-h-[72px] text-sm leading-6 text-[#686D78]">
+          {stage.description}
+        </p>
+
+        <div className="my-5 h-px bg-[#EAE6F0]" />
+
+        <div className="space-y-3">
+          {stage.signals.map((signal, signalIndex) => (
+            <div key={signal} className="flex items-center gap-2.5">
+              <span
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                  isPurple
+                    ? 'bg-[#6D56D2]/10 text-[#6D56D2]'
+                    : 'bg-[#E47745]/10 text-[#E47745]'
+                }`}
+              >
+                <Check size={11} strokeWidth={2.5} />
+              </span>
+
+              <span className="text-xs font-medium text-[#686D78]">
+                {signal}
+              </span>
+
+              {signalIndex === 0 && (
+                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div
+          className={`mt-6 h-1 w-full overflow-hidden rounded-full ${
+            isPurple ? 'bg-[#6D56D2]/10' : 'bg-[#E47745]/10'
+          }`}
+        >
+          <motion.div
+            initial={{ width: '0%' }}
+            whileInView={{ width: '100%' }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.1, delay: 0.4 + index * 0.12 }}
+            className={`h-full rounded-full ${
+              isPurple ? 'bg-[#6D56D2]' : 'bg-[#E47745]'
+            }`}
+          />
+        </div>
+      </motion.div>
+    </motion.article>
   )
 }
 
@@ -183,116 +336,66 @@ function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 sm:px-8 lg:py-32"
+      className="relative isolate overflow-hidden bg-[#F5F3ED] px-5 py-24 sm:px-8 lg:py-32"
     >
-      <div className="pointer-events-none absolute left-1/2 top-[30%] h-[450px] w-[900px] -translate-x-1/2 rounded-full bg-[#9A83FF]/[0.07] blur-[110px]" />
+      {/* Ambient background */}
+      <div className="pointer-events-none absolute -left-40 top-40 h-[450px] w-[450px] rounded-full bg-[#9A83FF]/[0.09] blur-[130px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-20 h-[400px] w-[400px] rounded-full bg-[#E47745]/[0.07] blur-[130px]" />
 
       <div className="relative mx-auto max-w-[1440px]">
-        {/* Heading */}
+        {/* Section heading */}
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7 }}
-          className="mx-auto mb-14 max-w-4xl text-center lg:mb-20"
+          className="mx-auto mb-16 max-w-4xl text-center lg:mb-20"
         >
-          <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-[#9A83FF]/50 bg-white/70 px-5 py-2.5 shadow-[0_5px_20px_rgba(109,86,210,0.08)]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#6D56D2] shadow-[0_0_12px_#6D56D2]" />
-            <span className="text-xs font-extrabold tracking-[0.18em] text-[#20232B]">
-              HOW IT WORKS
+          <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-[#DCD5ED] bg-white/70 px-5 py-2.5">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6D56D2]/40" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#6D56D2]" />
+            </span>
+
+            <span className="text-[10px] font-extrabold tracking-[0.2em] text-[#686D78]">
+              THE AGENTPIT PROCESS
             </span>
           </div>
 
           <h2 className="text-4xl font-extrabold leading-[1.08] tracking-[-0.055em] text-[#20232B] sm:text-5xl md:text-6xl lg:text-7xl">
-            From first test to
-            <br />
-            deployment{' '}
+            Every agent gets
+            <br className="hidden sm:block" /> a chance to{' '}
             <span className="relative inline-block text-[#6D56D2]">
-              confidence.
-              <span className="absolute -bottom-2 left-0 h-1.5 w-full rotate-[-2deg] rounded-full bg-[#E47745]" />
+              prove itself.
+              <span className="absolute -bottom-2 left-0 h-1.5 w-full -rotate-2 rounded-full bg-[#E47745]" />
             </span>
           </h2>
 
           <p className="mx-auto mt-8 max-w-2xl text-base leading-7 text-[#686D78] sm:text-lg">
-            Four stages. One controlled environment. No real money at risk.
+            Before an autonomous agent handles real payments, put its decisions
+            through a controlled environment built to challenge them.
           </p>
         </motion.div>
 
-        {/* Connected machinery */}
+        {/* Connected process */}
         <div className="relative">
-          {/* Connecting pipes */}
-          <div className="pointer-events-none absolute left-[12%] right-[12%] top-[43%] z-0 hidden h-3 -translate-y-1/2 rounded-full border border-[#9A83FF]/40 bg-gradient-to-r from-[#9A83FF]/10 via-[#6D56D2]/30 to-[#E47745]/20 shadow-[0_0_18px_rgba(109,86,210,0.15)] lg:block">
+          {/* Continuous energy track */}
+          <div className="pointer-events-none absolute left-[11%] right-[11%] top-[43%] z-0 hidden h-[3px] rounded-full bg-gradient-to-r from-[#6D56D2]/20 via-[#9A83FF]/70 to-[#E47745]/30 lg:block">
             <motion.div
-              animate={{ x: ['0%', '900%', '0%'] }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
-              className="absolute top-0 h-full w-10 rounded-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_12px_#9A83FF]"
+              animate={{ x: ['-5%', '105%'] }}
+              transition={{
+                duration: 5,
+                repeat: Infinity,
+                ease: 'linear',
+              }}
+              className="absolute top-1/2 h-3 w-16 -translate-y-1/2 rounded-full bg-gradient-to-r from-transparent via-[#9A83FF] to-transparent blur-[2px]"
             />
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {stages.map((stage, index) => {
-              const Icon = stage.icon
-
-              return (
-                <motion.div
-                  key={stage.number}
-                  initial={{ opacity: 0, y: 45 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.7,
-                    delay: index * 0.15,
-                  }}
-                  className="group relative"
-                >
-                  <Chamber index={index} />
-
-                  <motion.div
-                    whileHover={{ y: -7 }}
-                    transition={{ duration: 0.25 }}
-                    className="relative mx-auto mt-5 max-w-[310px] overflow-hidden rounded-3xl border border-[#DCD5ED] bg-white/80 p-6 shadow-[0_12px_35px_rgba(32,35,43,0.06)] backdrop-blur-xl transition-shadow duration-300 group-hover:shadow-[0_20px_45px_rgba(109,86,210,0.14)]"
-                  >
-                    <div className="mb-5 flex items-center gap-4">
-                      <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-                          stage.color === 'purple'
-                            ? 'bg-[#6D56D2]/10 text-[#6D56D2]'
-                            : 'bg-[#E47745]/10 text-[#E47745]'
-                        }`}
-                      >
-                        <Icon size={24} strokeWidth={2} />
-                      </div>
-
-                      <span
-                        className={`text-xs font-extrabold tracking-[0.16em] ${
-                          stage.color === 'purple'
-                            ? 'text-[#6D56D2]'
-                            : 'text-[#E47745]'
-                        }`}
-                      >
-                        STAGE {stage.number}
-                      </span>
-                    </div>
-
-                    <h3 className="text-xl font-extrabold tracking-tight text-[#20232B]">
-                      {stage.title}
-                    </h3>
-
-                    <p className="mt-3 text-sm leading-6 text-[#686D78]">
-                      {stage.description}
-                    </p>
-
-                    <div
-                      className={`mt-6 h-1 w-20 rounded-full ${
-                        stage.color === 'purple'
-                          ? 'bg-[#6D56D2]'
-                          : 'bg-[#E47745]'
-                      }`}
-                    />
-                  </motion.div>
-                </motion.div>
-              )
-            })}
+          <div className="relative z-10 grid grid-cols-1 gap-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            {stages.map((stage, index) => (
+              <StageCard key={stage.number} index={index} />
+            ))}
           </div>
         </div>
 
@@ -302,14 +405,14 @@ function HowItWorks() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mt-16 flex justify-center lg:mt-24"
+          className="mt-20 flex justify-center lg:mt-24"
         >
-          <div className="inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-[#9A83FF]/50 bg-white/75 px-6 py-4 shadow-[0_8px_30px_rgba(109,86,210,0.08)]">
-            <Zap size={20} className="fill-[#6D56D2] text-[#6D56D2]" />
-            <span className="text-[11px] font-extrabold tracking-[0.13em] text-[#20232B] sm:text-xs">
-              TEST FIRST. DEPLOY WITH CONFIDENCE.
+          <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-[#DCD5ED] bg-white/75 px-6 py-4 shadow-[0_8px_30px_rgba(109,86,210,0.06)]">
+            <CircleDollarSign size={19} className="text-[#6D56D2]" />
+            <span className="text-[10px] font-extrabold tracking-[0.14em] text-[#20232B] sm:text-xs">
+              SIMULATE THE RISK. VERIFY THE BEHAVIOR.
             </span>
-            <ArrowUpRight size={19} className="text-[#6D56D2]" />
+            <Zap size={18} className="fill-[#E47745] text-[#E47745]" />
           </div>
         </motion.div>
       </div>
