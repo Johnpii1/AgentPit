@@ -1,9 +1,8 @@
 
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
-import logo from '../../assets/images/agentlogo.png'
 
 const navLinks = [
   { label: 'Home', href: '/', type: 'route' },
@@ -18,6 +17,9 @@ function Navbar() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('Home')
+
+  const location = useLocation()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,7 +75,7 @@ function Navbar() {
       window.removeEventListener('scroll', handleScroll)
       window.removeEventListener('resize', handleScroll)
     }
-  }, [])
+  }, [location.pathname])
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
@@ -85,6 +87,23 @@ function Navbar() {
 
   const closeMobileMenu = () => setMobileOpen(false)
 
+  const handleHomeClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault()
+    closeMobileMenu()
+    setActiveSection('Home')
+
+    if (location.pathname !== '/') {
+      navigate('/')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    })
+  }
+
   const handleSectionClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
     href: string,
@@ -92,17 +111,22 @@ function Navbar() {
   ) => {
     event.preventDefault()
 
-    const target = document.querySelector(href)
-
-    if (target) {
-      target.scrollIntoView({
+    if (location.pathname !== '/') {
+      navigate('/')
+      setTimeout(() => {
+        document.querySelector(href)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        })
+      }, 100)
+    } else {
+      document.querySelector(href)?.scrollIntoView({
         behavior: 'smooth',
         block: 'start',
       })
-
-      setActiveSection(label)
     }
 
+    setActiveSection(label)
     closeMobileMenu()
   }
 
@@ -122,30 +146,28 @@ function Navbar() {
 
     if (link.type === 'route') {
       return (
-        <Link
+        <a
           key={link.label}
-          to={link.href}
-          onClick={closeMobileMenu}
+          href={link.href}
+          onClick={handleHomeClick}
           className={className}
         >
           {link.label}
 
-          {mobile && (
+          {mobile ? (
             <span
               className={`h-1.5 w-1.5 rounded-full bg-[#6D56D2] transition-opacity ${
                 isActive ? 'opacity-100' : 'opacity-0'
               }`}
             />
-          )}
-
-          {!mobile && (
+          ) : (
             <span
               className={`absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#6D56D2] transition-all duration-200 ${
                 isActive ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
               }`}
             />
           )}
-        </Link>
+        </a>
       )
     }
 
@@ -160,15 +182,13 @@ function Navbar() {
       >
         {link.label}
 
-        {mobile && (
+        {mobile ? (
           <span
             className={`h-1.5 w-1.5 rounded-full bg-[#6D56D2] transition-opacity ${
               isActive ? 'opacity-100' : 'opacity-0'
             }`}
           />
-        )}
-
-        {!mobile && (
+        ) : (
           <span
             className={`absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#6D56D2] transition-all duration-200 ${
               isActive ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
@@ -183,34 +203,22 @@ function Navbar() {
     <header className="sticky top-0 z-50 w-full px-4 pt-4 sm:px-6 lg:px-10">
       <motion.nav
         animate={{
-          height: isScrolled ? 54 : 82,
-          borderRadius: isScrolled ? 16 : 24,
+          height: isScrolled ? 70 : 76,
+          borderRadius: 24,
         }}
         transition={{ duration: 0.3, ease: 'easeInOut' }}
-        className={`relative mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8 ${
-          isScrolled
-            ? 'bg-[#F5F3ED]/95 shadow-none backdrop-blur-xl'
-            : 'border border-[#E5E2D9] bg-[#F5F3ED]/95 shadow-[0_8px_30px_rgba(32,35,43,0.045)] backdrop-blur-xl'
-        }`}
+        className="relative mx-auto flex max-w-[1440px] items-center justify-between bg-[#F5F3ED] px-5 sm:px-8"
       >
-        {/* LOGO */}
-        <Link
-          to="/"
-          onClick={() => {
-            closeMobileMenu()
-            setActiveSection('Home')
-          }}
-          className="flex shrink-0 items-center"
-          aria-label="AgentPit home"
-        >
-          <img
-            src={logo}
-            alt="AgentPit"
-            className={`w-auto object-contain transition-all duration-300 ${
-              isScrolled ? 'h-8 md:h-10' : 'h-11 md:h-12'
-            }`}
+        {/* LOGO SPACE */}
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold text-[#20232B]">logo</h1>
+          <Link
+            to="/"
+            onClick={handleHomeClick}
+            className="flex h-12 w-12 shrink-0 items-center"
+            aria-label="AgentPit home"
           />
-        </Link>
+        </div>
 
         {/* DESKTOP NAVIGATION */}
         <div className="hidden items-center gap-9 lg:flex">
@@ -236,7 +244,6 @@ function Navbar() {
             className="group flex items-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3 text-[13px] font-bold text-white transition-all duration-200 hover:bg-[#5B45BD]"
           >
             Enter the Arena
-
             <ArrowUpRight
               size={15}
               className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

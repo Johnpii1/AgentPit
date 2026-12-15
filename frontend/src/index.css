@@ -28,4 +28,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Pointer cursor for interactive elements */
+button,
+a,
+[role='button'],
+[role='link'],
+[role='tab'],
+[role='menuitem'],
+[onclick],
+label[for],
+select,
+summary {
+  cursor: pointer;
+}
 
+/* Disabled controls should not show a pointer */
+button:disabled,
+[aria-disabled='true'],
+select:disabled {
+  cursor: not-allowed;
+}
