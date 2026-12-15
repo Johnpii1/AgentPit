@@ -1,0 +1,15 @@
+# Postgres only. The API runs under systemd (see agentpit-api.service).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: agentpit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: agentpit
+    ports:
+      - "127.0.0.1:5432:5432"   # localhost only, never exposed publicly
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

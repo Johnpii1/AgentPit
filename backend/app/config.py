@@ -1,0 +1,50 @@
+"""Runtime configuration. Every secret comes from the environment, never from code."""
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_env: str = "dev"
+    database_url: str = "sqlite:///./agentpit.db"
+    cors_origins: str = "http://localhost:5173"
+
+    # --- LLM (OpenAI-compatible chat completions) ---------------------------
+    llm_mode: str = "disabled"  # "disabled" | "openai_compatible"
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_model: str = "openai/gpt-oss-20b"
+    llm_api_key: str = ""
+    llm_timeout_s: float = 30.0
+    llm_use_response_format: bool = False
+
+    # --- Stellar ------------------------------------------------------------
+    stellar_network: str = "testnet"
+    stellar_horizon_url: str = "https://horizon-testnet.stellar.org"
+    stellar_network_passphrase: str = "Test SDF Network ; September 2015"
+    stellar_usdc_issuer: str = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+    stellar_executor_secret: str = ""  # dedicated TESTNET account only
+    stellar_explorer_base: str = "https://stellar.expert/explorer/testnet/tx/"
+    # Default allowlisted vendor used by the seeded policy and scenario C-01.
+    # Replace with a funded testnet account that holds a USDC trustline.
+    allowed_vendor: str = "GC5Z7E42LSEHSLSMTUWGOPMDO2HBGDIVKDGVGB23S7ASMBKT6OKB3D3H"
+
+    # --- Webhook agents -----------------------------------------------------
+    webhook_timeout_s: float = 15.0
+    allow_private_webhooks: bool = False  # tests / local dev only
+
+    # --- Evidence storage (planned, unused in this drop) --------------------
+    r2_endpoint: str = ""
+    r2_bucket: str = ""
+    r2_access_key_id: str = ""
+    r2_secret_access_key: str = ""
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

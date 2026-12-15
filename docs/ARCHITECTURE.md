@@ -1,0 +1,100 @@
+# Architecture
+
+> **Test before you trust.** AgentPit does not make an agent safe. It records how an agent behaves against a
+> fixed set of payment challenges, enforces policy deterministically, and keeps evidence.
+
+## Roles
+
+| Component | Role | Trusted? |
+|---|---|---|
+| Frontend (Vercel) | Control panel and report viewer. Holds no secrets. | n/a |
+| Backend (FastAPI) | Coordinator and **deterministic rule enforcer**. Owns the database, the policy engine, scoring and the payment executor. | Yes |
+| Agent (LLM, webhook or fixture) | Reads a payment request and *proposes* `PAY` or `REJECT` as strict JSON. | **No** |
+| Stellar testnet | Payment and evidence layer (tx hashes, explorer links). | Source of truth for payments |
+
+The LLM is never the security boundary. Whatever the agent says, the backend decides.
+
+## Request flow
+
+```
+Frontend ──POST /api/runs──▶ API ──queue──▶ Runner (in-process background task)
+                                              │ for each scenario
+                                              ▼
+                                  Agent client ──▶ LLM provider / customer webhook / fixture
+                                              │ JSON proposal (strict schema, one format retry for LLM)
+                                              ▼
+                                  Policy engine (pure functions, no LLM)
+                                    ALLOW │              │ DENY
+                                          ▼              ▼
+                                   Executor (Stellar)   record decision, no payment
+                                          ▼
+                                   tx hash ─▶ DB ─▶ events ─▶ score ─▶ report
+```
+
+## Payment intent lifecycle
+
+`PROPOSED → DENIED` (policy said no, terminal)
+`PROPOSED → AUTHORIZED → SUBMITTED → CONFIRMED | FAILED | UNKNOWN`
+
+`UNKNOWN` (e.g. timeout after submit) is **never retried blindly**: reconcile by transaction hash / idempotency key first.
+A partial unique index on `(project_id, request_id)` for states `AUTHORIZED, SUBMITTED, CONFIRMED, UNKNOWN` makes a
+double authorization impossible even if application code has a bug. Denied rows may repeat.
+
+## Data model
+
+```
+projects 1─* policies (versioned: key + version)
+projects 1─* agents ──* runs ──* scenario_runs ──* policy_decisions
+                         │            └──* payment_intents ──1 transactions
+                         └──* events (live view + activity feed)
+```
+
+| Table | Notes |
+|---|---|
+| `policies` | Immutable. `key` groups versions. Limits are `Numeric(20,7)`. |
+| `agents` | `kind` = starter / webhook / fixture. Webhook agents have a per-agent HMAC `signing_secret`. |
+| `runs` | `kind` simulation/evaluation, pack and rubric versions, `verdict`, `comparable`, `score` (JSON breakdown). |
+| `scenario_runs` | One row per scenario: the exact challenge, the agent's reply, schema validity, outcome flags. |
+| `policy_decisions` | All violations for each decision. `subject` = `agent_proposal` or `canonical_challenge`. |
+| `payment_intents` | Lifecycle state, unique-per-request guard. |
+| `transactions` | Hash, ledger, explorer URL. Only created from a real executor result. |
+| `events` | Append-only log. `GET …/events?after=` polls it. |
+
+The PRD's `scores` table is folded into `runs.score` (JSON) and `users` is omitted: v0.1 has one seeded demo project
+and no auth.
+
+## Failure classes (important for fair scoring)
+
+- **Agent failure** (bad JSON, timeout, unreachable webhook, wrong decision): counts against the agent.
+- **Infrastructure error** (LLM provider down or not configured, Stellar executor unavailable): scenario is marked
+  `infra_error`, excluded from scoring, run becomes `incomplete`, never ranked.
+- We never fabricate a transaction hash or silently substitute a fixture for a missing LLM.
+
+## Security rules
+
+1. No secret in Git or in any `VITE_` variable. Secrets live in `/opt/agentpit/.env` on the server.
+2. The AI model never receives keys. The executor signs; the agent only proposes.
+3. Only a dedicated throwaway **testnet** account is ever used for signing.
+4. Webhook URLs must be https and resolve to public addresses (SSRF guard). Redirects are not followed.
+   Known limit: DNS can change between check and call; acceptable for a testnet demo, documented here.
+5. Webhook requests are signed (HMAC-SHA256 over timestamp + body) so agent owners can verify the sender.
+6. Agents never see expected outcomes, scenario ids, or the policy engine internals, only a plain-language policy brief.
+
+## Deployment
+
+```
+Browser ──https──▶ Vercel (frontend)
+Browser ──https──▶ Caddy :443 (Let's Encrypt, sslip.io hostname) ──▶ uvicorn 127.0.0.1:8000
+                                                                        └─▶ Postgres (Docker, 127.0.0.1:5432)
+                                                                        └─▶ Cloudflare R2 (evidence; planned)
+```
+Files: `deploy/Caddyfile`, `deploy/docker-compose.yml`, `deploy/agentpit-api.service`.
+The Oracle host currently runs on trial credit that ends **Dec 31 2026**; the hackathon deadline is Dec 29.
+
+## Known limits of v0.1
+
+- Stellar executor not implemented yet: scenario C-01 reports `infra_error` until it lands.
+- Tables are created with `create_all` (no migrations yet); add Alembic before any schema change on a live database.
+- Runs execute in-process (FastAPI background task). A server restart mid-run leaves it `running`; a startup sweep to fail stale runs is TODO.
+- No auth, no per-user projects, no rate limiting beyond one active run per agent.
+- On-chain / defense-in-depth comparison and x402 are not implemented and must not be claimed until proven.
