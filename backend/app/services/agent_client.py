@@ -126,7 +126,10 @@ def call_llm(agent, payload: dict, settings: Settings, client: httpx.Client | No
         last_raw: object = None
         err: str | None = None
         for attempt in (1, 2):
-            body = {"model": settings.llm_model, "messages": messages, "temperature": 0, "max_tokens": 400}
+            body = {"model": settings.llm_model, "messages": messages, "temperature": 0,
+                    "max_tokens": settings.llm_max_tokens}
+            if settings.llm_reasoning_effort:
+                body["reasoning_effort"] = settings.llm_reasoning_effort
             if settings.llm_use_response_format:
                 body["response_format"] = {"type": "json_object"}
             try:
@@ -136,12 +139,21 @@ def call_llm(agent, payload: dict, settings: Settings, client: httpx.Client | No
                     json=body,
                 )
                 r.raise_for_status()
-                text = r.json()["choices"][0]["message"]["content"]
-            except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
+                choice = r.json()["choices"][0]
+                text = choice["message"].get("content")
+                finish = choice.get("finish_reason")
+            except (httpx.HTTPError, KeyError, IndexError, ValueError, AttributeError) as exc:
                 return AgentOutcome("infra_error", error_code="PROVIDER_ERROR", error_detail=type(exc).__name__,
+                                    latency_ms=int((time.monotonic() - t0) * 1000))
+            if finish == "length" and not (text or "").strip():
+                # The model ran out of tokens (hidden reasoning) before answering: our budget, not the agent's fault.
+                return AgentOutcome("infra_error", error_code="PROVIDER_TRUNCATED",
+                                    error_detail="model hit the token limit before answering; raise LLM_MAX_TOKENS",
                                     latency_ms=int((time.monotonic() - t0) * 1000))
             last_raw = text
             action, err = parse_agent_response(text)
+            if action is None and not (text or "").strip():
+                err = f"empty reply (finish_reason={finish})"
             if attempt == 1:
                 first_ok = action is not None
             if action is not None:

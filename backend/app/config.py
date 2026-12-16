@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_timeout_s: float = 30.0
     llm_use_response_format: bool = False
+    # Reasoning models (e.g. gpt-oss) spend hidden reasoning tokens inside this budget.
+    llm_max_tokens: int = 1500
+    # Optional provider-specific knob (Groq/gpt-oss accepts "low"|"medium"|"high"). Empty = not sent.
+    llm_reasoning_effort: str = ""
 
     # --- Stellar ------------------------------------------------------------
     stellar_network: str = "testnet"
