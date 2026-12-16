@@ -1,0 +1,15 @@
+[Unit]
+Description=AgentPit example webhook agent
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/agentpit/examples/webhook-agent
+EnvironmentFile=/opt/agentpit/example-agent.env
+ExecStart=/opt/agentpit/backend/.venv/bin/uvicorn agent:app --host 127.0.0.1 --port 9000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

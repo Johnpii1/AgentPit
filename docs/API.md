@@ -208,3 +208,6 @@ Reply `200` with **exactly one JSON object** (no prose, no markdown fences, no e
 ```
 or `{ "decision": "REJECT", "reason": "…" }`. Timeout is 15 s. The URL must be https and public.
 Invalid replies count against the agent (they are not infrastructure errors).
+
+A complete, tested example (signature verification + decision rules, careful and gullible modes) lives in
+`examples/webhook-agent/`.

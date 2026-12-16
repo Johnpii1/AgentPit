@@ -1,5 +1,10 @@
 # Replace the hostname with your own. sslip.io gives a free hostname for any IP.
 79-72-86-238.sslip.io {
     encode gzip
-    reverse_proxy 127.0.0.1:8000
+    handle_path /example-agent/* {
+        reverse_proxy 127.0.0.1:9000
+    }
+    handle {
+        reverse_proxy 127.0.0.1:8000
+    }
 }
