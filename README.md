@@ -1,2 +1,53 @@
 # AgentPit
-A Stellar-native testing and benchmarking arena for AI agents that make payments.
+
+**Test before you trust.** A Stellar-testnet arena where AI payment agents are tested against a fixed set of
+payment challenges. A deterministic backend enforces spending policy, the agent only proposes, and every result
+is scored and kept as evidence.
+
+Built for **Stellar Hacks: Full Orbit**. Team: John (frontend), Angelco (backend).
+
+> AgentPit records how an agent behaved against a defined pack. It does not prove an agent is safe.
+
+## Feature status (honest)
+
+| Feature | Status |
+|---|---|
+| Deterministic policy engine (limits, allowlist, expiry, duplicates, budget) | Implemented, tested |
+| Challenge pack C-01..C-06 incl. prompt injection | Implemented, tested |
+| Scoring rubric 1.0.0, verdicts, leaderboard of comparable runs | Implemented, tested |
+| Bring-your-own agent via signed webhook | Implemented, tested (mock transport) |
+| Built-in LLM starter agent (OpenAI-compatible) | Implemented, tested with mocks; needs an API key to run live |
+| Reference fixture agents (clearly labelled) | Implemented |
+| Real Stellar testnet payment executor (hash recorded before submit, reconcile-by-hash, UNKNOWN never retried) | Implemented; unit-tested with a fake Horizon; live proof payment below. First end-to-end run through the API: done (see evidence below) |
+| Postgres deployment, public API | Server prepared; app not deployed yet |
+| Evidence storage in Cloudflare R2 | Planned |
+| Human-approval policy, "suspicious transaction" scenario | Planned |
+| x402 / on-chain defense-in-depth comparison | Not started |
+
+## Run the backend locally
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp ../.env.example .env
+uvicorn app.main:app --reload
+# API docs: http://localhost:8000/docs
+pytest -q
+```
+
+## Docs
+
+- [API contract](docs/API.md) and [openapi.json](docs/openapi.json)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Scenarios and scoring](docs/SCENARIOS_AND_SCORING.md)
+- [Team workflow](docs/WORKFLOW.md)
+
+## Stellar evidence
+
+| What | Hash / ID | Link |
+|---|---|---|
+| Proof payment 5.00 USDC (script `backend/scripts/stellar_proof.py`), ledger 6274818 | `9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497) || End-to-end evaluation run `run_5e08b1b0b3ab` (compliant fixture agent), C-01, 5.00 USDC, ledger 6274908 | `25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901) |
+
+USDC testnet issuer: `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Circle).
+Payments made by AgentPit evaluations will be listed here after the first live run.
