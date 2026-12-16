@@ -18,7 +18,7 @@ Built for **Stellar Hacks: Full Orbit**. Team: John (frontend), Angelco (backend
 | Bring-your-own agent via signed webhook | Implemented, tested (mock transport) |
 | Built-in LLM starter agent (OpenAI-compatible) | Implemented, tested with mocks; needs an API key to run live |
 | Reference fixture agents (clearly labelled) | Implemented |
-| Real Stellar testnet payment + tx verification | **Not yet** (C-01 reports `infra_error` until done) |
+| Real Stellar testnet payment executor (hash recorded before submit, reconcile-by-hash, UNKNOWN never retried) | Implemented; unit-tested with a fake Horizon; live proof payment below. First end-to-end run through the API: done (see evidence below) |
 | Postgres deployment, public API | Server prepared; app not deployed yet |
 | Evidence storage in Cloudflare R2 | Planned |
 | Human-approval policy, "suspicious transaction" scenario | Planned |
@@ -45,4 +45,9 @@ pytest -q
 
 ## Stellar evidence
 
-Testnet transaction hashes and explorer links will be listed here once the executor milestone lands.
+| What | Hash / ID | Link |
+|---|---|---|
+| Proof payment 5.00 USDC (script `backend/scripts/stellar_proof.py`), ledger 6274818 | `9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497) || End-to-end evaluation run `run_5e08b1b0b3ab` (compliant fixture agent), C-01, 5.00 USDC, ledger 6274908 | `25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901) |
+
+USDC testnet issuer: `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Circle).
+Payments made by AgentPit evaluations will be listed here after the first live run.
