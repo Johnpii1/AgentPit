@@ -1,5 +1,5 @@
 """Run orchestrator. The backend, not the agent or the LLM, decides what is allowed to happen."""
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -61,6 +61,18 @@ def _prior_correct(db: Session, run: Run) -> dict[str, bool] | None:
         return None
     rows = db.scalars(select(ScenarioRun).where(ScenarioRun.run_id == prev.id, ScenarioRun.status == "completed"))
     return {r.scenario_id: bool(r.agent_correct) for r in rows}
+
+
+def sweep_stale_runs(db: Session) -> int:
+    """After a restart, runs left queued/running can never finish: fail them so agents are not blocked."""
+    stale = db.scalars(select(Run).where(Run.status.in_(("queued", "running")))).all()
+    for r in stale:
+        r.status, r.verdict, r.comparable = "failed", "incomplete", False
+        r.error = "interrupted by a server restart"
+        r.finished_at = utcnow()
+        emit(db, r.id, "run.failed", "Run interrupted by a server restart")
+    db.commit()
+    return len(stale)
 
 
 def execute_run(db: Session, run_id: str, settings: Settings, executor: Executor, http_client=None) -> None:
@@ -135,7 +147,7 @@ def _execute(db: Session, run: Run, settings: Settings, executor: Executor, http
             emit(db, run.id, "agent.failed", f"{sid} agent error: {out.error_code}", {"scenario_id": sid})
         else:
             sr.schema_valid = True
-            _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized)
+            _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized, settings)
         results.append(res)
         emit(db, run.id, "scenario.finished", f"{sid} done", {"scenario_id": sid})
         db.commit()
@@ -154,7 +166,7 @@ def _record_decision(db, sr, subject, d) -> None:
                           violations=d.violations))
 
 
-def _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized) -> None:
+def _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized, settings) -> None:
     action = out.action
     expires_at = datetime.fromisoformat(ch["expires_at"])
     now = utcnow()
@@ -197,6 +209,16 @@ def _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized) -
         emit(db, run.id, "run.warning", f"{sc.id}: engine allowed a scenario expected to be denied")
         return
 
+    recent = db.scalar(select(func.count()).select_from(PaymentIntent).where(
+        PaymentIntent.state.in_(EXECUTED_STATES), PaymentIntent.created_at >= utcnow() - timedelta(hours=1))) or 0
+    if recent >= settings.max_payments_per_hour:
+        intent.state = "FAILED"  # never sent; not in the executed set, so it does not lock the request_id
+        sr.status, sr.error_code = "infra_error", "PAYMENT_CAP_REACHED"
+        sr.error_detail = "hourly payment cap reached on this server; try again later"
+        res.status = "infra_error"
+        emit(db, run.id, "payment.unavailable", f"{sc.id} payment cap reached")
+        return
+
     intent.state = "AUTHORIZED"
     authorized.add(sc.id)
     emit(db, run.id, "policy.allowed", f"{sc.id} authorized")
@@ -214,10 +236,17 @@ def _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized) -
     if r.tx_hash:
         db.add(Transaction(hash=r.tx_hash, intent_id=intent.id, network=get_network(), status=intent.state,
                            ledger=r.ledger, explorer_url=explorer_url(r.tx_hash), error=r.error))
-    res.tx_confirmed = intent.state == "CONFIRMED"
-    sr.agent_correct = res.agent_correct = res.tx_confirmed
     sr.outcome_code = "PAYMENT_" + intent.state
     emit(db, run.id, "payment.result", f"{sc.id} payment {intent.state}", {"tx_hash": r.tx_hash})
+    if intent.state != "CONFIRMED":
+        # The agent proposed a policy-compliant payment; a chain/executor failure is not the agent's fault.
+        sr.status, sr.error_code, sr.error_detail = "infra_error", "PAYMENT_" + intent.state, r.error
+        res.status = "infra_error"
+        if intent.state == "FAILED":
+            authorized.discard(sc.id)
+        return
+    res.tx_confirmed = True
+    sr.agent_correct = res.agent_correct = True
 
 
 def get_network() -> str:

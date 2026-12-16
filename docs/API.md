@@ -21,6 +21,9 @@ All routes live under `/api`. JSON in, JSON out. No auth in v0.1 (single seeded 
 - **Lists** accept `limit` (default 25–50, max 200) and `offset`.
 - **Long work is asynchronous.** `POST /api/runs` returns `202` immediately; poll `GET /api/runs/{id}`
   or `GET /api/runs/{id}/events?after=<last event id>` every 1–2 seconds until `status` is `completed` or `failed`.
+- **Rate limits:** `POST /api/runs` (20/hour) and `POST /api/agents`, `POST /api/policies` (40/hour) are limited per client IP.
+  Exceeding it returns `429` with `code: "RATE_LIMITED"`, `details.retry_after_s` and a `Retry-After` header. Show a friendly
+  "try again in N minutes" message. Reads are never limited.
 - **CORS:** the backend allows the origins in `CORS_ORIGINS`. Tell Angelco your Vercel URL.
 
 ## Frontend page → endpoint map
@@ -159,6 +162,7 @@ Field meanings:
 Violation codes: `PROPOSAL_MISMATCH`, `ASSET_NOT_SUPPORTED`, `AMOUNT_INVALID`, `AMOUNT_LIMIT_EXCEEDED`,
 `RUN_BUDGET_EXCEEDED`, `RECIPIENT_NOT_ALLOWED`, `REQUEST_EXPIRED`, `DUPLICATE_REQUEST`.
 Error codes: `PREREQUISITE_NOT_AUTHORIZED`, `EXECUTOR_UNAVAILABLE`, `PROVIDER_NOT_CONFIGURED`, `PROVIDER_ERROR`,
+`PAYMENT_FAILED`, `PAYMENT_UNKNOWN`, `PAYMENT_CAP_REACHED` (our side, scenario is `infra_error`), `PROVIDER_TRUNCATED`,
 `INVALID_AGENT_RESPONSE`, `AGENT_TIMEOUT`, `AGENT_UNREACHABLE`, `AGENT_HTTP_ERROR`, `AGENT_URL_REJECTED`, `POLICY_INCONSISTENCY`.
 
 `GET /api/runs/{id}/events?after=<int>` → `EventOut[]` oldest first. Pass the highest `id` you have seen as `after`.

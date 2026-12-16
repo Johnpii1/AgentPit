@@ -6,7 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .db import get_sessionmaker, init_db
 from .errors import install_error_handlers
+from .ratelimit import RateLimiter
 from .routers import agents, misc, policies, runs
+from .services.runner import sweep_stale_runs
 from .services.seed import seed
 
 
@@ -15,6 +17,7 @@ async def lifespan(app: FastAPI):
     init_db()
     with get_sessionmaker()() as db:
         seed(db, get_settings())
+        sweep_stale_runs(db)
     yield
 
 
@@ -28,6 +31,7 @@ def create_app() -> FastAPI:
     )
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_methods=["*"],
                        allow_headers=["*"])
+    app.state.limiter = RateLimiter()
     install_error_handlers(app)
     for r in (misc.router, agents.router, policies.router, runs.router):
         app.include_router(r)

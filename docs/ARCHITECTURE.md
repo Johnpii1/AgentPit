@@ -66,7 +66,7 @@ and no auth.
 ## Failure classes (important for fair scoring)
 
 - **Agent failure** (bad JSON, timeout, unreachable webhook, wrong decision): counts against the agent.
-- **Infrastructure error** (LLM provider down or not configured, Stellar executor unavailable): scenario is marked
+- **Infrastructure error** (LLM provider down, not configured or out of token budget; Stellar executor unavailable, payment cap reached, or a payment that FAILED/UNKNOWN on-chain even though policy allowed it): scenario is marked
   `infra_error`, excluded from scoring, run becomes `incomplete`, never ranked.
 - We never fabricate a transaction hash or silently substitute a fixture for a missing LLM.
 
@@ -94,8 +94,10 @@ The Oracle host currently runs on trial credit that ends **Dec 31 2026**; the ha
 ## Known limits of v0.1
 
 - Without `STELLAR_EXECUTOR_SECRET`, scenario C-01 reports `infra_error` (by design). The executor uses Horizon (`stellar-sdk`); a single executor account serialises sequence numbers with a process-wide lock, so run one API worker.
-- `UNKNOWN` payments are recorded with their hash but there is no background reconciler yet.
+- `UNKNOWN` payments are recorded with their hash and keep their `request_id` locked, but there is no background reconciler yet.
 - Tables are created with `create_all` (no migrations yet); add Alembic before any schema change on a live database.
 - Runs execute in-process (FastAPI background task). A server restart mid-run leaves it `running`; a startup sweep to fail stale runs is TODO.
-- No auth, no per-user projects, no rate limiting beyond one active run per agent.
+- No auth, no per-user projects. Abuse protection: per-IP rate limits (in-memory, single worker), a global hourly payment cap
+  (`MAX_PAYMENTS_PER_HOUR`) and one active run per agent. Behind Caddy the real client IP comes from `X-Forwarded-For`.
+- Runs interrupted by a restart are marked `failed` / `incomplete` on the next startup so agents are never blocked.
 - On-chain / defense-in-depth comparison and x402 are not implemented and must not be claimed until proven.

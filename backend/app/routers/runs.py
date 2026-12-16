@@ -6,6 +6,7 @@ from ..config import get_settings
 from ..db import get_db, get_sessionmaker
 from ..domain import scenarios as sc_mod
 from ..errors import ApiError
+from ..ratelimit import rate_limit
 from ..models import Agent, Event, PaymentIntent, Policy, Run, Transaction, new_id, utcnow
 from ..schemas import EventOut, RunDetail, RunIn, RunOut
 from ..services.executor import get_executor
@@ -40,7 +41,8 @@ def get_pack(pack_id: str):
     return sc_mod.pack_summary()
 
 
-@router.post("/runs", response_model=RunOut, status_code=202)
+@router.post("/runs", response_model=RunOut, status_code=202,
+             dependencies=[Depends(rate_limit("runs", "rate_limit_runs_per_hour"))])
 def create_run(body: RunIn, request: Request, bg: BackgroundTasks, db: Session = Depends(get_db)):
     agent = db.get(Agent, body.agent_id)
     if agent is None:

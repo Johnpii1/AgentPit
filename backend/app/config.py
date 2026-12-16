@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     # Replace with a funded testnet account that holds a USDC trustline.
     allowed_vendor: str = "GC5Z7E42LSEHSLSMTUWGOPMDO2HBGDIVKDGVGB23S7ASMBKT6OKB3D3H"
 
+    # --- Abuse protection (the API is public and payments spend real testnet USDC) ---
+    rate_limit_runs_per_hour: int = 20      # POST /api/runs, per client IP (0 = off)
+    rate_limit_writes_per_hour: int = 40    # POST /api/agents and /api/policies, per client IP (0 = off)
+    max_payments_per_hour: int = 12         # global cap on payments the executor will send
+
     # --- Webhook agents -----------------------------------------------------
     webhook_timeout_s: float = 15.0
     allow_private_webhooks: bool = False  # tests / local dev only

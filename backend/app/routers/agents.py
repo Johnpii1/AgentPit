@@ -8,6 +8,7 @@ from ..config import get_settings
 from ..db import get_db
 from ..errors import ApiError
 from ..models import Agent, Policy, new_id
+from ..ratelimit import rate_limit
 from ..schemas import AgentCreated, AgentIn, AgentOut
 from ..services.agent_client import check_webhook_url
 from ..services.seed import PROJECT_ID, default_policy
@@ -22,7 +23,8 @@ def list_agents(limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=
     return [agent_out(db, a) for a in rows]
 
 
-@router.post("", response_model=AgentCreated, status_code=201)
+@router.post("", response_model=AgentCreated, status_code=201,
+             dependencies=[Depends(rate_limit("writes", "rate_limit_writes_per_hour"))])
 def create_agent(body: AgentIn, db: Session = Depends(get_db)):
     policy = db.get(Policy, body.policy_id) if body.policy_id else default_policy(db)
     if policy is None:
