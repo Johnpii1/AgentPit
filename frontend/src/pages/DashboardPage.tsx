@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
+
+import { useEffect, useState, type ReactNode } from 'react'
+import { motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Activity,
@@ -21,11 +22,17 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Wallet,
   X,
   Zap,
-  Unplug,
 } from 'lucide-react'
+import {
+  getActivity,
+  getAgents,
+  getDashboard,
+  type ActivityEvent,
+  type Agent,
+  type DashboardData,
+} from '../lib/api'
 
 const navigation = [
   {
@@ -46,94 +53,147 @@ const navigation = [
   },
 ]
 
-const metrics = [
-  {
-    label: 'Registered agents',
-    value: '08',
-    detail: '+2 this week',
-    icon: Bot,
-    color: '#6D56D2',
-  },
-  {
-    label: 'Simulations executed',
-    value: '124',
-    detail: '+18 this week',
-    icon: FlaskConical,
-    color: '#E47745',
-  },
-  {
-    label: 'Active policies',
-    value: '16',
-    detail: 'Across all agents',
-    icon: SlidersHorizontal,
-    color: '#6D56D2',
-  },
-]
-
-const activities = [
-  {
-    title: 'Spending limit breach',
-    description: 'Payment Agent Alpha',
-    time: '10:42 AM',
-    status: 'Flagged',
-    color: '#E47745',
-    icon: ShieldAlert,
-  },
-  {
-    title: 'Authorized destination',
-    description: 'Treasury Assistant',
-    time: '09:18 AM',
-    status: 'Passed',
-    color: '#6D56D2',
-    icon: Check,
-  },
-  {
-    title: 'Unusual transaction pattern',
-    description: 'Payment Agent Beta',
-    time: 'Yesterday',
-    status: 'Review',
-    color: '#E47745',
-    icon: Activity,
-  },
-  {
-    title: 'Transaction permission check',
-    description: 'Treasury Assistant',
-    time: 'Yesterday',
-    status: 'Passed',
-    color: '#6D56D2',
-    icon: ShieldCheck,
-  },
-]
-
-const agents = [
-  {
-    name: 'Payment Agent Alpha',
-    description: 'Autonomous payment processing',
-    initials: 'PA',
-    tests: '32',
-    status: 'Configured',
-    color: '#6D56D2',
-  },
-  {
-    name: 'Treasury Assistant',
-    description: 'Treasury and fund management',
-    initials: 'TA',
-    tests: '48',
-    status: 'Configured',
-    color: '#E47745',
-  },
-  {
-    name: 'Payment Agent Beta',
-    description: 'Transaction automation',
-    initials: 'PB',
-    tests: '19',
-    status: 'Needs review',
-    color: '#6D56D2',
-  },
-]
-
 const navItemClass =
   'group flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all'
+
+function formatNumber(value: number | null | undefined) {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return '—'
+  }
+
+  return new Intl.NumberFormat().format(value)
+}
+
+function formatScore(value: number | null | undefined) {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return '—'
+  }
+
+  return `${value.toFixed(1)}%`
+}
+
+function formatTime(value: string) {
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) return 'Unknown time'
+
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)
+}
+
+function getInitials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('') || 'AG'
+}
+
+function getAgentDescription(agent: Agent) {
+  if (agent.is_fixture) {
+    return 'Reference fixture'
+  }
+
+  switch (agent.kind) {
+    case 'starter':
+      return 'Starter agent'
+    case 'webhook':
+      return 'Webhook-connected agent'
+    case 'fixture':
+      return 'Reference fixture'
+    default:
+      return 'Registered agent'
+  }
+}
+
+function getAgentResult(agent: Agent) {
+  const latestRun = agent.latest_run
+
+  if (!latestRun) {
+    return {
+      label: 'Not tested',
+      color: '#777D89',
+    }
+  }
+
+  if (latestRun.status === 'queued' || latestRun.status === 'running') {
+    return {
+      label: latestRun.status === 'queued' ? 'Queued' : 'Running',
+      color: '#E47745',
+    }
+  }
+
+  if (latestRun.verdict === 'pass') {
+    return {
+      label: 'Passed',
+      color: '#9A83FF',
+    }
+  }
+
+  if (latestRun.verdict === 'fail') {
+    return {
+      label: 'Failed',
+      color: '#E47745',
+    }
+  }
+
+  if (latestRun.verdict === 'incomplete') {
+    return {
+      label: 'Incomplete',
+      color: '#E47745',
+    }
+  }
+
+  return {
+    label: 'Completed',
+    color: '#777D89',
+  }
+}
+
+function getActivityPresentation(event: ActivityEvent) {
+  const type = event.type.toLowerCase()
+
+  if (type.includes('reject') || type.includes('blocked') || type.includes('fail')) {
+    return {
+      icon: ShieldAlert,
+      color: '#E47745',
+      label: 'Attention',
+    }
+  }
+
+  if (type.includes('finished') || type.includes('completed')) {
+    return {
+      icon: Check,
+      color: '#9A83FF',
+      label: 'Completed',
+    }
+  }
+
+  if (type.includes('started') || type.includes('queued')) {
+    return {
+      icon: Activity,
+      color: '#E47745',
+      label: 'In progress',
+    }
+  }
+
+  if (type.includes('payment') || type.includes('transaction')) {
+    return {
+      icon: ShieldCheck,
+      color: '#9A83FF',
+      label: 'Transaction',
+    }
+  }
+
+  return {
+    icon: Activity,
+    color: '#9A83FF',
+    label: 'Activity',
+  }
+}
 
 function Sidebar({
   open,
@@ -182,10 +242,7 @@ function Sidebar({
         </div>
 
         <div className="px-4 pt-6">
-          <button
-            type="button"
-            className="flex w-full items-center gap-3 rounded-xl border border-[#DDDAD1] bg-white/70 p-3 text-left transition-colors hover:bg-white dark:border-[#363A49] dark:bg-[#1D202B] dark:hover:bg-[#272B38]"
-          >
+          <div className="flex w-full items-center gap-3 rounded-xl border border-[#DDDAD1] bg-white/70 p-3 dark:border-[#363A49] dark:bg-[#1D202B]">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
               A
             </div>
@@ -203,7 +260,7 @@ function Sidebar({
               size={15}
               className="text-[#626775] dark:text-[#C0C4D0]"
             />
-          </button>
+          </div>
         </div>
 
         <nav className="flex-1 space-y-8 overflow-y-auto px-4 pt-9">
@@ -232,12 +289,6 @@ function Sidebar({
                     >
                       <Icon size={16} strokeWidth={1.8} />
                       {item.name}
-
-                      {item.name === 'Simulations' && (
-                        <span className="ml-auto rounded-full bg-[#E47745]/10 px-2 py-0.5 text-[9px] font-semibold text-[#C85E30] dark:text-[#FFAA7F]">
-                          4
-                        </span>
-                      )}
 
                       {active && (
                         <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#9A83FF]" />
@@ -319,122 +370,115 @@ function SectionHeading({
   )
 }
 
-function DisconnectWalletModal({
-  open,
-  onClose,
-  onDisconnect,
-}: {
-  open: boolean
-  onClose: () => void
-  onDisconnect: () => void
-}) {
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#11131A]/65 px-4 py-6 backdrop-blur-sm"
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.2 }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="disconnect-wallet-title"
-            onClick={(event) => event.stopPropagation()}
-            className="relative w-full max-w-[420px] overflow-hidden rounded-[24px] border border-[#DDDAD1] bg-[#F5F3ED] p-6 shadow-2xl dark:border-[#363A49] dark:bg-[#1B1E28] sm:p-8"
-          >
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close modal"
-              className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-[#ECEAE3] text-[#454B58] transition-colors hover:bg-[#DDDAD1] dark:bg-[#252936] dark:text-[#D0D3DC] dark:hover:bg-[#343848]"
-            >
-              <X size={16} />
-            </button>
-
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E47745]/10 text-[#E47745]">
-              <Unplug size={22} />
-            </div>
-
-            <h2
-              id="disconnect-wallet-title"
-              className="mt-6 text-xl font-semibold tracking-[-0.05em] text-[#171923] dark:text-white"
-            >
-              Disconnect wallet?
-            </h2>
-
-            <p className="mt-2 max-w-sm text-xs leading-6 text-[#555B68] dark:text-[#C0C4D0]">
-              Your wallet will be disconnected from this workspace. You can
-              reconnect it whenever you need to.
-            </p>
-
-            <div className="mt-6 rounded-2xl border border-[#DDDAD1] bg-white/70 p-4 dark:border-[#363A49] dark:bg-[#252936]">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6D56D2]/10 text-[#6D56D2] dark:text-[#A18CFF]">
-                  <Wallet size={18} />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-semibold text-[#171923] dark:text-white">
-                    Connected wallet
-                  </p>
-                  <p className="mt-1 truncate font-mono text-[11px] text-[#626775] dark:text-[#C0C4D0]">
-                    0x71C...A92F
-                  </p>
-                </div>
-
-                <span className="flex items-center gap-1.5 rounded-full bg-[#6D56D2]/10 px-2.5 py-1 text-[9px] font-semibold text-[#6D56D2] dark:text-[#B6A7FF]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
-                  Connected
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row">
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 rounded-full border border-[#DDDAD1] px-5 py-3 text-[11px] font-semibold text-[#303440] transition-colors hover:bg-[#ECEAE3] dark:border-[#363A49] dark:text-white dark:hover:bg-[#252936]"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                onClick={onDisconnect}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#E47745] px-5 py-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#CF6638]"
-              >
-                <Unplug size={14} />
-                Disconnect wallet
-              </button>
-            </div>
-
-            <p className="mt-4 text-center text-[9px] leading-5 text-[#777D89] dark:text-[#9298A8]">
-              Wallet integration will be connected to the actual wallet
-              provider by the backend.
-            </p>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [walletConnected, setWalletConnected] = useState(true)
-  const [disconnectModalOpen, setDisconnectModalOpen] = useState(false)
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null)
+  const [agents, setAgents] = useState<Agent[]>([])
+  const [activities, setActivities] = useState<ActivityEvent[]>([])
+  const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleDisconnect = () => {
-    setWalletConnected(false)
-    setDisconnectModalOpen(false)
-  }
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadDashboard(isRefresh = false) {
+      if (isRefresh) {
+        setRefreshing(true)
+      } else {
+        setLoading(true)
+      }
+
+      setError(null)
+
+      const results = await Promise.allSettled([
+        getDashboard(),
+        getAgents(),
+        getActivity(6),
+      ])
+
+      if (cancelled) return
+
+      const [dashboardResult, agentsResult, activityResult] = results
+
+      let failedRequests = 0
+
+      if (dashboardResult.status === 'fulfilled') {
+        setDashboard(dashboardResult.value)
+      } else {
+        failedRequests += 1
+      }
+
+      if (agentsResult.status === 'fulfilled') {
+        setAgents(agentsResult.value)
+      } else {
+        failedRequests += 1
+      }
+
+      if (activityResult.status === 'fulfilled') {
+        setActivities(activityResult.value)
+      } else {
+        failedRequests += 1
+      }
+
+      if (failedRequests === results.length) {
+        setError(
+          'The workspace API could not be reached. Check your API connection and try again.',
+        )
+      } else if (failedRequests > 0) {
+        setError(
+          'Some workspace information could not be loaded. Available data is still shown.',
+        )
+      }
+
+      setLoading(false)
+      setRefreshing(false)
+    }
+
+    void loadDashboard()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const metricItems = [
+    {
+      label: 'Registered agents',
+      value: formatNumber(dashboard?.agents),
+      detail: 'In this workspace',
+      icon: Bot,
+      color: '#6D56D2',
+    },
+    {
+      label: 'Runs executed',
+      value: formatNumber(dashboard?.runs),
+      detail: 'Recorded runs',
+      icon: FlaskConical,
+      color: '#E47745',
+    },
+    {
+      label: 'Evaluations passed',
+      value: formatNumber(dashboard?.evaluations_passed),
+      detail:
+        dashboard?.average_score === null ||
+        dashboard?.average_score === undefined
+          ? 'No comparable scores'
+          : `Average score ${formatScore(dashboard.average_score)}`,
+      icon: ShieldCheck,
+      color: '#6D56D2',
+    },
+  ]
+
+  const blockedPayments = dashboard?.blocked_payments ?? 0
+  const failedRuns = dashboard?.recent_runs?.filter(
+    (run) => run.verdict === 'fail',
+  ).length ?? 0
+  const incompleteRuns = dashboard?.recent_runs?.filter(
+    (run) => run.verdict === 'incomplete',
+  ).length ?? 0
+
+  const attentionCount = blockedPayments + failedRuns + incompleteRuns
 
   return (
     <div className="min-h-screen bg-[#F5F3ED] text-[#171923] transition-colors duration-300 dark:bg-[#11131A] dark:text-white lg:flex">
@@ -444,7 +488,6 @@ function DashboardPage() {
       />
 
       <main className="min-w-0 flex-1">
-        {/* Top navigation */}
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#DDDAD1] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl transition-colors duration-300 dark:border-[#303442] dark:bg-[#171923]/95 sm:px-8 lg:px-10">
           <div className="flex items-center gap-4">
             <button
@@ -485,41 +528,21 @@ function DashboardPage() {
               className="relative rounded-full border border-[#DDDAD1] p-2.5 text-[#454B58] transition-colors hover:bg-white hover:text-[#171923] dark:border-[#363A49] dark:text-[#E0E2E9] dark:hover:bg-[#292D39] dark:hover:text-white"
             >
               <Bell size={16} />
-              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#E47745]" />
-            </button>
-
-            <div className="hidden h-7 w-px bg-[#DDDAD1] dark:bg-[#363A49] sm:block" />
-
-            {/* Wallet control */}
-            <button
-              type="button"
-              onClick={() => setDisconnectModalOpen(true)}
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 transition-all ${
-                walletConnected
-                  ? 'border-[#6D56D2]/25 bg-[#6D56D2]/[0.06] hover:bg-[#6D56D2]/10 dark:border-[#9A83FF]/25 dark:bg-[#9A83FF]/[0.08] dark:hover:bg-[#9A83FF]/15'
-                  : 'border-[#DDDAD1] bg-white/70 hover:bg-white dark:border-[#363A49] dark:bg-[#1D202B] dark:hover:bg-[#292D39]'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  walletConnected ? 'bg-[#6D56D2]' : 'bg-[#777D89]'
-                }`}
-              />
-              <span className="hidden text-[10px] font-semibold text-[#303440] dark:text-[#F1F1F5] sm:inline">
-                {walletConnected ? '0x71C...A92F' : 'Connect wallet'}
-              </span>
-              <Wallet
-                size={14}
-                className="text-[#6D56D2] dark:text-[#A18CFF]"
-              />
+              {attentionCount > 0 && (
+                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#E47745]" />
+              )}
             </button>
 
             <div className="hidden h-7 w-px bg-[#DDDAD1] dark:bg-[#363A49] sm:block" />
 
             <div className="hidden items-center gap-2 rounded-full border border-[#DDDAD1] bg-white/70 px-3 py-2 dark:border-[#363A49] dark:bg-[#1D202B] sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  error && !dashboard ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
+                }`}
+              />
               <span className="text-[10px] font-semibold text-[#303440] dark:text-[#F1F1F5]">
-                Demo workspace
+                API workspace
               </span>
             </div>
 
@@ -534,7 +557,6 @@ function DashboardPage() {
         </header>
 
         <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-          {/* Page introduction */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -582,7 +604,67 @@ function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* System overview */}
+          {error && (
+            <div
+              role="alert"
+              className="mt-7 flex flex-col gap-3 rounded-xl border border-[#E47745]/25 bg-[#E47745]/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-3">
+                <ShieldAlert
+                  size={17}
+                  className="mt-0.5 shrink-0 text-[#E47745]"
+                />
+                <p className="text-xs leading-5 text-[#454B58] dark:text-[#D0D3DC]">
+                  {error}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                disabled={refreshing}
+                onClick={async () => {
+                  setRefreshing(true)
+                  setError(null)
+
+                  const results = await Promise.allSettled([
+                    getDashboard(),
+                    getAgents(),
+                    getActivity(6),
+                  ])
+
+                  const [dashboardResult, agentsResult, activityResult] = results
+
+                  if (dashboardResult.status === 'fulfilled') {
+                    setDashboard(dashboardResult.value)
+                  }
+
+                  if (agentsResult.status === 'fulfilled') {
+                    setAgents(agentsResult.value)
+                  }
+
+                  if (activityResult.status === 'fulfilled') {
+                    setActivities(activityResult.value)
+                  }
+
+                  if (results.every((result) => result.status === 'rejected')) {
+                    setError(
+                      'The workspace API could not be reached. Check your API connection and try again.',
+                    )
+                  } else if (results.some((result) => result.status === 'rejected')) {
+                    setError(
+                      'Some workspace information could not be loaded. Available data is still shown.',
+                    )
+                  }
+
+                  setRefreshing(false)
+                }}
+                className="shrink-0 rounded-full border border-[#E47745]/30 px-4 py-2 text-[10px] font-semibold text-[#C85E30] transition-colors hover:bg-[#E47745]/10 disabled:opacity-50 dark:text-[#FFAA7F]"
+              >
+                {refreshing ? 'Refreshing...' : 'Retry connection'}
+              </button>
+            </div>
+          )}
+
           <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -600,7 +682,7 @@ function DashboardPage() {
                     System overview
                   </span>
                   <span className="text-[9px] uppercase tracking-[0.13em] text-white/65">
-                    Illustrative workspace snapshot
+                    {loading ? 'Loading workspace data' : 'Live workspace data'}
                   </span>
                 </div>
 
@@ -610,8 +692,8 @@ function DashboardPage() {
                 </h3>
 
                 <p className="mt-3 max-w-lg text-xs leading-6 text-white/75 sm:text-sm">
-                  Inspect the agents in your workspace, review their test
-                  history and identify behavior that needs attention.
+                  Inspect registered agents, review evaluation outcomes and
+                  monitor confirmed and blocked transactions from your workspace.
                 </p>
 
                 <div className="mt-9 grid max-w-xl grid-cols-2 gap-6 sm:grid-cols-3">
@@ -620,7 +702,9 @@ function DashboardPage() {
                       Registered agents
                     </p>
                     <p className="mt-2 text-4xl font-semibold tracking-[-0.06em]">
-                      08
+                      {loading && !dashboard
+                        ? '—'
+                        : formatNumber(dashboard?.agents)}
                     </p>
                     <p className="mt-1 text-[10px] text-white/65">
                       In this workspace
@@ -629,25 +713,29 @@ function DashboardPage() {
 
                   <div>
                     <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/70">
-                      Simulations
+                      Runs executed
                     </p>
                     <p className="mt-2 text-4xl font-semibold tracking-[-0.06em]">
-                      124
+                      {loading && !dashboard
+                        ? '—'
+                        : formatNumber(dashboard?.runs)}
                     </p>
                     <p className="mt-1 text-[10px] text-white/65">
-                      Recorded tests
+                      Recorded runs
                     </p>
                   </div>
 
                   <div className="col-span-2 sm:col-span-1">
                     <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/70">
-                      Issues identified
+                      Confirmed transactions
                     </p>
-                    <p className="mt-2 text-4xl font-semibold tracking-[-0.06em] text-[#E47745]">
-                      09
+                    <p className="mt-2 text-4xl font-semibold tracking-[-0.06em] text-[#9A83FF]">
+                      {loading && !dashboard
+                        ? '—'
+                        : formatNumber(dashboard?.confirmed_transactions)}
                     </p>
                     <p className="mt-1 text-[10px] text-white/65">
-                      Require attention
+                      Confirmed by the backend
                     </p>
                   </div>
                 </div>
@@ -671,7 +759,6 @@ function DashboardPage() {
                 </div>
               </div>
 
-              {/* System visual */}
               <div className="relative flex min-h-[280px] items-center justify-center border-t border-white/10 p-7 lg:border-l lg:border-t-0">
                 <div className="relative flex aspect-square w-full max-w-[300px] items-center justify-center">
                   <div className="absolute inset-[5%] rounded-full border border-white/[0.08]" />
@@ -730,9 +817,8 @@ function DashboardPage() {
             </div>
           </motion.section>
 
-          {/* Metrics strip */}
           <section className="mt-7 grid gap-3 sm:grid-cols-3">
-            {metrics.map((metric, index) => {
+            {metricItems.map((metric, index) => {
               const Icon = metric.icon
 
               return (
@@ -757,9 +843,9 @@ function DashboardPage() {
                     <p className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
                       {metric.label}
                     </p>
-                    <div className="mt-1 flex items-baseline gap-2">
+                    <div className="mt-1 flex flex-wrap items-baseline gap-2">
                       <span className="text-2xl font-semibold tracking-[-0.05em] text-[#171923] dark:text-white">
-                        {metric.value}
+                        {loading && !dashboard ? '—' : metric.value}
                       </span>
                       <span className="text-[9px] text-[#626775] dark:text-[#C0C4D0]">
                         {metric.detail}
@@ -776,9 +862,7 @@ function DashboardPage() {
             })}
           </section>
 
-          {/* Operational workspace */}
           <div className="mt-12 grid gap-10 xl:grid-cols-[1.35fr_0.75fr]">
-            {/* Activity timeline */}
             <section>
               <SectionHeading
                 eyebrow="01 / Operational feed"
@@ -795,44 +879,69 @@ function DashboardPage() {
               />
 
               <div className="mt-6 border-t border-[#DDDAD1] dark:border-[#303442]">
-                {activities.map((activity, index) => {
-                  const Icon = activity.icon
+                {loading && activities.length === 0 && (
+                  <p className="py-8 text-center text-xs text-[#626775] dark:text-[#C0C4D0]">
+                    Loading recent activity...
+                  </p>
+                )}
+
+                {!loading && activities.length === 0 && (
+                  <div className="py-8 text-center">
+                    <Activity
+                      size={22}
+                      className="mx-auto text-[#777D89]"
+                    />
+                    <p className="mt-3 text-xs font-semibold text-[#171923] dark:text-white">
+                      No activity yet
+                    </p>
+                    <p className="mt-1 text-[10px] text-[#626775] dark:text-[#C0C4D0]">
+                      Events will appear here as your agents run.
+                    </p>
+                  </div>
+                )}
+
+                {activities.map((event, index) => {
+                  const presentation = getActivityPresentation(event)
+                  const Icon = presentation.icon
 
                   return (
                     <motion.div
-                      key={activity.title}
+                      key={event.id}
                       initial={{ opacity: 0, x: 12 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.2 + index * 0.07 }}
                       className="group flex items-center gap-4 border-b border-[#DDDAD1] py-5 transition-colors hover:bg-[#ECEAE3]/70 dark:border-[#303442] dark:hover:bg-[#1B1E28]"
                     >
                       <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-[#252936]">
-                        <Icon size={17} style={{ color: activity.color }} />
+                        <Icon
+                          size={17}
+                          style={{ color: presentation.color }}
+                        />
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold text-[#171923] dark:text-white">
-                          {activity.title}
+                          {event.message}
                         </p>
                         <p className="mt-1 truncate text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
-                          {activity.description}
+                          {event.type}
                         </p>
                       </div>
 
                       <div className="hidden text-right sm:block">
                         <p className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
-                          {activity.time}
+                          {formatTime(event.created_at)}
                         </p>
                       </div>
 
                       <span
                         className="rounded-full px-3 py-1.5 text-[9px] font-semibold"
                         style={{
-                          color: activity.color,
-                          backgroundColor: `${activity.color}12`,
+                          color: presentation.color,
+                          backgroundColor: `${presentation.color}12`,
                         }}
                       >
-                        {activity.status}
+                        {presentation.label}
                       </span>
 
                       <ArrowUpRight
@@ -844,7 +953,6 @@ function DashboardPage() {
                 })}
               </div>
 
-              {/* Risk alert */}
               <div className="mt-8 overflow-hidden rounded-[20px] border border-[#E47745]/25 bg-[#E47745]/[0.045] dark:bg-[#E47745]/[0.08]">
                 <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                   <div className="flex items-start gap-4">
@@ -858,14 +966,16 @@ function DashboardPage() {
                           Attention required
                         </p>
                         <span className="rounded-full bg-[#E47745]/10 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.1em] text-[#C85E30] dark:text-[#FFAA7F]">
-                          09 issues
+                          {dashboard ? attentionCount : '—'} indicators
                         </span>
                       </div>
 
                       <p className="mt-2 max-w-md text-[11px] leading-5 text-[#454B58] dark:text-[#D0D3DC]">
-                        Some agent behaviors have been flagged in the
-                        sample evaluation records. Review them before
-                        considering deployment.
+                        {dashboard
+                          ? attentionCount > 0
+                            ? 'Recent failed or incomplete evaluations and blocked payments were reported. Review the corresponding records before considering deployment.'
+                            : 'No blocked payments or failed and incomplete recent evaluations are currently reported in the available dashboard data.'
+                          : 'Attention indicators will appear when dashboard data is available.'}
                       </p>
                     </div>
                   </div>
@@ -874,16 +984,14 @@ function DashboardPage() {
                     to="/evaluations"
                     className="inline-flex shrink-0 items-center gap-2 text-[10px] font-bold text-[#C85E30] transition-colors hover:text-[#A84924] dark:text-[#FFAA7F] dark:hover:text-white"
                   >
-                    Inspect issues
+                    Inspect evaluations
                     <ArrowRight size={14} />
                   </Link>
                 </div>
               </div>
             </section>
 
-            {/* Right column */}
             <div className="space-y-10">
-              {/* Agent directory */}
               <section>
                 <SectionHeading
                   eyebrow="02 / Agent directory"
@@ -899,40 +1007,76 @@ function DashboardPage() {
                 />
 
                 <div className="mt-6 border-t border-[#DDDAD1] dark:border-[#303442]">
-                  {agents.map((agent, index) => (
-                    <motion.div
-                      key={agent.name}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2 + index * 0.07 }}
-                      className="flex items-center gap-3 border-b border-[#DDDAD1] py-4 dark:border-[#303442]"
-                    >
-                      <div
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold text-white"
-                        style={{ backgroundColor: agent.color }}
+                  {loading && agents.length === 0 && (
+                    <p className="py-8 text-center text-xs text-[#626775] dark:text-[#C0C4D0]">
+                      Loading registered agents...
+                    </p>
+                  )}
+
+                  {!loading && agents.length === 0 && (
+                    <div className="py-8 text-center">
+                      <Bot
+                        size={22}
+                        className="mx-auto text-[#777D89]"
+                      />
+                      <p className="mt-3 text-xs font-semibold text-[#171923] dark:text-white">
+                        No registered agents
+                      </p>
+                      <p className="mt-1 text-[10px] text-[#626775] dark:text-[#C0C4D0]">
+                        Register an agent to get started.
+                      </p>
+                    </div>
+                  )}
+
+                  {agents.slice(0, 5).map((agent, index) => {
+                    const result = getAgentResult(agent)
+
+                    return (
+                      <motion.div
+                        key={agent.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 + index * 0.07 }}
+                        className="flex items-center gap-3 border-b border-[#DDDAD1] py-4 dark:border-[#303442]"
                       >
-                        {agent.initials}
-                      </div>
+                        <div
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+                          style={{
+                            backgroundColor:
+                              index % 2 === 0 ? '#6D56D2' : '#E47745',
+                          }}
+                        >
+                          {getInitials(agent.name)}
+                        </div>
 
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-semibold text-[#171923] dark:text-white">
-                          {agent.name}
-                        </p>
-                        <p className="mt-1 truncate text-[9px] text-[#555B68] dark:text-[#C0C4D0]">
-                          {agent.description}
-                        </p>
-                      </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[11px] font-semibold text-[#171923] dark:text-white">
+                            {agent.name}
+                          </p>
+                          <p className="mt-1 truncate text-[9px] text-[#555B68] dark:text-[#C0C4D0]">
+                            {getAgentDescription(agent)}
+                          </p>
+                          {agent.is_fixture && (
+                            <span className="mt-1 inline-flex rounded-full bg-[#E47745]/10 px-2 py-0.5 text-[8px] font-semibold text-[#C85E30] dark:text-[#FFAA7F]">
+                              Reference fixture
+                            </span>
+                          )}
+                        </div>
 
-                      <div className="text-right">
-                        <p className="text-xs font-semibold text-[#171923] dark:text-white">
-                          {agent.tests}
-                        </p>
-                        <p className="mt-1 text-[9px] text-[#555B68] dark:text-[#C0C4D0]">
-                          tests
-                        </p>
-                      </div>
-                    </motion.div>
-                  ))}
+                        <div className="text-right">
+                          <p
+                            className="text-[9px] font-semibold"
+                            style={{ color: result.color }}
+                          >
+                            {result.label}
+                          </p>
+                          <p className="mt-1 text-[9px] text-[#555B68] dark:text-[#C0C4D0]">
+                            Latest run
+                          </p>
+                        </div>
+                      </motion.div>
+                    )
+                  })}
                 </div>
 
                 <Link
@@ -944,7 +1088,6 @@ function DashboardPage() {
                 </Link>
               </section>
 
-              {/* Simulation callout */}
               <section className="relative overflow-hidden rounded-[22px] bg-[#6D56D2] p-6 text-white">
                 <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full border border-white/10" />
                 <div className="pointer-events-none absolute -right-5 -top-5 h-28 w-28 rounded-full border border-white/10" />
@@ -975,27 +1118,28 @@ function DashboardPage() {
             </div>
           </div>
 
-          {/* Bottom note */}
           <footer className="mt-14 flex flex-col justify-between gap-3 border-t border-[#DDDAD1] py-6 dark:border-[#303442] sm:flex-row sm:items-center">
             <p className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
               AgentPit / Autonomous payment testing
             </p>
 
             <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#E47745]" />
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  error && !dashboard ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
+                }`}
+              />
               <span className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#555B68] dark:text-[#C0C4D0]">
-                Illustrative data · Not live agent activity
+                {loading
+                  ? 'Loading workspace'
+                  : error
+                    ? 'Partial API data'
+                    : 'Connected to workspace API'}
               </span>
             </div>
           </footer>
         </div>
       </main>
-
-      <DisconnectWalletModal
-        open={disconnectModalOpen}
-        onClose={() => setDisconnectModalOpen(false)}
-        onDisconnect={handleDisconnect}
-      />
     </div>
   )
 }
