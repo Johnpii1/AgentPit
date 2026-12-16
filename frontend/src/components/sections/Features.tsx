@@ -2,20 +2,17 @@
 import { motion } from 'motion/react'
 import {
   ArrowUpRight,
-  Activity,
   BrainCircuit,
   Fingerprint,
   Globe2,
   GitBranch,
   LockKeyhole,
   ScanEye,
-  ShieldCheck,
   SlidersHorizontal,
   Zap,
   Network,
   Workflow,
   CircleDot,
-  Scan,
 } from 'lucide-react'
 
 const capabilities = [
@@ -84,7 +81,7 @@ const architecture = [
 
 function SystemArchitecture() {
   return (
-    <div className="relative overflow-hidden rounded-[30px] bg-[#20232B] p-6 text-white sm:p-9 lg:p-11">
+    <div className="relative overflow-hidden rounded-[30px] bg-[#20232B] p-6 text-white dark:bg-[#1B1A25] sm:p-9 lg:p-11">
       {/* Background texture */}
       <div className="pointer-events-none absolute inset-0 opacity-[0.08]">
         <div
@@ -125,7 +122,6 @@ function SystemArchitecture() {
 
         {/* Architecture diagram */}
         <div className="relative py-12 sm:py-16">
-          {/* Horizontal connection line */}
           <div className="absolute left-[8%] right-[8%] top-[calc(50%-1px)] hidden h-px bg-white/10 lg:block" />
 
           <motion.div
@@ -152,7 +148,7 @@ function SystemArchitecture() {
                   }}
                   className="relative z-10 flex flex-col items-center text-center"
                 >
-                  <div className="mb-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#20232B] font-mono text-[9px] text-white/40">
+                  <div className="mb-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#20232B] font-mono text-[9px] text-white/40 dark:bg-[#1B1A25]">
                     {item.number}
                   </div>
 
@@ -240,39 +236,39 @@ function FeatureItem({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: (index % 3) * 0.08 }}
-      className="group relative border-t border-[#DCD9D0] py-8"
+      className="group relative border-t border-[#DCD9D0] py-8 dark:border-[#363443]"
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] text-[#A1A09A]">
+        <span className="font-mono text-[11px] text-[#A1A09A] dark:text-[#777B89]">
           / {feature.id}
         </span>
-        <span className="text-[9px] font-bold tracking-[0.15em] text-[#A1A09A] transition-colors group-hover:text-[#6D56D2]">
+        <span className="text-[9px] font-bold tracking-[0.15em] text-[#A1A09A] transition-colors group-hover:text-[#6D56D2] dark:text-[#777B89] dark:group-hover:text-[#BBAAFF]">
           {feature.tag}
         </span>
       </div>
 
       <div className="mt-7 flex items-start gap-4">
-        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAE6DD] text-[#6D56D2] transition-all duration-300 group-hover:bg-[#6D56D2] group-hover:text-white">
+        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAE6DD] text-[#6D56D2] transition-all duration-300 group-hover:bg-[#6D56D2] group-hover:text-white dark:bg-[#292638] dark:text-[#BBAAFF] dark:group-hover:bg-[#6D56D2] dark:group-hover:text-white">
           <Icon size={21} strokeWidth={1.8} />
         </div>
 
         <div className="min-w-0">
-          <h4 className="text-lg font-bold tracking-tight text-[#20232B] transition-colors group-hover:text-[#6D56D2]">
+          <h4 className="text-lg font-bold tracking-tight text-[#20232B] transition-colors group-hover:text-[#6D56D2] dark:text-[#F1F0F5] dark:group-hover:text-[#BBAAFF]">
             {feature.title}
           </h4>
-          <p className="mt-3 max-w-sm text-sm leading-7 text-[#686D78]">
+          <p className="mt-3 max-w-sm text-sm leading-7 text-[#686D78] dark:text-[#A6A8B5]">
             {feature.description}
           </p>
         </div>
       </div>
 
       <div className="mt-7 flex items-center justify-between">
-        <span className="text-[9px] font-extrabold tracking-[0.13em] text-[#A29D93]">
+        <span className="text-[9px] font-extrabold tracking-[0.13em] text-[#A29D93] dark:text-[#777B89]">
           {feature.detail}
         </span>
         <ArrowUpRight
           size={16}
-          className="text-[#B5B0A6] transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[#6D56D2]"
+          className="text-[#B5B0A6] transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[#6D56D2] dark:text-[#777B89] dark:group-hover:text-[#BBAAFF]"
         />
       </div>
     </motion.article>
@@ -283,9 +279,9 @@ function Features() {
   return (
     <section
       id="features"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 sm:px-8 lg:py-32"
+      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-[#F1F0F5] sm:px-8 lg:py-32"
     >
-      <div className="pointer-events-none absolute -right-64 top-20 h-[500px] w-[500px] rounded-full bg-[#6D56D2]/[0.045] blur-[130px]" />
+      <div className="pointer-events-none absolute -right-64 top-20 h-[500px] w-[500px] rounded-full bg-[#6D56D2]/[0.045] blur-[130px] dark:bg-[#9A83FF]/[0.08]" />
 
       <div className="relative mx-auto max-w-[1440px]">
         {/* Introduction */}
@@ -297,8 +293,8 @@ function Features() {
               viewport={{ once: true }}
               className="mb-7 flex items-center gap-3"
             >
-              <span className="h-px w-9 bg-[#6D56D2]" />
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#6D56D2]">
+              <span className="h-px w-9 bg-[#6D56D2] dark:bg-[#9A83FF]" />
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#BBAAFF]">
                 Inside AgentPit
               </span>
             </motion.div>
@@ -308,11 +304,13 @@ function Features() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.65 }}
-              className="max-w-4xl text-[clamp(3rem,6.5vw,6.5rem)] font-extrabold leading-[0.94] tracking-[-0.075em] text-[#20232B]"
+              className="max-w-4xl text-[clamp(3rem,6.5vw,6.5rem)] font-extrabold leading-[0.94] tracking-[-0.075em] text-[#20232B] dark:text-[#F1F0F5]"
             >
               More than a
               <br />
-              <span className="text-[#6D56D2]">testing tool.</span>
+              <span className="text-[#6D56D2] dark:text-[#9A83FF]">
+                testing tool.
+              </span>
               <br />
               A control system.
             </motion.h2>
@@ -326,12 +324,12 @@ function Features() {
             className="max-w-md lg:justify-self-end"
           >
             <div className="mb-5 h-px w-14 bg-[#E47745]" />
-            <p className="text-base leading-8 text-[#686D78] sm:text-lg">
+            <p className="text-base leading-8 text-[#686D78] dark:text-[#A6A8B5] sm:text-lg">
               Autonomous payment agents need more than the ability to execute.
               They need boundaries, visibility, and a way to prove their
               behaviour before deployment.
             </p>
-            <p className="mt-6 text-[10px] font-extrabold tracking-[0.15em] text-[#A29D93]">
+            <p className="mt-6 text-[10px] font-extrabold tracking-[0.15em] text-[#A29D93] dark:text-[#777B89]">
               SIX CAPABILITIES. ONE TESTING FRAMEWORK.
             </p>
           </motion.div>
@@ -350,12 +348,12 @@ function Features() {
               </span>
             </div>
 
-            <h3 className="text-3xl font-extrabold tracking-[-0.055em] text-[#20232B] sm:text-5xl">
+            <h3 className="text-3xl font-extrabold tracking-[-0.055em] text-[#20232B] dark:text-[#F1F0F5] sm:text-5xl">
               Every layer has a purpose.
             </h3>
           </div>
 
-          <p className="max-w-sm text-sm leading-7 text-[#686D78]">
+          <p className="max-w-sm text-sm leading-7 text-[#686D78] dark:text-[#A6A8B5]">
             Six connected capabilities designed to help developers inspect
             and evaluate autonomous payment behaviour.
           </p>
@@ -378,20 +376,20 @@ function Features() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mt-16 flex flex-col justify-between gap-7 border-t border-[#DCD9D0] pt-8 sm:flex-row sm:items-center"
+          className="mt-16 flex flex-col justify-between gap-7 border-t border-[#DCD9D0] pt-8 dark:border-[#363443] sm:flex-row sm:items-center"
         >
           <div>
-            <p className="text-xl font-extrabold tracking-tight text-[#20232B] sm:text-2xl">
+            <p className="text-xl font-extrabold tracking-tight text-[#20232B] dark:text-[#F1F0F5] sm:text-2xl">
               Intelligence needs boundaries.
             </p>
-            <p className="mt-2 text-sm text-[#686D78]">
+            <p className="mt-2 text-sm text-[#686D78] dark:text-[#A6A8B5]">
               Give your agent a place to prove itself.
             </p>
           </div>
 
           <a
             href="#challenges"
-            className="group inline-flex w-fit items-center gap-3 rounded-full bg-[#20232B] px-6 py-4 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#6D56D2]"
+            className="group inline-flex w-fit items-center gap-3 rounded-full bg-[#20232B] px-6 py-4 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#6D56D2] dark:bg-[#292638] dark:hover:bg-[#6D56D2]"
           >
             Explore the challenges
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 transition-transform group-hover:translate-x-1">

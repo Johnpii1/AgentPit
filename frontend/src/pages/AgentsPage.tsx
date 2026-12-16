@@ -1,27 +1,21 @@
-
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import {
   Activity,
   ArrowDownUp,
-  ArrowRight,
   ArrowUpRight,
   Bot,
   Check,
   ChevronDown,
   CircleDot,
-  Clock3,
-  Filter,
   FlaskConical,
   Menu,
-  MoreHorizontal,
   Plus,
   Search,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
-  Wallet,
   X,
   Zap,
 } from 'lucide-react'
@@ -108,18 +102,18 @@ const filters = ['All agents', 'Configured', 'Needs review', 'Draft']
 function StatusLabel({ status }: { status: AgentStatus }) {
   const styles = {
     Configured: {
-      color: '#6D56D2',
-      background: 'rgba(109,86,210,0.09)',
+      color: '#9A83FF',
+      background: 'rgba(109,86,210,0.14)',
       icon: Check,
     },
     'Needs review': {
       color: '#E47745',
-      background: 'rgba(228,119,69,0.10)',
+      background: 'rgba(228,119,69,0.13)',
       icon: ShieldAlert,
     },
     Draft: {
-      color: '#686D78',
-      background: 'rgba(104,109,120,0.09)',
+      color: '#C0C4D0',
+      background: 'rgba(192,196,208,0.10)',
       icon: CircleDot,
     },
   }
@@ -200,16 +194,16 @@ function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] transition-transform duration-300 dark:border-[#363A49] dark:bg-[#11131A] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6">
+        <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
           <Link to="/" className="flex items-center gap-1">
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B]">
+            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B] dark:text-white">
               Agent
             </span>
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2]">
+            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2] dark:text-[#9A83FF]">
               Pit
             </span>
             <span className="text-xl text-[#E47745]">.</span>
@@ -219,33 +213,33 @@ function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="rounded-full p-2 text-[#686D78] hover:bg-[#EAE7DF] lg:hidden"
+            className="rounded-full p-2 text-[#686D78] hover:bg-[#EAE7DF] dark:text-[#C0C4D0] dark:hover:bg-[#252936] lg:hidden"
           >
             <X size={18} />
           </button>
         </div>
 
         <div className="px-4 pt-6">
-          <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3">
+          <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
               A
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[#20232B]">
+              <p className="truncate text-xs font-semibold text-[#20232B] dark:text-white">
                 AgentPit Workspace
               </p>
-              <p className="mt-1 text-[10px] text-[#89909A]">
+              <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Personal workspace
               </p>
             </div>
-            <ChevronDown size={15} className="text-[#89909A]" />
+            <ChevronDown size={15} className="text-[#89909A] dark:text-[#A6A8B5]" />
           </div>
         </div>
 
         <nav className="flex-1 space-y-8 overflow-y-auto px-4 pt-9">
           {groups.map((group) => (
             <div key={group.label}>
-              <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#A0A3AA]">
+              <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#A0A3AA] dark:text-[#85899A]">
                 {group.label}
               </p>
 
@@ -261,8 +255,8 @@ function Sidebar({
                       onClick={onClose}
                       className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all ${
                         active
-                          ? 'bg-[#20232B] font-semibold text-white'
-                          : 'text-[#686D78] hover:bg-white hover:text-[#20232B]'
+                          ? 'bg-[#20232B] font-semibold text-white dark:bg-[#252936]'
+                          : 'text-[#686D78] hover:bg-white hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white'
                       }`}
                     >
                       <Icon size={16} />
@@ -278,10 +272,10 @@ function Sidebar({
           ))}
         </nav>
 
-        <div className="space-y-1 border-t border-[#E5E2D9] p-4">
+        <div className="space-y-1 border-t border-[#E5E2D9] p-4 dark:border-[#363A49]">
           <Link
             to="/settings"
-            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white hover:text-[#20232B]"
+            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white"
           >
             <SlidersHorizontal size={16} />
             Settings
@@ -289,22 +283,22 @@ function Sidebar({
 
           <a
             href="mailto:support@agentpit.dev"
-            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white hover:text-[#20232B]"
+            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white"
           >
             <CircleDot size={16} />
             Help & support
             <ArrowUpRight size={13} className="ml-auto" />
           </a>
 
-          <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white">
+          <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4 dark:border-[#363A49]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#252936]">
               JD
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#20232B]">
+              <p className="text-xs font-semibold text-[#20232B] dark:text-white">
                 Workspace owner
               </p>
-              <p className="mt-1 text-[10px] text-[#89909A]">
+              <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Personal account
               </p>
             </div>
@@ -349,30 +343,29 @@ function AgentsPage() {
   ).length
 
   return (
-    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] lg:flex">
+    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] dark:bg-[#11131A] dark:text-white lg:flex">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
 
       <main className="min-w-0 flex-1">
-        {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#E5E2D9] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#E5E2D9] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl dark:border-[#363A49] dark:bg-[#11131A]/95 sm:px-8 lg:px-10">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] lg:hidden"
+              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] dark:border-[#363A49] dark:text-[#C0C4D0] lg:hidden"
               aria-label="Open navigation"
             >
               <Menu size={18} />
             </button>
 
             <div>
-              <div className="flex items-center gap-2 text-[10px] text-[#89909A]">
+              <div className="flex items-center gap-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 <span>Workspace</span>
                 <span>/</span>
-                <span className="text-[#20232B]">Agents</span>
+                <span className="text-[#20232B] dark:text-white">Agents</span>
               </div>
               <h1 className="mt-1 text-sm font-semibold tracking-tight">
                 Agent directory
@@ -381,8 +374,8 @@ function AgentsPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
+            <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
               Demo workspace
             </span>
 
@@ -398,7 +391,6 @@ function AgentsPage() {
         </header>
 
         <div className="mx-auto max-w-[1550px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-          {/* Page intro */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -407,8 +399,8 @@ function AgentsPage() {
           >
             <div>
               <div className="mb-4 flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2]">
+                <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
                   AgentPit / Agent management
                 </span>
               </div>
@@ -418,7 +410,7 @@ function AgentsPage() {
                 <br className="sm:hidden" /> you put to work.
               </h2>
 
-              <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] sm:text-sm">
+              <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0] sm:text-sm">
                 Register autonomous payment agents, define their
                 boundaries and inspect the configurations that govern
                 their behavior.
@@ -427,7 +419,7 @@ function AgentsPage() {
 
             <Link
               to="/agents/new"
-              className="inline-flex w-fit items-center gap-2 rounded-full bg-[#20232B] px-6 py-3.5 text-[11px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#6D56D2]"
+              className="inline-flex w-fit items-center gap-2 rounded-full bg-[#20232B] px-6 py-3.5 text-[11px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#6D56D2] dark:bg-[#252936] dark:hover:bg-[#6D56D2]"
             >
               <Plus size={15} />
               Register an agent
@@ -435,9 +427,8 @@ function AgentsPage() {
             </Link>
           </motion.div>
 
-          {/* Summary numbers */}
           <div className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-2xl bg-[#20232B] p-5 text-white">
+            <div className="rounded-2xl bg-[#20232B] p-5 text-white dark:bg-[#252936]">
               <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-white/45">
                 Total agents
               </p>
@@ -449,48 +440,47 @@ function AgentsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5">
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A]">
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
                 Configured
               </p>
-              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#6D56D2]">
+              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#6D56D2] dark:text-[#9A83FF]">
                 {String(configuredCount).padStart(2, '0')}
               </p>
-              <p className="mt-2 text-[10px] text-[#89909A]">
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Configuration complete
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5">
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A]">
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
                 Needs review
               </p>
               <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#E47745]">
                 {String(reviewCount).padStart(2, '0')}
               </p>
-              <p className="mt-2 text-[10px] text-[#89909A]">
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Attention recommended
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5">
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A]">
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
                 Drafts
               </p>
-              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#686D78]">
+              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#686D78] dark:text-[#C0C4D0]">
                 {String(draftCount).padStart(2, '0')}
               </p>
-              <p className="mt-2 text-[10px] text-[#89909A]">
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Not yet configured
               </p>
             </div>
           </div>
 
-          {/* Featured agent */}
           <section className="mt-10">
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A]">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A] dark:text-[#A6A8B5]">
                   Featured agent / 01
                 </p>
                 <h3 className="mt-2 text-base font-semibold tracking-tight">
@@ -498,7 +488,7 @@ function AgentsPage() {
                 </h3>
               </div>
 
-              <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#89909A]">
+              <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#89909A] dark:text-[#A6A8B5]">
                 Selected profile
               </span>
             </div>
@@ -508,32 +498,32 @@ function AgentsPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
-              className="grid overflow-hidden rounded-[24px] border border-[#E5E2D9] bg-white/70 lg:grid-cols-[1.1fr_0.9fr]"
+              className="grid overflow-hidden rounded-[24px] border border-[#E5E2D9] bg-white/70 dark:border-[#363A49] dark:bg-[#1B1E28] lg:grid-cols-[1.1fr_0.9fr]"
             >
               <div className="p-6 sm:p-8">
                 <div className="flex flex-wrap items-center gap-4">
                   <AgentAvatar agent={selectedAgent} size="large" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#89909A]">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#89909A] dark:text-[#A6A8B5]">
                       {selectedAgent.id}
                     </p>
                     <h4 className="mt-1 text-xl font-semibold tracking-[-0.04em] sm:text-2xl">
                       {selectedAgent.name}
                     </h4>
-                    <p className="mt-1 text-[10px] text-[#89909A]">
+                    <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                       {selectedAgent.category}
                     </p>
                   </div>
                   <StatusLabel status={selectedAgent.status} />
                 </div>
 
-                <p className="mt-7 max-w-lg text-xs leading-6 text-[#686D78]">
+                <p className="mt-7 max-w-lg text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
                   {selectedAgent.description}
                 </p>
 
-                <div className="mt-8 grid grid-cols-3 gap-4 border-y border-[#E5E2D9] py-5">
+                <div className="mt-8 grid grid-cols-3 gap-4 border-y border-[#E5E2D9] py-5 dark:border-[#363A49]">
                   <div>
-                    <p className="text-[9px] text-[#89909A]">
+                    <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                       Tests recorded
                     </p>
                     <p className="mt-2 text-2xl font-semibold tracking-[-0.05em]">
@@ -542,7 +532,7 @@ function AgentsPage() {
                   </div>
 
                   <div>
-                    <p className="text-[9px] text-[#89909A]">
+                    <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                       Policies
                     </p>
                     <p className="mt-2 text-2xl font-semibold tracking-[-0.05em]">
@@ -551,7 +541,7 @@ function AgentsPage() {
                   </div>
 
                   <div>
-                    <p className="text-[9px] text-[#89909A]">
+                    <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                       Spending limit
                     </p>
                     <p className="mt-2 text-lg font-semibold tracking-[-0.04em]">
@@ -571,7 +561,7 @@ function AgentsPage() {
 
                   <Link
                     to="/policies"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] px-5 py-3 text-[10px] font-semibold text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B]"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] px-5 py-3 text-[10px] font-semibold text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B] dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white"
                   >
                     View policies
                     <ArrowUpRight size={13} />
@@ -579,16 +569,16 @@ function AgentsPage() {
                 </div>
               </div>
 
-              <div className="border-t border-[#E5E2D9] bg-[#F5F3ED]/70 p-6 sm:p-8 lg:border-l lg:border-t-0">
+              <div className="border-t border-[#E5E2D9] bg-[#F5F3ED]/70 p-6 dark:border-[#363A49] dark:bg-[#151821] sm:p-8 lg:border-l lg:border-t-0">
                 <div className="flex items-center justify-between">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#89909A]">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#89909A] dark:text-[#A6A8B5]">
                     Permission profile
                   </p>
-                  <ShieldCheck size={17} className="text-[#6D56D2]" />
+                  <ShieldCheck size={17} className="text-[#6D56D2] dark:text-[#9A83FF]" />
                 </div>
 
                 <div className="mt-7">
-                  <p className="text-[10px] font-semibold text-[#20232B]">
+                  <p className="text-[10px] font-semibold text-[#20232B] dark:text-white">
                     Allowed capabilities
                   </p>
 
@@ -596,12 +586,12 @@ function AgentsPage() {
                     {selectedAgent.permissions.map((permission) => (
                       <div
                         key={permission}
-                        className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/80 p-3"
+                        className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/80 p-3 dark:border-[#363A49] dark:bg-[#1B1E28]"
                       >
-                        <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[#6D56D2]">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
                           <Check size={13} />
                         </div>
-                        <span className="text-[11px] font-medium text-[#686D78]">
+                        <span className="text-[11px] font-medium text-[#686D78] dark:text-[#C0C4D0]">
                           {permission}
                         </span>
                       </div>
@@ -609,16 +599,16 @@ function AgentsPage() {
                   </div>
                 </div>
 
-                <div className="mt-7 border-t border-[#E5E2D9] pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-[#89909A]">
+                <div className="mt-7 border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                       Last recorded test
                     </span>
-                    <span className="text-[10px] font-semibold text-[#20232B]">
+                    <span className="text-right text-[10px] font-semibold text-[#20232B] dark:text-white">
                       {selectedAgent.lastTest}
                     </span>
                   </div>
-                  <p className="mt-3 text-[9px] leading-5 text-[#89909A]">
+                  <p className="mt-3 text-[9px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
                     Permission details are illustrative configuration
                     data, not verified on-chain agent permissions.
                   </p>
@@ -627,36 +617,35 @@ function AgentsPage() {
             </motion.div>
           </section>
 
-          {/* Directory */}
           <section className="mt-12">
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A]">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A] dark:text-[#A6A8B5]">
                   02 / Workspace inventory
                 </p>
                 <h3 className="mt-2 text-xl font-semibold tracking-[-0.045em]">
                   All registered agents
                 </h3>
-                <p className="mt-2 text-[11px] text-[#89909A]">
+                <p className="mt-2 text-[11px] text-[#89909A] dark:text-[#A6A8B5]">
                   Select an agent to inspect its configuration summary.
                 </p>
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-4 py-2.5 sm:w-[240px]">
-                  <Search size={15} className="shrink-0 text-[#89909A]" />
+                <div className="flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-4 py-2.5 dark:border-[#363A49] dark:bg-[#1B1E28] sm:w-[240px]">
+                  <Search size={15} className="shrink-0 text-[#89909A] dark:text-[#A6A8B5]" />
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search agents..."
-                    className="min-w-0 flex-1 bg-transparent text-[10px] text-[#20232B] outline-none placeholder:text-[#A0A3AA]"
+                    className="min-w-0 flex-1 bg-transparent text-[10px] text-[#20232B] outline-none placeholder:text-[#A0A3AA] dark:text-white dark:placeholder:text-[#85899A]"
                   />
                   {search && (
                     <button
                       type="button"
                       onClick={() => setSearch('')}
                       aria-label="Clear search"
-                      className="text-[#89909A] hover:text-[#20232B]"
+                      className="text-[#89909A] hover:text-[#20232B] dark:text-[#A6A8B5] dark:hover:text-white"
                     >
                       <X size={13} />
                     </button>
@@ -665,7 +654,7 @@ function AgentsPage() {
 
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-4 py-2.5 text-[10px] font-semibold text-[#686D78]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-4 py-2.5 text-[10px] font-semibold text-[#686D78] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0]"
                 >
                   <ArrowDownUp size={13} />
                   Recent first
@@ -674,8 +663,7 @@ function AgentsPage() {
               </div>
             </div>
 
-            {/* Filters */}
-            <div className="mt-6 flex gap-2 overflow-x-auto border-b border-[#E5E2D9] pb-3">
+            <div className="mt-6 flex gap-2 overflow-x-auto border-b border-[#E5E2D9] pb-3 dark:border-[#363A49]">
               {filters.map((filter) => {
                 const active = activeFilter === filter
 
@@ -686,8 +674,8 @@ function AgentsPage() {
                     onClick={() => setActiveFilter(filter)}
                     className={`shrink-0 rounded-full px-4 py-2 text-[10px] font-semibold transition-all ${
                       active
-                        ? 'bg-[#20232B] text-white'
-                        : 'border border-[#E5E2D9] text-[#686D78] hover:bg-white'
+                        ? 'bg-[#20232B] text-white dark:bg-[#252936]'
+                        : 'border border-[#E5E2D9] text-[#686D78] hover:bg-white dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28]'
                     }`}
                   >
                     {filter}
@@ -696,7 +684,6 @@ function AgentsPage() {
               })}
             </div>
 
-            {/* Agent list */}
             <div className="mt-4 space-y-3">
               {filteredAgents.length > 0 ? (
                 filteredAgents.map((agent, index) => {
@@ -712,8 +699,8 @@ function AgentsPage() {
                       transition={{ delay: index * 0.05 }}
                       className={`flex w-full flex-col gap-4 rounded-2xl border p-4 text-left transition-all sm:flex-row sm:items-center sm:p-5 ${
                         selected
-                          ? 'border-[#6D56D2]/40 bg-white shadow-[0_8px_30px_rgba(32,35,43,0.04)]'
-                          : 'border-[#E5E2D9] bg-white/50 hover:border-[#CFCBC1] hover:bg-white'
+                          ? 'border-[#6D56D2]/40 bg-white shadow-[0_8px_30px_rgba(32,35,43,0.04)] dark:border-[#9A83FF]/40 dark:bg-[#1B1E28] dark:shadow-none'
+                          : 'border-[#E5E2D9] bg-white/50 hover:border-[#CFCBC1] hover:bg-white dark:border-[#363A49] dark:bg-[#1B1E28]/60 dark:hover:border-[#505467] dark:hover:bg-[#1B1E28]'
                       }`}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -721,13 +708,13 @@ function AgentsPage() {
 
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="truncate text-xs font-semibold text-[#20232B]">
+                            <p className="truncate text-xs font-semibold text-[#20232B] dark:text-white">
                               {agent.name}
                             </p>
                             <StatusLabel status={agent.status} />
                           </div>
 
-                          <p className="mt-1 truncate text-[10px] text-[#89909A]">
+                          <p className="mt-1 truncate text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                             {agent.id} · {agent.category}
                           </p>
                         </div>
@@ -735,7 +722,7 @@ function AgentsPage() {
 
                       <div className="grid grid-cols-3 gap-4 sm:w-[260px]">
                         <div>
-                          <p className="text-[9px] text-[#89909A]">
+                          <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                             Tests
                           </p>
                           <p className="mt-1 text-xs font-semibold">
@@ -743,7 +730,7 @@ function AgentsPage() {
                           </p>
                         </div>
                         <div>
-                          <p className="text-[9px] text-[#89909A]">
+                          <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                             Policies
                           </p>
                           <p className="mt-1 text-xs font-semibold">
@@ -751,7 +738,7 @@ function AgentsPage() {
                           </p>
                         </div>
                         <div>
-                          <p className="text-[9px] text-[#89909A]">
+                          <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                             Last test
                           </p>
                           <p className="mt-1 truncate text-[10px] font-medium">
@@ -761,26 +748,26 @@ function AgentsPage() {
                       </div>
 
                       <div className="flex items-center justify-between gap-3 sm:justify-end">
-                        <span className="text-[9px] font-semibold text-[#6D56D2]">
+                        <span className="text-[9px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]">
                           {selected ? 'Selected' : 'Inspect agent'}
                         </span>
                         <ArrowUpRight
                           size={16}
-                          className={selected ? 'text-[#6D56D2]' : 'text-[#A0A3AA]'}
+                          className={selected ? 'text-[#6D56D2] dark:text-[#9A83FF]' : 'text-[#A0A3AA] dark:text-[#85899A]'}
                         />
                       </div>
                     </motion.button>
                   )
                 })
               ) : (
-                <div className="rounded-2xl border border-dashed border-[#D8D4CB] py-16 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#89909A]">
+                <div className="rounded-2xl border border-dashed border-[#D8D4CB] py-16 text-center dark:border-[#363A49]">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#89909A] dark:bg-[#1B1E28] dark:text-[#A6A8B5]">
                     <Search size={19} />
                   </div>
-                  <p className="mt-4 text-sm font-semibold text-[#20232B]">
+                  <p className="mt-4 text-sm font-semibold text-[#20232B] dark:text-white">
                     No agents found
                   </p>
-                  <p className="mt-2 text-[11px] text-[#89909A]">
+                  <p className="mt-2 text-[11px] text-[#89909A] dark:text-[#A6A8B5]">
                     Try another search or change the selected filter.
                   </p>
                   <button
@@ -789,7 +776,7 @@ function AgentsPage() {
                       setSearch('')
                       setActiveFilter('All agents')
                     }}
-                    className="mt-4 text-[10px] font-semibold text-[#6D56D2]"
+                    className="mt-4 text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
                   >
                     Clear filters
                   </button>
@@ -798,7 +785,6 @@ function AgentsPage() {
             </div>
           </section>
 
-          {/* Bottom CTA */}
           <section className="mt-12 flex flex-col justify-between gap-5 rounded-[22px] bg-[#20232B] p-6 text-white sm:flex-row sm:items-center sm:p-8">
             <div className="flex items-start gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#6D56D2]">
@@ -824,11 +810,11 @@ function AgentsPage() {
             </Link>
           </section>
 
-          <footer className="mt-10 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 sm:flex-row sm:items-center">
-            <p className="text-[10px] text-[#89909A]">
+          <footer className="mt-10 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 dark:border-[#363A49] sm:flex-row sm:items-center">
+            <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
               AgentPit / Agent management
             </p>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A]">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A] dark:text-[#A6A8B5]">
               Sample agent records · Not connected to live agents
             </p>
           </footer>

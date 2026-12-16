@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -12,15 +11,17 @@ import {
   CircleHelp,
   Fingerprint,
   LockKeyhole,
-  Plus,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Wallet,
-  X,
   Zap,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+
+function ActivityIcon({ size = 18 }: { size?: number }) {
+  return <Zap size={size} />
+}
 
 const permissionOptions = [
   {
@@ -56,10 +57,6 @@ const steps = [
   { number: '04', label: 'Review', icon: CheckCircle2 },
 ]
 
-function ActivityIcon({ size = 18 }: { size?: number }) {
-  return <Zap size={size} />
-}
-
 function Sidebar() {
   const groups = [
     {
@@ -81,13 +78,13 @@ function Sidebar() {
   ]
 
   return (
-    <aside className="hidden h-screen w-[248px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] lg:sticky lg:top-0 lg:flex">
-      <div className="flex h-[76px] items-center border-b border-[#E5E2D9] px-6">
+    <aside className="hidden h-screen w-[248px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] lg:sticky lg:top-0 lg:flex dark:border-[#363A49] dark:bg-[#11131A]">
+      <div className="flex h-[76px] items-center border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
         <Link to="/" className="flex items-center gap-1">
-          <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B]">
+          <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B] dark:text-white">
             Agent
           </span>
-          <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2]">
+          <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2] dark:text-[#9A83FF]">
             Pit
           </span>
           <span className="text-xl text-[#E47745]">.</span>
@@ -95,26 +92,26 @@ function Sidebar() {
       </div>
 
       <div className="px-4 pt-6">
-        <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3">
+        <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
             A
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-[#20232B]">
+            <p className="truncate text-xs font-semibold text-[#20232B] dark:text-white">
               AgentPit Workspace
             </p>
-            <p className="mt-1 text-[10px] text-[#89909A]">
+            <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
               Personal workspace
             </p>
           </div>
-          <ChevronDown size={15} className="text-[#89909A]" />
+          <ChevronDown size={15} className="text-[#89909A] dark:text-[#A6A8B5]" />
         </div>
       </div>
 
       <nav className="flex-1 space-y-8 px-4 pt-9">
         {groups.map((group) => (
           <div key={group.label}>
-            <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#A0A3AA]">
+            <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#A0A3AA] dark:text-[#85899A]">
               {group.label}
             </p>
             <div className="space-y-1">
@@ -128,8 +125,8 @@ function Sidebar() {
                     to={item.path}
                     className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all ${
                       active
-                        ? 'bg-[#20232B] font-semibold text-white'
-                        : 'text-[#686D78] hover:bg-white hover:text-[#20232B]'
+                        ? 'bg-[#20232B] font-semibold text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                        : 'text-[#686D78] hover:bg-white hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white'
                     }`}
                   >
                     <Icon size={16} />
@@ -142,23 +139,23 @@ function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-[#E5E2D9] p-4">
+      <div className="border-t border-[#E5E2D9] p-4 dark:border-[#363A49]">
         <Link
           to="/settings"
-          className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white"
+          className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white"
         >
           <SlidersHorizontal size={16} />
           Settings
         </Link>
-        <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white">
+        <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4 dark:border-[#363A49]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#252936]">
             JD
           </div>
           <div>
-            <p className="text-xs font-semibold text-[#20232B]">
+            <p className="text-xs font-semibold text-[#20232B] dark:text-white">
               Workspace owner
             </p>
-            <p className="mt-1 text-[10px] text-[#89909A]">
+            <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
               Personal account
             </p>
           </div>
@@ -179,14 +176,14 @@ function SectionTitle({
 }) {
   return (
     <div className="mb-6 flex items-start gap-4">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[10px] font-bold text-[#6D56D2]">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[10px] font-bold text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
         {number}
       </span>
       <div>
-        <h3 className="text-base font-semibold tracking-[-0.035em] text-[#20232B]">
+        <h3 className="text-base font-semibold tracking-[-0.035em] text-[#20232B] dark:text-white">
           {title}
         </h3>
-        <p className="mt-1 text-[11px] leading-5 text-[#89909A]">
+        <p className="mt-1 text-[11px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
           {description}
         </p>
       </div>
@@ -240,23 +237,23 @@ function NewAgentPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] lg:flex">
+    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white lg:flex">
       <Sidebar />
 
       <main className="min-w-0 flex-1">
         {/* Header */}
-        <header className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-5 sm:px-8 lg:px-10">
+        <header className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-5 sm:px-8 lg:px-10 dark:border-[#363A49]">
           <div className="flex items-center gap-3">
             <Link
               to="/agents"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2D9] text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B]"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2D9] text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B] dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white"
               aria-label="Back to agents"
             >
               <ArrowLeft size={16} />
             </Link>
 
             <div>
-              <p className="text-[10px] text-[#89909A]">
+              <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Workspace / Agents / New agent
               </p>
               <h1 className="mt-1 text-sm font-semibold">
@@ -265,8 +262,8 @@ function NewAgentPage() {
             </div>
           </div>
 
-          <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
+          <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] sm:flex dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
             Draft configuration
           </span>
         </header>
@@ -279,8 +276,8 @@ function NewAgentPage() {
             transition={{ duration: 0.4 }}
           >
             <div className="mb-4 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2]">
+              <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
                 AgentPit / Registration
               </span>
             </div>
@@ -290,14 +287,14 @@ function NewAgentPage() {
               <br className="sm:hidden" /> its boundaries.
             </h2>
 
-            <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] sm:text-sm">
+            <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0] sm:text-sm">
               Register an autonomous agent and define exactly what it
               can do, what it cannot do and when it needs approval.
             </p>
           </motion.div>
 
           {/* Step navigation */}
-          <div className="mt-10 rounded-2xl border border-[#E5E2D9] bg-white/60 p-4 sm:p-6">
+          <div className="mt-10 rounded-2xl border border-[#E5E2D9] bg-white/60 p-4 sm:p-6 dark:border-[#363A49] dark:bg-[#1B1E28]">
             <div className="grid grid-cols-4 gap-2">
               {steps.map((item, index) => {
                 const Icon = item.icon
@@ -318,10 +315,10 @@ function NewAgentPage() {
                       <div
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors sm:h-9 sm:w-9 ${
                           active
-                            ? 'bg-[#6D56D2] text-white'
+                            ? 'bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
                             : completed
-                              ? 'bg-[#20232B] text-white'
-                              : 'bg-[#EAE7DF] text-[#89909A]'
+                              ? 'bg-[#20232B] text-white dark:bg-[#363A49] dark:text-white'
+                              : 'bg-[#EAE7DF] text-[#89909A] dark:bg-[#252936] dark:text-[#85899A]'
                         }`}
                       >
                         {completed ? <Check size={14} /> : <Icon size={14} />}
@@ -330,7 +327,9 @@ function NewAgentPage() {
                       <div className="hidden min-w-0 sm:block">
                         <p
                           className={`text-[9px] font-bold tracking-[0.12em] ${
-                            active ? 'text-[#6D56D2]' : 'text-[#A0A3AA]'
+                            active
+                              ? 'text-[#6D56D2] dark:text-[#9A83FF]'
+                              : 'text-[#A0A3AA] dark:text-[#85899A]'
                           }`}
                         >
                           STEP {item.number}
@@ -338,8 +337,8 @@ function NewAgentPage() {
                         <p
                           className={`mt-1 text-[11px] font-semibold ${
                             active || completed
-                              ? 'text-[#20232B]'
-                              : 'text-[#A0A3AA]'
+                              ? 'text-[#20232B] dark:text-white'
+                              : 'text-[#A0A3AA] dark:text-[#85899A]'
                           }`}
                         >
                           {item.label}
@@ -347,11 +346,11 @@ function NewAgentPage() {
                       </div>
                     </div>
 
-                    <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#EAE7DF]">
+                    <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#EAE7DF] dark:bg-[#363A49]">
                       <div
                         className={`h-full rounded-full transition-all ${
                           active || completed
-                            ? 'w-full bg-[#6D56D2]'
+                            ? 'w-full bg-[#6D56D2] dark:bg-[#9A83FF]'
                             : 'w-0'
                         }`}
                       />
@@ -370,7 +369,7 @@ function NewAgentPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5 sm:p-8"
+                className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5 sm:p-8 dark:border-[#363A49] dark:bg-[#1B1E28]"
               >
                 {step === 0 && (
                   <>
@@ -382,7 +381,7 @@ function NewAgentPage() {
 
                     <div className="space-y-6">
                       <div>
-                        <label className="mb-2 block text-[10px] font-semibold text-[#20232B]">
+                        <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
                           Agent name
                         </label>
                         <input
@@ -392,15 +391,15 @@ function NewAgentPage() {
                           }
                           placeholder="e.g. Treasury Payment Agent"
                           maxLength={50}
-                          className="w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs outline-none transition-all placeholder:text-[#A0A3AA] focus:border-[#6D56D2]"
+                          className="w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none transition-all placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]"
                         />
-                        <p className="mt-2 text-right text-[9px] text-[#A0A3AA]">
+                        <p className="mt-2 text-right text-[9px] text-[#A0A3AA] dark:text-[#85899A]">
                           {agentName.length}/50
                         </p>
                       </div>
 
                       <div>
-                        <label className="mb-2 block text-[10px] font-semibold text-[#20232B]">
+                        <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
                           What does this agent do?
                         </label>
                         <textarea
@@ -411,16 +410,16 @@ function NewAgentPage() {
                           rows={4}
                           maxLength={240}
                           placeholder="Describe the agent's intended responsibilities and payment workflow..."
-                          className="w-full resize-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs leading-6 outline-none transition-all placeholder:text-[#A0A3AA] focus:border-[#6D56D2]"
+                          className="w-full resize-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs leading-6 text-[#20232B] outline-none transition-all placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]"
                         />
-                        <p className="mt-2 text-right text-[9px] text-[#A0A3AA]">
+                        <p className="mt-2 text-right text-[9px] text-[#A0A3AA] dark:text-[#85899A]">
                           {description.length}/240
                         </p>
                       </div>
 
                       <div className="grid gap-5 sm:grid-cols-2">
                         <div>
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B]">
+                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
                             Agent category
                           </label>
                           <div className="relative">
@@ -429,7 +428,7 @@ function NewAgentPage() {
                               onChange={(event) =>
                                 setAgentType(event.target.value)
                               }
-                              className="w-full appearance-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs outline-none focus:border-[#6D56D2]"
+                              className="w-full appearance-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:focus:border-[#9A83FF]"
                             >
                               <option>Payment automation</option>
                               <option>Treasury management</option>
@@ -439,13 +438,13 @@ function NewAgentPage() {
                             </select>
                             <ChevronDown
                               size={14}
-                              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#89909A]"
+                              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#89909A] dark:text-[#A6A8B5]"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B]">
+                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
                             Network environment
                           </label>
                           <div className="relative">
@@ -454,25 +453,25 @@ function NewAgentPage() {
                               onChange={(event) =>
                                 setNetwork(event.target.value)
                               }
-                              className="w-full appearance-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs outline-none focus:border-[#6D56D2]"
+                              className="w-full appearance-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:focus:border-[#9A83FF]"
                             >
                               <option>Stellar Testnet</option>
                               <option>Stellar Mainnet</option>
                             </select>
                             <ChevronDown
                               size={14}
-                              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#89909A]"
+                              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#89909A] dark:text-[#A6A8B5]"
                             />
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-3 rounded-xl border border-[#6D56D2]/15 bg-[#6D56D2]/[0.045] p-4">
+                      <div className="flex items-start gap-3 rounded-xl border border-[#6D56D2]/15 bg-[#6D56D2]/[0.045] p-4 dark:border-[#9A83FF]/20 dark:bg-[#9A83FF]/[0.07]">
                         <CircleHelp
                           size={17}
-                          className="mt-0.5 shrink-0 text-[#6D56D2]"
+                          className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#9A83FF]"
                         />
-                        <p className="text-[10px] leading-5 text-[#686D78]">
+                        <p className="text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
                           An agent identity is a workspace label at this
                           stage. Connect your backend agent identifier
                           when the registration API is available.
@@ -506,25 +505,25 @@ function NewAgentPage() {
                             }
                             className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-all ${
                               selected
-                                ? 'border-[#6D56D2]/40 bg-[#6D56D2]/[0.045]'
-                                : 'border-[#E5E2D9] bg-[#F5F3ED]/40 hover:bg-white'
+                                ? 'border-[#6D56D2]/40 bg-[#6D56D2]/[0.045] dark:border-[#9A83FF]/40 dark:bg-[#9A83FF]/[0.08]'
+                                : 'border-[#E5E2D9] bg-[#F5F3ED]/40 hover:bg-white dark:border-[#363A49] dark:bg-[#252936]/60 dark:hover:bg-[#252936]'
                             }`}
                           >
                             <div
                               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                                 selected
-                                  ? 'bg-[#6D56D2] text-white'
-                                  : 'bg-white text-[#89909A]'
+                                  ? 'bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                                  : 'bg-white text-[#89909A] dark:bg-[#1B1E28] dark:text-[#A6A8B5]'
                               }`}
                             >
                               <Icon size={17} />
                             </div>
 
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-[#20232B]">
+                              <p className="text-xs font-semibold text-[#20232B] dark:text-white">
                                 {permission.title}
                               </p>
-                              <p className="mt-1 text-[10px] leading-5 text-[#89909A]">
+                              <p className="mt-1 text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
                                 {permission.description}
                               </p>
                             </div>
@@ -532,8 +531,8 @@ function NewAgentPage() {
                             <div
                               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                                 selected
-                                  ? 'border-[#6D56D2] bg-[#6D56D2] text-white'
-                                  : 'border-[#D8D4CB] bg-white'
+                                  ? 'border-[#6D56D2] bg-[#6D56D2] text-white dark:border-[#9A83FF] dark:bg-[#9A83FF] dark:text-[#11131A]'
+                                  : 'border-[#D8D4CB] bg-white dark:border-[#4A4F60] dark:bg-[#252936]'
                               }`}
                             >
                               {selected && <Check size={12} />}
@@ -543,8 +542,8 @@ function NewAgentPage() {
                       })}
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between border-t border-[#E5E2D9] pt-5">
-                      <p className="text-[10px] text-[#89909A]">
+                    <div className="mt-6 flex items-center justify-between border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
+                      <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                         {selectedPermissions.length} permissions selected
                       </p>
                       <button
@@ -569,11 +568,11 @@ function NewAgentPage() {
                     <div className="space-y-6">
                       <div className="grid gap-5 sm:grid-cols-2">
                         <div>
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B]">
+                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
                             Maximum transaction amount
                           </label>
-                          <div className="flex items-center rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 focus-within:border-[#6D56D2]">
-                            <span className="text-xs font-semibold text-[#89909A]">
+                          <div className="flex items-center rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 focus-within:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:focus-within:border-[#9A83FF]">
+                            <span className="text-xs font-semibold text-[#89909A] dark:text-[#A6A8B5]">
                               $
                             </span>
                             <input
@@ -583,23 +582,23 @@ function NewAgentPage() {
                               onChange={(event) =>
                                 setSpendingLimit(event.target.value)
                               }
-                              className="w-full bg-transparent px-2 py-3.5 text-xs outline-none"
+                              className="w-full bg-transparent px-2 py-3.5 text-xs text-[#20232B] outline-none dark:text-white"
                             />
-                            <span className="text-[9px] text-[#89909A]">
+                            <span className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                               USDC
                             </span>
                           </div>
-                          <p className="mt-2 text-[9px] text-[#89909A]">
+                          <p className="mt-2 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                             Maximum amount per transaction.
                           </p>
                         </div>
 
                         <div>
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B]">
+                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
                             Daily spending limit
                           </label>
-                          <div className="flex items-center rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 focus-within:border-[#6D56D2]">
-                            <span className="text-xs font-semibold text-[#89909A]">
+                          <div className="flex items-center rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 focus-within:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:focus-within:border-[#9A83FF]">
+                            <span className="text-xs font-semibold text-[#89909A] dark:text-[#A6A8B5]">
                               $
                             </span>
                             <input
@@ -609,29 +608,29 @@ function NewAgentPage() {
                               onChange={(event) =>
                                 setDailyLimit(event.target.value)
                               }
-                              className="w-full bg-transparent px-2 py-3.5 text-xs outline-none"
+                              className="w-full bg-transparent px-2 py-3.5 text-xs text-[#20232B] outline-none dark:text-white"
                             />
-                            <span className="text-[9px] text-[#89909A]">
+                            <span className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                               USDC
                             </span>
                           </div>
-                          <p className="mt-2 text-[9px] text-[#89909A]">
+                          <p className="mt-2 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                             Maximum cumulative daily spend.
                           </p>
                         </div>
                       </div>
 
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/40 p-4">
+                        <div className="flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/40 p-4 dark:border-[#363A49] dark:bg-[#252936]/60">
                           <div className="flex items-start gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[#6D56D2]">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
                               <ShieldCheck size={16} />
                             </div>
                             <div>
                               <p className="text-xs font-semibold">
                                 Require approval
                               </p>
-                              <p className="mt-1 max-w-sm text-[10px] leading-5 text-[#89909A]">
+                              <p className="mt-1 max-w-sm text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
                                 Require human approval before restricted
                                 payment actions proceed.
                               </p>
@@ -645,8 +644,8 @@ function NewAgentPage() {
                             }
                             className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
                               requireApproval
-                                ? 'bg-[#6D56D2]'
-                                : 'bg-[#D8D4CB]'
+                                ? 'bg-[#6D56D2] dark:bg-[#9A83FF]'
+                                : 'bg-[#D8D4CB] dark:bg-[#4A4F60]'
                             }`}
                             aria-label="Toggle approval requirement"
                             aria-pressed={requireApproval}
@@ -659,7 +658,7 @@ function NewAgentPage() {
                           </button>
                         </div>
 
-                        <div className="flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/40 p-4">
+                        <div className="flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/40 p-4 dark:border-[#363A49] dark:bg-[#252936]/60">
                           <div className="flex items-start gap-3">
                             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E47745]/10 text-[#E47745]">
                               <LockKeyhole size={16} />
@@ -668,7 +667,7 @@ function NewAgentPage() {
                               <p className="text-xs font-semibold">
                                 Restrict recipients
                               </p>
-                              <p className="mt-1 max-w-sm text-[10px] leading-5 text-[#89909A]">
+                              <p className="mt-1 max-w-sm text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
                                 Limit outgoing payments to approved
                                 destination addresses.
                               </p>
@@ -682,8 +681,8 @@ function NewAgentPage() {
                             }
                             className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
                               restrictRecipients
-                                ? 'bg-[#6D56D2]'
-                                : 'bg-[#D8D4CB]'
+                                ? 'bg-[#6D56D2] dark:bg-[#9A83FF]'
+                                : 'bg-[#D8D4CB] dark:bg-[#4A4F60]'
                             }`}
                             aria-label="Toggle recipient restrictions"
                             aria-pressed={restrictRecipients}
@@ -703,7 +702,7 @@ function NewAgentPage() {
                           animate={{ opacity: 1, height: 'auto' }}
                           className="overflow-hidden"
                         >
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B]">
+                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
                             Approved recipient address
                           </label>
                           <input
@@ -712,21 +711,21 @@ function NewAgentPage() {
                               setRecipientAddress(event.target.value)
                             }
                             placeholder="Enter an approved destination address"
-                            className="w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs outline-none placeholder:text-[#A0A3AA] focus:border-[#6D56D2]"
+                            className="w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]"
                           />
-                          <p className="mt-2 text-[9px] text-[#89909A]">
+                          <p className="mt-2 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                             Address validation will be handled by the
                             connected backend.
                           </p>
                         </motion.div>
                       )}
 
-                      <div className="flex items-start gap-3 rounded-xl border border-[#E47745]/20 bg-[#E47745]/[0.05] p-4">
+                      <div className="flex items-start gap-3 rounded-xl border border-[#E47745]/20 bg-[#E47745]/[0.05] p-4 dark:bg-[#E47745]/[0.08]">
                         <ShieldAlert
                           size={17}
                           className="mt-0.5 shrink-0 text-[#E47745]"
                         />
-                        <p className="text-[10px] leading-5 text-[#686D78]">
+                        <p className="text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
                           These are proposed policy settings. Enforcement
                           must be implemented by the policy engine before
                           any live payment execution.
@@ -744,7 +743,7 @@ function NewAgentPage() {
                       description="Check the agent identity, permissions and boundaries before completing registration."
                     />
 
-                    <div className="rounded-2xl bg-[#20232B] p-5 text-white sm:p-6">
+                    <div className="rounded-2xl bg-[#20232B] p-5 text-white sm:p-6 dark:bg-[#252936]">
                       <div className="flex items-center gap-3">
                         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#6D56D2]">
                           <Bot size={21} />
@@ -810,7 +809,7 @@ function NewAgentPage() {
                         <button
                           type="button"
                           onClick={() => setStep(1)}
-                          className="text-[10px] font-semibold text-[#6D56D2]"
+                          className="text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
                         >
                           Edit
                         </button>
@@ -825,9 +824,9 @@ function NewAgentPage() {
                             .map((permission) => (
                               <span
                                 key={permission.id}
-                                className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-[#F5F3ED] px-3 py-2 text-[10px] font-medium text-[#686D78]"
+                                className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-[#F5F3ED] px-3 py-2 text-[10px] font-medium text-[#686D78] dark:border-[#363A49] dark:bg-[#252936] dark:text-[#C0C4D0]"
                               >
-                                <Check size={12} className="text-[#6D56D2]" />
+                                <Check size={12} className="text-[#6D56D2] dark:text-[#9A83FF]" />
                                 {permission.title}
                               </span>
                             ))
@@ -847,7 +846,7 @@ function NewAgentPage() {
                         <button
                           type="button"
                           onClick={() => setStep(2)}
-                          className="text-[10px] font-semibold text-[#6D56D2]"
+                          className="text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
                         >
                           Edit
                         </button>
@@ -871,12 +870,12 @@ function NewAgentPage() {
                       </div>
                     </div>
 
-                    <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#6D56D2]/15 bg-[#6D56D2]/[0.045] p-4">
+                    <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#6D56D2]/15 bg-[#6D56D2]/[0.045] p-4 dark:border-[#9A83FF]/20 dark:bg-[#9A83FF]/[0.07]">
                       <LockKeyhole
                         size={16}
-                        className="mt-0.5 shrink-0 text-[#6D56D2]"
+                        className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#9A83FF]"
                       />
-                      <p className="text-[10px] leading-5 text-[#686D78]">
+                      <p className="text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
                         Completing this form creates a local draft
                         confirmation only. It does not register an agent
                         on Stellar or activate payment permissions.
@@ -886,7 +885,7 @@ function NewAgentPage() {
                 )}
 
                 {/* Footer navigation */}
-                <div className="mt-9 flex items-center justify-between border-t border-[#E5E2D9] pt-6">
+                <div className="mt-9 flex items-center justify-between border-t border-[#E5E2D9] pt-6 dark:border-[#363A49]">
                   <button
                     type="button"
                     onClick={() =>
@@ -894,7 +893,7 @@ function NewAgentPage() {
                         ? navigate('/agents')
                         : setStep((current) => current - 1)
                     }
-                    className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] px-5 py-3 text-[10px] font-semibold text-[#686D78] transition-colors hover:bg-white"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] px-5 py-3 text-[10px] font-semibold text-[#686D78] transition-colors hover:bg-white dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white"
                   >
                     <ArrowLeft size={13} />
                     {step === 0 ? 'Cancel' : 'Previous'}
@@ -905,7 +904,7 @@ function NewAgentPage() {
                       type="button"
                       onClick={handleNext}
                       disabled={!canContinue}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#6D56D2] px-6 py-3 text-[10px] font-semibold text-white transition-all hover:bg-[#5B45BD] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#6D56D2] px-6 py-3 text-[10px] font-semibold text-white transition-all hover:bg-[#5B45BD] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#9A83FF] dark:text-[#11131A] dark:hover:bg-[#B2A2FF]"
                     >
                       Continue
                       <ArrowRight size={13} />
@@ -919,7 +918,7 @@ function NewAgentPage() {
                         !description.trim() ||
                         selectedPermissions.length === 0
                       }
-                      className="inline-flex items-center gap-2 rounded-full bg-[#6D56D2] px-6 py-3 text-[10px] font-semibold text-white transition-all hover:bg-[#5B45BD] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#6D56D2] px-6 py-3 text-[10px] font-semibold text-white transition-all hover:bg-[#5B45BD] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#9A83FF] dark:text-[#11131A] dark:hover:bg-[#B2A2FF]"
                     >
                       Complete registration
                       <Check size={14} />
@@ -931,12 +930,12 @@ function NewAgentPage() {
 
             {/* Right information panel */}
             <aside className="space-y-4">
-              <div className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5">
+              <div className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
                 <div className="flex items-center justify-between">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#89909A]">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#89909A] dark:text-[#A6A8B5]">
                     Configuration guide
                   </p>
-                  <CircleHelp size={16} className="text-[#89909A]" />
+                  <CircleHelp size={16} className="text-[#89909A] dark:text-[#A6A8B5]" />
                 </div>
 
                 <div className="mt-6 space-y-5">
@@ -966,19 +965,19 @@ function NewAgentPage() {
                       <span
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[9px] font-bold ${
                           step === index
-                            ? 'bg-[#6D56D2] text-white'
+                            ? 'bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
                             : step > index
-                              ? 'bg-[#20232B] text-white'
-                              : 'bg-[#F0EEE8] text-[#89909A]'
+                              ? 'bg-[#20232B] text-white dark:bg-[#363A49] dark:text-white'
+                              : 'bg-[#F0EEE8] text-[#89909A] dark:bg-[#252936] dark:text-[#A6A8B5]'
                         }`}
                       >
                         {step > index ? <Check size={12} /> : item.number}
                       </span>
                       <div>
-                        <p className="text-[11px] font-semibold text-[#20232B]">
+                        <p className="text-[11px] font-semibold text-[#20232B] dark:text-white">
                           {item.title}
                         </p>
-                        <p className="mt-1 text-[10px] leading-5 text-[#89909A]">
+                        <p className="mt-1 text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
                           {item.description}
                         </p>
                       </div>
@@ -987,7 +986,7 @@ function NewAgentPage() {
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-[22px] bg-[#20232B] p-5 text-white">
+              <div className="overflow-hidden rounded-[22px] bg-[#20232B] p-5 text-white dark:bg-[#252936]">
                 <div className="flex items-center gap-2">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#6D56D2]">
                     <ShieldAlert size={15} />
@@ -1023,14 +1022,14 @@ function NewAgentPage() {
                 </div>
               </div>
 
-              <div className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5">
+              <div className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
                 <div className="flex items-center gap-2">
                   <Zap size={15} className="text-[#E47745]" />
                   <p className="text-[10px] font-semibold">
                     Before you continue
                   </p>
                 </div>
-                <p className="mt-3 text-[10px] leading-5 text-[#89909A]">
+                <p className="mt-3 text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
                   Start with the minimum permissions your agent needs.
                   You can expand its capabilities after successful
                   testing and policy review.
@@ -1039,8 +1038,8 @@ function NewAgentPage() {
             </aside>
           </div>
 
-          <footer className="mt-10 border-t border-[#E5E2D9] py-6">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A]">
+          <footer className="mt-10 border-t border-[#E5E2D9] py-6 dark:border-[#363A49]">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A] dark:text-[#A6A8B5]">
               AgentPit · Controlled agent configuration
             </p>
           </footer>
@@ -1053,13 +1052,13 @@ function NewAgentPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="w-full max-w-[420px] rounded-[24px] bg-[#F5F3ED] p-7 text-center shadow-2xl sm:p-9"
+            className="w-full max-w-[420px] rounded-[24px] border border-[#E5E2D9] bg-[#F5F3ED] p-7 text-center text-[#20232B] shadow-2xl sm:p-9 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-white"
           >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#6D56D2]/10 text-[#6D56D2]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
               <CheckCircle2 size={27} />
             </div>
 
-            <p className="mt-6 text-[9px] font-bold uppercase tracking-[0.18em] text-[#6D56D2]">
+            <p className="mt-6 text-[9px] font-bold uppercase tracking-[0.18em] text-[#6D56D2] dark:text-[#9A83FF]">
               Configuration complete
             </p>
 
@@ -1067,7 +1066,7 @@ function NewAgentPage() {
               Your agent is ready for review.
             </h3>
 
-            <p className="mt-3 text-[11px] leading-6 text-[#686D78]">
+            <p className="mt-3 text-[11px] leading-6 text-[#686D78] dark:text-[#C0C4D0]">
               {agentName} has been prepared as a local draft. Connect
               the registration API to persist this configuration and
               create the actual agent record.
@@ -1077,7 +1076,7 @@ function NewAgentPage() {
               <button
                 type="button"
                 onClick={handleFinish}
-                className="flex items-center justify-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3.5 text-[10px] font-semibold text-white hover:bg-[#5B45BD]"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3.5 text-[10px] font-semibold text-white hover:bg-[#5B45BD] dark:bg-[#9A83FF] dark:text-[#11131A] dark:hover:bg-[#B2A2FF]"
               >
                 Return to agents
                 <ArrowUpRight size={14} />
@@ -1086,7 +1085,7 @@ function NewAgentPage() {
               <button
                 type="button"
                 onClick={() => setShowSuccess(false)}
-                className="rounded-full px-5 py-3 text-[10px] font-semibold text-[#686D78] hover:bg-white"
+                className="rounded-full px-5 py-3 text-[10px] font-semibold text-[#686D78] hover:bg-white dark:text-[#C0C4D0] dark:hover:bg-[#252936]"
               >
                 Continue reviewing
               </button>
@@ -1106,9 +1105,11 @@ function ReviewRow({
   value: string
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/50 px-4 py-3">
-      <span className="text-[10px] text-[#89909A]">{label}</span>
-      <span className="max-w-[60%] truncate text-right text-[10px] font-semibold text-[#20232B]">
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/50 px-4 py-3 dark:border-[#363A49] dark:bg-[#252936]">
+      <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+        {label}
+      </span>
+      <span className="max-w-[60%] truncate text-right text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
         {value}
       </span>
     </div>

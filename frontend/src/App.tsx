@@ -1,3 +1,4 @@
+
 import { Routes, Route } from 'react-router-dom'
 
 import HomePage from './pages/HomePage'
@@ -8,6 +9,9 @@ import PoliciesPage from './pages/PoliciesPage'
 import SimulationsPage from './pages/SimulationsPage'
 import EvaluationPage from './pages/EvaluationPage'
 import ActivityPage from './pages/ActivityPage'
+import HelpPage from './pages/HelpPage'
+import SettingsPage from './pages/SettingsPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
   return (
@@ -20,6 +24,10 @@ function App() {
       <Route path="/simulations" element={<SimulationsPage />} />
       <Route path="/evaluations" element={<EvaluationPage />} />
       <Route path="/activity" element={<ActivityPage />} />
+      <Route path="/help" element={<HelpPage />} />
+      <Route path="/settings" element={<SettingsPage />} />
+      {/* 404 - Unknown routes */}
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

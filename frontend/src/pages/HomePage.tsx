@@ -6,6 +6,7 @@ import { ChevronUp } from 'lucide-react'
 import Navbar from '../components/layout/Navbar'
 import Hero from '../components/sections/Hero'
 import HowItWorks from '../components/sections/HowItWorks'
+import Problem from '../components/sections/Problem'
 import Challenges from '../components/sections/ChallengeArena'
 import Features from '../components/sections/Features'
 import Stellar from '../components/sections/StellarIntegration'
@@ -24,7 +25,9 @@ function HomePage() {
     window.addEventListener('scroll', handleScroll, { passive: true })
     handleScroll()
 
-    return () => window.removeEventListener('scroll', handleScroll)
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
   }, [])
 
   const scrollToTop = () => {
@@ -35,16 +38,19 @@ function HomePage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#F5F3ED]">
+    <div className="relative min-h-screen bg-[#F5F3ED] text-[#171923] transition-colors duration-300 dark:bg-[#11131A] dark:text-white">
+
       {/* Sticky Navbar */}
       <Navbar />
 
-      {/* Hero shares the same continuous background */}
-      <div className="relative bg-[#F5F3ED]">
+      {/* Hero */}
+      <div className="relative bg-[#F5F3ED] dark:bg-[#11131A]">
         <Hero />
       </div>
 
-      <main className="relative bg-[#F5F3ED]">
+      {/* Main sections */}
+      <main className="relative bg-[#F5F3ED] dark:bg-[#11131A]">
+        <Problem />
         <HowItWorks />
         <Challenges />
         <Features />
@@ -53,6 +59,7 @@ function HomePage() {
         <Finalata />
       </main>
 
+      {/* Footer */}
       <Footer />
 
       {/* Scroll to top */}

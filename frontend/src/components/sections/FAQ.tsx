@@ -68,9 +68,9 @@ function FAQ() {
   return (
     <section
       id="faq"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 sm:px-8 lg:py-32"
+      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 lg:py-32"
     >
-      <div className="pointer-events-none absolute -right-40 top-20 h-[420px] w-[420px] rounded-full bg-[#6D56D2]/[0.045] blur-[110px]" />
+      <div className="pointer-events-none absolute -right-40 top-20 h-[420px] w-[420px] rounded-full bg-[#6D56D2]/[0.045] blur-[110px] dark:bg-[#9A83FF]/[0.09]" />
 
       <div className="relative mx-auto max-w-[1320px]">
         {/* Header */}
@@ -83,20 +83,22 @@ function FAQ() {
         >
           <div>
             <div className="mb-7 flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#686D78]">
+              <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#686D78] dark:text-[#A6A8B5]">
                 The knowledge desk / 08 questions
               </span>
             </div>
 
-            <h2 className="max-w-[780px] text-5xl font-semibold leading-[0.98] tracking-[-0.065em] text-[#20232B] sm:text-6xl lg:text-[82px]">
+            <h2 className="max-w-[780px] text-5xl font-semibold leading-[0.98] tracking-[-0.065em] text-[#20232B] dark:text-white sm:text-6xl lg:text-[82px]">
               Before you
-              <span className="block text-[#6D56D2]">enter the arena.</span>
+              <span className="block text-[#6D56D2] dark:text-[#9A83FF]">
+                enter the arena.
+              </span>
             </h2>
           </div>
 
           <div className="max-w-[390px] lg:justify-self-end lg:pb-2">
-            <p className="text-sm leading-7 text-[#686D78] sm:text-base">
+            <p className="text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] sm:text-base">
               A few things worth knowing about AgentPit, autonomous payment
               agents, and the importance of testing before deployment.
             </p>
@@ -105,7 +107,7 @@ function FAQ() {
               href="https://stellar.org/"
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#20232B] transition-colors hover:text-[#6D56D2]"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#20232B] transition-colors hover:text-[#6D56D2] dark:text-white dark:hover:text-[#9A83FF]"
             >
               Discover Stellar
               <ArrowUpRight size={16} />
@@ -124,7 +126,7 @@ function FAQ() {
             className="hidden lg:block"
           >
             <div className="sticky top-32">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#686D78]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#686D78] dark:text-[#A6A8B5]">
                 On this page
               </span>
 
@@ -143,7 +145,9 @@ function FAQ() {
                     >
                       <span
                         className={`text-[10px] font-semibold tabular-nums transition-colors ${
-                          isActive ? 'text-[#6D56D2]' : 'text-[#686D78]/50'
+                          isActive
+                            ? 'text-[#6D56D2] dark:text-[#9A83FF]'
+                            : 'text-[#686D78]/50 dark:text-[#A6A8B5]/50'
                         }`}
                       >
                         {item.number}
@@ -152,16 +156,16 @@ function FAQ() {
                       <span
                         className={`h-px transition-all duration-300 ${
                           isActive
-                            ? 'w-8 bg-[#6D56D2]'
-                            : 'w-4 bg-[#20232B]/15 group-hover:w-7 group-hover:bg-[#6D56D2]'
+                            ? 'w-8 bg-[#6D56D2] dark:bg-[#9A83FF]'
+                            : 'w-4 bg-[#20232B]/15 group-hover:w-7 group-hover:bg-[#6D56D2] dark:bg-white/15 dark:group-hover:bg-[#9A83FF]'
                         }`}
                       />
 
                       <span
                         className={`text-xs transition-colors ${
                           isActive
-                            ? 'font-semibold text-[#20232B]'
-                            : 'text-[#686D78] group-hover:text-[#20232B]'
+                            ? 'font-semibold text-[#20232B] dark:text-white'
+                            : 'text-[#686D78] group-hover:text-[#20232B] dark:text-[#A6A8B5] dark:group-hover:text-white'
                         }`}
                       >
                         {item.category}
@@ -171,14 +175,14 @@ function FAQ() {
                 })}
               </div>
 
-              <div className="mt-12 border-t border-[#20232B]/10 pt-5">
-                <div className="flex items-center gap-2 text-[#686D78]">
+              <div className="mt-12 border-t border-[#20232B]/10 pt-5 dark:border-[#363A49]">
+                <div className="flex items-center gap-2 text-[#686D78] dark:text-[#A6A8B5]">
                   <MessageCircle size={15} />
                   <span className="text-[10px] font-semibold uppercase tracking-[0.15em]">
                     Need more clarity?
                   </span>
                 </div>
-                <p className="mt-3 text-xs leading-6 text-[#686D78]">
+                <p className="mt-3 text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
                   Explore the platform to understand how the testing process
                   fits together.
                 </p>
@@ -187,7 +191,7 @@ function FAQ() {
           </motion.aside>
 
           {/* Questions */}
-          <div className="border-t border-[#20232B]/15">
+          <div className="border-t border-[#20232B]/15 dark:border-[#363A49]">
             {questions.map((item, index) => {
               const isOpen = activeQuestion === item.number
 
@@ -198,8 +202,10 @@ function FAQ() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.45, delay: index * 0.035 }}
-                  className={`border-b border-[#20232B]/15 transition-colors duration-300 ${
-                    isOpen ? 'bg-white/45' : ''
+                  className={`border-b border-[#20232B]/15 transition-colors duration-300 dark:border-[#363A49] ${
+                    isOpen
+                      ? 'bg-white/45 dark:bg-[#1B1E28]/70'
+                      : ''
                   }`}
                 >
                   <button
@@ -212,22 +218,24 @@ function FAQ() {
                   >
                     <span
                       className={`w-7 shrink-0 text-xs font-semibold tabular-nums transition-colors ${
-                        isOpen ? 'text-[#6D56D2]' : 'text-[#686D78]/50'
+                        isOpen
+                          ? 'text-[#6D56D2] dark:text-[#9A83FF]'
+                          : 'text-[#686D78]/50 dark:text-[#A6A8B5]/50'
                       }`}
                     >
                       {item.number}
                     </span>
 
                     <span className="min-w-0 flex-1">
-                      <span className="mb-2 block text-[9px] font-bold uppercase tracking-[0.18em] text-[#686D78]/70">
+                      <span className="mb-2 block text-[9px] font-bold uppercase tracking-[0.18em] text-[#686D78]/70 dark:text-[#A6A8B5]">
                         {item.category}
                       </span>
 
                       <span
                         className={`block text-base font-semibold leading-snug tracking-[-0.035em] transition-colors sm:text-xl ${
                           isOpen
-                            ? 'text-[#6D56D2]'
-                            : 'text-[#20232B] group-hover:text-[#6D56D2]'
+                            ? 'text-[#6D56D2] dark:text-[#9A83FF]'
+                            : 'text-[#20232B] group-hover:text-[#6D56D2] dark:text-white dark:group-hover:text-[#9A83FF]'
                         }`}
                       >
                         {item.question}
@@ -237,8 +245,8 @@ function FAQ() {
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                         isOpen
-                          ? 'rotate-45 bg-[#6D56D2] text-white'
-                          : 'bg-[#20232B]/[0.055] text-[#20232B] group-hover:bg-[#6D56D2]/10 group-hover:text-[#6D56D2]'
+                          ? 'rotate-45 bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                          : 'bg-[#20232B]/[0.055] text-[#20232B] group-hover:bg-[#6D56D2]/10 group-hover:text-[#6D56D2] dark:bg-[#252936] dark:text-[#C0C4D0] dark:group-hover:bg-[#9A83FF]/15 dark:group-hover:text-[#9A83FF]'
                       }`}
                     >
                       <Plus size={17} strokeWidth={1.7} />
@@ -262,8 +270,8 @@ function FAQ() {
                         className="overflow-hidden"
                       >
                         <div className="grid grid-cols-[35px_1fr] gap-4 px-3 pb-7 sm:grid-cols-[35px_1fr] sm:px-5 sm:pb-8">
-                          <span className="mt-1 h-px w-5 bg-[#6D56D2]/50" />
-                          <p className="max-w-[650px] text-sm leading-7 text-[#686D78] sm:text-[15px]">
+                          <span className="mt-1 h-px w-5 bg-[#6D56D2]/50 dark:bg-[#9A83FF]/60" />
+                          <p className="max-w-[650px] text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] sm:text-[15px]">
                             {item.answer}
                           </p>
                         </div>
@@ -282,15 +290,15 @@ function FAQ() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.55 }}
-          className="mt-16 flex flex-col gap-4 border-t border-[#20232B]/10 pt-6 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-16 flex flex-col gap-4 border-t border-[#20232B]/10 pt-6 dark:border-[#363A49] sm:flex-row sm:items-center sm:justify-between"
         >
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#686D78]">
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#686D78] dark:text-[#A6A8B5]">
             End of questions / Start of testing
           </span>
 
           <a
             href="#challenges"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#20232B] transition-colors hover:text-[#6D56D2]"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#20232B] transition-colors hover:text-[#6D56D2] dark:text-white dark:hover:text-[#9A83FF]"
           >
             Explore the challenge arena
             <ArrowUpRight

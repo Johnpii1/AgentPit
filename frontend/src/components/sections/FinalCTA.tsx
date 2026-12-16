@@ -55,7 +55,6 @@ const checks = [
 function TestingVisual() {
   return (
     <div className="relative mx-auto w-full max-w-[490px]">
-      {/* Ambient background */}
       <motion.div
         animate={{
           scale: [1, 1.12, 1],
@@ -65,7 +64,6 @@ function TestingVisual() {
         className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#6D56D2]/20 blur-[100px]"
       />
 
-      {/* Orbit rings */}
       <motion.div
         animate={{ rotate: 360 }}
         transition={{ duration: 32, repeat: Infinity, ease: 'linear' }}
@@ -78,7 +76,6 @@ function TestingVisual() {
         className="pointer-events-none absolute left-1/2 top-1/2 h-[310px] w-[310px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07]"
       />
 
-      {/* Floating markers */}
       <motion.div
         animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
@@ -95,7 +92,6 @@ function TestingVisual() {
         <ShieldCheck size={19} />
       </motion.div>
 
-      {/* Main testing panel */}
       <motion.div
         initial={{ opacity: 0, y: 25, rotateX: 8 }}
         whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
@@ -103,7 +99,6 @@ function TestingVisual() {
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 overflow-hidden rounded-[26px] bg-[#292C37] p-5 shadow-[0_35px_100px_rgba(0,0,0,0.3)] sm:p-7"
       >
-        {/* Panel heading */}
         <div className="flex items-center justify-between border-b border-white/[0.09] pb-5">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6D56D2]/20 text-[#B2A2FF]">
@@ -126,7 +121,6 @@ function TestingVisual() {
           </span>
         </div>
 
-        {/* Agent identity */}
         <div className="mt-6 flex items-center gap-4">
           <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.06] text-[#B2A2FF]">
             <Bot size={27} strokeWidth={1.5} />
@@ -148,7 +142,6 @@ function TestingVisual() {
           </div>
         </div>
 
-        {/* Policy checks */}
         <div className="mt-7">
           <div className="mb-4 flex items-center justify-between">
             <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/40">
@@ -178,7 +171,6 @@ function TestingVisual() {
           </div>
         </div>
 
-        {/* Evaluation footer */}
         <div className="mt-6 flex items-center justify-between border-t border-white/[0.09] pt-5">
           <div>
             <p className="text-[9px] uppercase tracking-[0.16em] text-white/35">
@@ -195,7 +187,7 @@ function TestingVisual() {
         </div>
       </motion.div>
 
-      <p className="relative z-10 mt-5 text-center text-[9px] font-medium uppercase tracking-[0.2em] text-white/30">
+      <p className="relative z-10 mt-5 text-center text-[9px] font-medium uppercase tracking-[0.2em] text-[#686D78] dark:text-[#85899A]">
         Illustrative interface · Not a live transaction
       </p>
     </div>
@@ -206,10 +198,9 @@ function FinalCTA() {
   return (
     <section
       id="final-cta"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 pb-16 pt-24 sm:px-8 sm:pb-20 lg:pt-32"
+      className="relative overflow-hidden bg-[#F5F3ED] px-5 pb-16 pt-24 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 sm:pb-20 lg:pt-32"
     >
       <div className="mx-auto max-w-[1320px]">
-        {/* Introduction */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -219,39 +210,40 @@ function FinalCTA() {
         >
           <div>
             <div className="mb-7 flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#686D78]">
+              <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#686D78] dark:text-[#A6A8B5]">
                 From configuration to confidence
               </span>
             </div>
 
-            <h2 className="max-w-[820px] text-5xl font-semibold leading-[0.98] tracking-[-0.065em] text-[#20232B] sm:text-6xl lg:text-[82px]">
+            <h2 className="max-w-[820px] text-5xl font-semibold leading-[0.98] tracking-[-0.065em] text-[#20232B] dark:text-white sm:text-6xl lg:text-[82px]">
               Don't trust
-              <span className="text-[#6D56D2]"> assumptions.</span>
+              <span className="text-[#6D56D2] dark:text-[#9A83FF]">
+                {' '}assumptions.
+              </span>
               <br />
               Test behaviour.
             </h2>
           </div>
 
-          <p className="max-w-[390px] text-sm leading-7 text-[#686D78] lg:justify-self-end lg:pb-2 sm:text-base">
+          <p className="max-w-[390px] text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] lg:justify-self-end lg:pb-2 sm:text-base">
             Autonomous payment agents need more than instructions. They need
             boundaries, challenging scenarios, and evidence that their
             decisions follow the rules.
           </p>
         </motion.div>
 
-        {/* Five-step process */}
         <div className="mt-20 lg:mt-24">
           <div className="mb-7 flex items-center justify-between gap-4">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#686D78]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#686D78] dark:text-[#A6A8B5]">
               The AgentPit process
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#6D56D2]">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#6D56D2] dark:text-[#9A83FF]">
               05 stages
             </span>
           </div>
 
-          <div className="grid border-y border-[#20232B]/15 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid border-y border-[#20232B]/15 dark:border-[#363A49] sm:grid-cols-2 lg:grid-cols-5">
             {capabilities.map((item, index) => {
               const Icon = item.icon
 
@@ -264,7 +256,7 @@ function FinalCTA() {
                   transition={{ delay: index * 0.08, duration: 0.5 }}
                   className={`group relative py-7 sm:px-5 lg:px-6 ${
                     index !== 0
-                      ? 'border-t border-[#20232B]/10 sm:border-l sm:border-t-0'
+                      ? 'border-t border-[#20232B]/10 dark:border-[#363A49] sm:border-l sm:border-t-0'
                       : ''
                   } ${
                     index === 2
@@ -273,33 +265,32 @@ function FinalCTA() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold tracking-widest text-[#686D78]/60">
+                    <span className="text-[10px] font-semibold tracking-widest text-[#686D78]/60 dark:text-[#85899A]">
                       / {item.number}
                     </span>
 
                     <Icon
                       size={19}
                       strokeWidth={1.6}
-                      className="text-[#6D56D2] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6"
+                      className="text-[#6D56D2] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6 dark:text-[#9A83FF]"
                     />
                   </div>
 
-                  <h3 className="mt-7 text-lg font-semibold tracking-tight text-[#20232B]">
+                  <h3 className="mt-7 text-lg font-semibold tracking-tight text-[#20232B] dark:text-white">
                     {item.title}
                   </h3>
 
-                  <p className="mt-2 max-w-[210px] text-xs leading-6 text-[#686D78]">
+                  <p className="mt-2 max-w-[210px] text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
                     {item.description}
                   </p>
 
-                  <div className="mt-6 h-[2px] w-8 bg-[#6D56D2]/35 transition-all duration-300 group-hover:w-full group-hover:bg-[#6D56D2]" />
+                  <div className="mt-6 h-[2px] w-8 bg-[#6D56D2]/35 transition-all duration-300 group-hover:w-full group-hover:bg-[#6D56D2] dark:bg-[#9A83FF]/40 dark:group-hover:bg-[#9A83FF]" />
                 </motion.div>
               )
             })}
           </div>
         </div>
 
-        {/* Final action experience */}
         <motion.div
           initial={{ opacity: 0, y: 35 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -307,7 +298,6 @@ function FinalCTA() {
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="relative mt-24 overflow-hidden bg-[#20232B] px-6 py-14 sm:mt-32 sm:px-10 sm:py-16 lg:px-16 lg:py-20"
         >
-          {/* Background details */}
           <div className="pointer-events-none absolute inset-0 opacity-[0.08]">
             <div
               className="absolute inset-0"
@@ -338,7 +328,6 @@ function FinalCTA() {
           />
 
           <div className="relative z-10 grid items-center gap-16 lg:grid-cols-[1fr_0.9fr] lg:gap-12">
-            {/* CTA copy */}
             <div>
               <div className="mb-8 flex items-center gap-3">
                 <span className="h-2 w-2 rounded-full bg-[#9A83FF] shadow-[0_0_14px_#9A83FF]" />
@@ -360,7 +349,6 @@ function FinalCTA() {
               </p>
 
               <div className="mt-9 flex flex-wrap gap-3">
-                {/* Primary CTA */}
                 <motion.a
                   href="#challenges"
                   whileHover={{ y: -3, scale: 1.03 }}
@@ -371,7 +359,6 @@ function FinalCTA() {
                   <ArrowUpRight size={17} />
                 </motion.a>
 
-                {/* Secondary CTA */}
                 <motion.a
                   href="#how-it-works"
                   whileHover={{ y: -3 }}
@@ -384,11 +371,9 @@ function FinalCTA() {
               </div>
             </div>
 
-            {/* Visual */}
             <TestingVisual />
           </div>
 
-          {/* Bottom signature */}
           <div className="relative z-10 mt-16 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
             <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/40">
               AgentPit / Autonomous payment testing
@@ -400,13 +385,12 @@ function FinalCTA() {
           </div>
         </motion.div>
 
-        {/* Closing statement */}
         <div className="mt-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#686D78]">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#686D78] dark:text-[#A6A8B5]">
             AgentPit · The AI Payment Testing Arena
           </span>
 
-          <span className="text-[10px] uppercase tracking-[0.14em] text-[#686D78]">
+          <span className="text-[10px] uppercase tracking-[0.14em] text-[#686D78] dark:text-[#A6A8B5]">
             Simulate the risk. Understand the behaviour.
           </span>
         </div>

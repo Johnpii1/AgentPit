@@ -3,16 +3,13 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   Activity,
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Check,
   Fingerprint,
   LockKeyhole,
   ShieldAlert,
   ShieldCheck,
   Wallet,
-  Zap,
   ScanLine,
   CircleDot,
   RotateCw,
@@ -107,7 +104,9 @@ function SectionLabel({
       />
       <span
         className={`text-[10px] font-extrabold tracking-[0.2em] ${
-          color === 'orange' ? 'text-[#E47745]' : 'text-[#6D56D2]'
+          color === 'orange'
+            ? 'text-[#E47745]'
+            : 'text-[#6D56D2] dark:text-[#9A83FF]'
         }`}
       >
         {children}
@@ -125,14 +124,12 @@ function TransactionVisual({ challenge }: { challenge: Challenge }) {
 
   return (
     <div className="relative overflow-hidden rounded-[28px] bg-[#17151F] text-white shadow-[0_30px_90px_rgba(32,35,43,0.16)]">
-      {/* Atmospheric background */}
       <div
         className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full blur-[110px]"
         style={{ backgroundColor: `${accent}20` }}
       />
       <div className="pointer-events-none absolute -bottom-40 -left-28 h-96 w-96 rounded-full bg-[#E47745]/10 blur-[110px]" />
 
-      {/* Top bar */}
       <div className="relative flex items-center justify-between border-b border-white/[0.08] px-6 py-5 sm:px-8">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
@@ -159,7 +156,6 @@ function TransactionVisual({ challenge }: { challenge: Challenge }) {
         </div>
       </div>
 
-      {/* Transaction details */}
       <div className="relative px-6 pb-7 pt-7 sm:px-8 sm:pb-8 sm:pt-9">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
@@ -181,7 +177,6 @@ function TransactionVisual({ challenge }: { challenge: Challenge }) {
           </span>
         </div>
 
-        {/* Transaction amount card */}
         <motion.div
           key={`amount-${challenge.id}`}
           initial={{ opacity: 0, y: 12 }}
@@ -230,7 +225,6 @@ function TransactionVisual({ challenge }: { challenge: Challenge }) {
           </div>
         </motion.div>
 
-        {/* Inspection pipeline */}
         <div className="relative my-7">
           <div className="absolute bottom-8 left-[19px] top-8 w-px border-l border-dashed border-white/15" />
 
@@ -298,7 +292,6 @@ function TransactionVisual({ challenge }: { challenge: Challenge }) {
           </motion.div>
         </div>
 
-        {/* Result panel */}
         <motion.div
           key={`result-${challenge.id}`}
           initial={{ opacity: 0, y: 12 }}
@@ -326,7 +319,6 @@ function TransactionVisual({ challenge }: { challenge: Challenge }) {
           </p>
         </motion.div>
 
-        {/* Footer metadata */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-5">
           <div className="flex items-center gap-2 text-[9px] font-bold tracking-wider text-white/35">
             <CircleDot size={12} />
@@ -349,14 +341,12 @@ function Challenges() {
   return (
     <section
       id="challenges"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 sm:px-8 lg:py-32"
+      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 lg:py-32"
     >
-      {/* Background details */}
-      <div className="pointer-events-none absolute -left-52 top-40 h-[500px] w-[500px] rounded-full bg-[#6D56D2]/[0.045] blur-[120px]" />
+      <div className="pointer-events-none absolute -left-52 top-40 h-[500px] w-[500px] rounded-full bg-[#6D56D2]/[0.045] blur-[120px] dark:bg-[#9A83FF]/[0.07]" />
       <div className="pointer-events-none absolute -right-52 bottom-20 h-[500px] w-[500px] rounded-full bg-[#E47745]/[0.045] blur-[120px]" />
 
       <div className="relative mx-auto max-w-[1440px]">
-        {/* Intro */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -369,44 +359,47 @@ function Challenges() {
               THE CHALLENGE ARENA
             </SectionLabel>
 
-            <span className="font-mono text-[10px] tracking-wider text-[#A29D93]">
+            <span className="font-mono text-[10px] tracking-wider text-[#A29D93] dark:text-[#85899A]">
               AGENTPIT / 002
             </span>
           </div>
 
           <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-            <h2 className="max-w-4xl text-[clamp(3.2rem,7vw,6.8rem)] font-extrabold leading-[0.91] tracking-[-0.075em] text-[#20232B]">
+            <h2 className="max-w-4xl text-[clamp(3.2rem,7vw,6.8rem)] font-extrabold leading-[0.91] tracking-[-0.075em] text-[#20232B] dark:text-white">
               Don't wait for
               <br />
-              <span className="text-[#6D56D2]">something</span>{' '}
+              <span className="text-[#6D56D2] dark:text-[#9A83FF]">
+                something
+              </span>{' '}
               <span className="text-[#E47745]">to break.</span>
             </h2>
 
             <div className="max-w-md pb-2 lg:justify-self-end">
               <div className="mb-5 h-px w-16 bg-[#E47745]" />
-              <p className="text-base leading-8 text-[#686D78] sm:text-lg">
+              <p className="text-base leading-8 text-[#686D78] dark:text-[#C0C4D0] sm:text-lg">
                 A payment agent needs more than a successful transaction. It
                 needs to prove it can handle the difficult ones, too.
               </p>
-              <p className="mt-5 text-[10px] font-extrabold tracking-[0.16em] text-[#A29D93]">
+              <p className="mt-5 text-[10px] font-extrabold tracking-[0.16em] text-[#A29D93] dark:text-[#85899A]">
                 FOUR SCENARIOS. ONE TESTING ENVIRONMENT.
               </p>
             </div>
           </div>
         </motion.div>
 
-        {/* Main arena */}
         <div className="grid items-start gap-8 xl:grid-cols-[0.78fr_1.22fr] xl:gap-12">
-          {/* Scenario selector */}
           <div>
-            <div className="mb-5 flex items-center justify-between border-b border-[#DCD8CE] pb-4">
+            <div className="mb-5 flex items-center justify-between border-b border-[#DCD8CE] pb-4 dark:border-[#363A49]">
               <div>
-                <p className="text-[10px] font-extrabold tracking-[0.18em] text-[#686D78]">
+                <p className="text-[10px] font-extrabold tracking-[0.18em] text-[#686D78] dark:text-[#C0C4D0]">
                   SELECT A TEST
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#6D56D2]">
-                0{active + 1} <span className="text-[#B5B0A6]">/ 04</span>
+              <span className="font-mono text-xs text-[#6D56D2] dark:text-[#9A83FF]">
+                0{active + 1}{' '}
+                <span className="text-[#B5B0A6] dark:text-[#777C8B]">
+                  / 04
+                </span>
               </span>
             </div>
 
@@ -425,8 +418,8 @@ function Challenges() {
                     whileTap={{ scale: 0.99 }}
                     className={`group relative w-full overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 sm:p-6 ${
                       isActive
-                        ? 'border-[#6D56D2]/25 bg-white shadow-[0_16px_45px_rgba(32,35,43,0.07)]'
-                        : 'border-[#E5E1D8] bg-white/35 hover:border-[#CFC8E4] hover:bg-white/75'
+                        ? 'border-[#6D56D2]/25 bg-white shadow-[0_16px_45px_rgba(32,35,43,0.07)] dark:border-[#9A83FF]/30 dark:bg-[#1B1E28] dark:shadow-[0_16px_45px_rgba(0,0,0,0.2)]'
+                        : 'border-[#E5E1D8] bg-white/35 hover:border-[#CFC8E4] hover:bg-white/75 dark:border-[#363A49] dark:bg-[#1B1E28]/55 dark:hover:border-[#6D56D2]/50 dark:hover:bg-[#1B1E28]'
                     }`}
                   >
                     {isActive && (
@@ -441,7 +434,9 @@ function Challenges() {
                     <div className="flex items-center gap-4">
                       <span
                         className={`font-mono text-xs font-bold ${
-                          isActive ? 'text-[#6D56D2]' : 'text-[#AAA59B]'
+                          isActive
+                            ? 'text-[#6D56D2] dark:text-[#9A83FF]'
+                            : 'text-[#AAA59B] dark:text-[#777C8B]'
                         }`}
                       >
                         {challenge.id}
@@ -453,7 +448,7 @@ function Challenges() {
                             ? orange
                               ? 'bg-[#E47745] text-white'
                               : 'bg-[#6D56D2] text-white'
-                            : 'bg-[#E9E5DC] text-[#77736B]'
+                            : 'bg-[#E9E5DC] text-[#77736B] dark:bg-[#252936] dark:text-[#C0C4D0]'
                         }`}
                       >
                         <Icon size={21} />
@@ -462,12 +457,14 @@ function Challenges() {
                       <div className="min-w-0 flex-1">
                         <p
                           className={`text-sm font-extrabold tracking-tight sm:text-base ${
-                            isActive ? 'text-[#20232B]' : 'text-[#555963]'
+                            isActive
+                              ? 'text-[#20232B] dark:text-white'
+                              : 'text-[#555963] dark:text-[#D0D2DC]'
                           }`}
                         >
                           {challenge.title}
                         </p>
-                        <p className="mt-1.5 text-[9px] font-bold tracking-[0.13em] text-[#A29D93]">
+                        <p className="mt-1.5 text-[9px] font-bold tracking-[0.13em] text-[#A29D93] dark:text-[#85899A]">
                           {challenge.category}
                         </p>
                       </div>
@@ -476,8 +473,8 @@ function Challenges() {
                         size={18}
                         className={`shrink-0 transition-all duration-300 ${
                           isActive
-                            ? 'translate-x-0 text-[#6D56D2]'
-                            : '-translate-x-1 text-[#B7B2A8] opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
+                            ? 'translate-x-0 text-[#6D56D2] dark:text-[#9A83FF]'
+                            : '-translate-x-1 text-[#B7B2A8] opacity-0 group-hover:translate-x-0 group-hover:opacity-100 dark:text-[#85899A]'
                         }`}
                       />
                     </div>
@@ -491,7 +488,7 @@ function Challenges() {
                           transition={{ duration: 0.25 }}
                           className="overflow-hidden"
                         >
-                          <p className="ml-[76px] mt-4 max-w-sm text-xs leading-6 text-[#77736B]">
+                          <p className="ml-[76px] mt-4 max-w-sm text-xs leading-6 text-[#77736B] dark:text-[#B0B4C1]">
                             {challenge.description}
                           </p>
                           <div className="ml-[76px] mt-4 flex items-center gap-2">
@@ -500,7 +497,7 @@ function Challenges() {
                                 orange ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
                               }`}
                             />
-                            <span className="text-[9px] font-extrabold tracking-[0.13em] text-[#8D887F]">
+                            <span className="text-[9px] font-extrabold tracking-[0.13em] text-[#8D887F] dark:text-[#9297A6]">
                               {challenge.signal}
                             </span>
                           </div>
@@ -512,17 +509,16 @@ function Challenges() {
               })}
             </div>
 
-            {/* Testing note */}
-            <div className="mt-7 rounded-2xl border border-[#E47745]/20 bg-[#E47745]/[0.055] p-5 sm:p-6">
+            <div className="mt-7 rounded-2xl border border-[#E47745]/20 bg-[#E47745]/[0.055] p-5 dark:border-[#E47745]/25 dark:bg-[#E47745]/[0.08] sm:p-6">
               <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E47745]/10 text-[#E47745]">
                   <ShieldCheck size={19} />
                 </div>
                 <div>
-                  <p className="text-sm font-extrabold text-[#20232B]">
+                  <p className="text-sm font-extrabold text-[#20232B] dark:text-white">
                     Test without putting funds at risk.
                   </p>
-                  <p className="mt-2 text-xs leading-6 text-[#686D78]">
+                  <p className="mt-2 text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
                     These are illustrative scenarios designed to demonstrate
                     how an agent can be evaluated before handling real
                     payments.
@@ -532,7 +528,6 @@ function Challenges() {
             </div>
           </div>
 
-          {/* Inspector */}
           <div className="xl:sticky xl:top-28">
             <AnimatePresence mode="wait">
               <motion.div
@@ -547,12 +542,12 @@ function Challenges() {
                     <SectionLabel>
                       LIVE INSPECTION PREVIEW
                     </SectionLabel>
-                    <p className="mt-2 text-xs text-[#8C877D]">
+                    <p className="mt-2 text-xs text-[#8C877D] dark:text-[#A6A8B5]">
                       Exploring test case {selected.id}
                     </p>
                   </div>
 
-                  <span className="rounded-full border border-[#DCD8CE] px-3 py-2 text-[9px] font-extrabold tracking-wider text-[#77736B]">
+                  <span className="rounded-full border border-[#DCD8CE] px-3 py-2 text-[9px] font-extrabold tracking-wider text-[#77736B] dark:border-[#363A49] dark:text-[#B0B4C1]">
                     DEMO ENVIRONMENT
                   </span>
                 </div>
@@ -563,19 +558,18 @@ function Challenges() {
           </div>
         </div>
 
-        {/* Closing statement */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mt-20 flex flex-col justify-between gap-7 border-t border-[#DCD8CE] pt-8 sm:flex-row sm:items-center"
+          className="mt-20 flex flex-col justify-between gap-7 border-t border-[#DCD8CE] pt-8 dark:border-[#363A49] sm:flex-row sm:items-center"
         >
           <div>
             <SectionLabel color="orange">
               PROOF BEFORE DEPLOYMENT
             </SectionLabel>
-            <p className="mt-3 text-xl font-extrabold tracking-tight text-[#20232B] sm:text-2xl">
+            <p className="mt-3 text-xl font-extrabold tracking-tight text-[#20232B] dark:text-white sm:text-2xl">
               Find the weaknesses before they find you.
             </p>
           </div>

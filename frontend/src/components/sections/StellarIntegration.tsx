@@ -86,7 +86,7 @@ function NetworkOrb() {
       <motion.div
         animate={{ y: [0, -7, 0], scale: [1, 1.025, 1] }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="relative z-10 flex  items-center justify-center  shadow-[0_20px_70px_rgba(0,0,0,0.2)] backdrop-blur-xl"
+        className="relative z-10 flex items-center justify-center shadow-[0_20px_70px_rgba(0,0,0,0.2)] backdrop-blur-xl"
       >
         <img
           src={stellarlogo}
@@ -217,14 +217,14 @@ function Stellar() {
   return (
     <section
       id="stellar"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-20 sm:px-8 lg:py-28"
+      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-20 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 lg:py-28"
     >
       <div className="relative mx-auto max-w-[1440px]">
         <div className="mb-14 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
             <div className="mb-6 flex items-center gap-3">
-              <span className="h-px w-8 bg-[#6D56D2]" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#6D56D2]">
+              <span className="h-px w-8 bg-[#6D56D2] dark:bg-[#9A83FF]" />
+              <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#6D56D2] dark:text-[#9A83FF]">
                 The network behind the experience
               </span>
             </div>
@@ -234,11 +234,11 @@ function Stellar() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7 }}
-              className="max-w-4xl text-[42px] font-semibold leading-[0.98] tracking-[-0.065em] text-[#20232B] sm:text-6xl lg:text-[76px]"
+              className="max-w-4xl text-[42px] font-semibold leading-[0.98] tracking-[-0.065em] text-[#20232B] dark:text-white sm:text-6xl lg:text-[76px]"
             >
               Autonomous agents.
               <br />
-              <span className="text-[#6D56D2]">
+              <span className="text-[#6D56D2] dark:text-[#9A83FF]">
                 A network built for payments.
               </span>
             </motion.h2>
@@ -249,7 +249,7 @@ function Stellar() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.15 }}
-            className="max-w-md text-sm leading-7 text-[#686D78] lg:justify-self-end lg:pb-2"
+            className="max-w-md text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] lg:justify-self-end lg:pb-2"
           >
             AgentPit explores how autonomous agents can interact with payment
             infrastructure through controlled, inspectable workflows designed
@@ -310,20 +310,20 @@ function Stellar() {
         <div className="mt-16">
           <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
                 What this enables
               </p>
-              <h3 className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-[#20232B] sm:text-3xl">
+              <h3 className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-[#20232B] dark:text-white sm:text-3xl">
                 Designed for agentic payments.
               </h3>
             </div>
 
-            <span className="text-[9px] font-medium tracking-wider text-[#A6A49D]">
+            <span className="text-[9px] font-medium tracking-wider text-[#A6A49D] dark:text-[#85899A]">
               THREE CORE CAPABILITIES
             </span>
           </div>
 
-          <div className="grid border-y border-[#DCD9D0] sm:grid-cols-3 sm:divide-x sm:divide-[#DCD9D0]">
+          <div className="grid border-y border-[#DCD9D0] dark:border-[#363A49] sm:grid-cols-3 sm:divide-x sm:divide-[#DCD9D0] sm:dark:divide-[#363A49]">
             {capabilities.map((item, index) => {
               const Icon = item.icon
 
@@ -347,16 +347,16 @@ function Stellar() {
                       <Icon size={19} />
                     </div>
 
-                    <span className="text-[9px] font-bold tracking-[0.15em] text-[#A6A49D]">
+                    <span className="text-[9px] font-bold tracking-[0.15em] text-[#A6A49D] dark:text-[#85899A]">
                       {item.number}
                     </span>
                   </div>
 
-                  <h4 className="text-base font-semibold tracking-tight text-[#20232B]">
+                  <h4 className="text-base font-semibold tracking-tight text-[#20232B] dark:text-white">
                     {item.title}
                   </h4>
 
-                  <p className="mt-3 max-w-xs text-xs leading-6 text-[#686D78]">
+                  <p className="mt-3 max-w-xs text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
                     {item.description}
                   </p>
 
@@ -378,10 +378,10 @@ function Stellar() {
           className="mt-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-center"
         >
           <div>
-            <h3 className="text-xl font-semibold tracking-[-0.04em] text-[#20232B] sm:text-2xl">
+            <h3 className="text-xl font-semibold tracking-[-0.04em] text-[#20232B] dark:text-white sm:text-2xl">
               Test the intelligence behind every payment.
             </h3>
-            <p className="mt-2 text-xs text-[#686D78]">
+            <p className="mt-2 text-xs text-[#686D78] dark:text-[#C0C4D0]">
               Prove the behaviour before trusting the execution.
             </p>
           </div>
@@ -390,7 +390,7 @@ function Stellar() {
             href="https://stellar.org/"
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex w-fit items-center gap-4 rounded-full bg-[#20232B] px-6 py-4 text-xs font-semibold text-white transition-all duration-300 hover:bg-[#6D56D2]"
+            className="group inline-flex w-fit items-center gap-4 rounded-full bg-[#20232B] px-6 py-4 text-xs font-semibold text-white transition-all duration-300 hover:bg-[#6D56D2] dark:bg-[#252936] dark:hover:bg-[#6D56D2]"
           >
             Explore Stellar
             <ArrowUpRight

@@ -187,6 +187,9 @@ function ParticleField({
 
       ctx.clearRect(0, 0, width, height)
 
+      // Detect the currently selected application theme.
+      const isDark = document.documentElement.classList.contains('dark')
+
       const atmosphere = ctx.createRadialGradient(
         width * 0.65,
         height * 0.2,
@@ -196,9 +199,15 @@ function ParticleField({
         Math.max(width, height) * 0.75,
       )
 
-      atmosphere.addColorStop(0, 'rgba(109, 86, 210, 0.09)')
-      atmosphere.addColorStop(0.4, 'rgba(228, 119, 69, 0.045)')
-      atmosphere.addColorStop(1, 'rgba(245, 243, 237, 0)')
+      if (isDark) {
+        atmosphere.addColorStop(0, 'rgba(109, 86, 210, 0.19)')
+        atmosphere.addColorStop(0.4, 'rgba(228, 119, 69, 0.075)')
+        atmosphere.addColorStop(1, 'rgba(17, 19, 26, 0)')
+      } else {
+        atmosphere.addColorStop(0, 'rgba(109, 86, 210, 0.09)')
+        atmosphere.addColorStop(0.4, 'rgba(228, 119, 69, 0.045)')
+        atmosphere.addColorStop(1, 'rgba(245, 243, 237, 0)')
+      }
 
       ctx.fillStyle = atmosphere
       ctx.fillRect(0, 0, width, height)
@@ -349,7 +358,7 @@ function Hero() {
     <section
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative isolate flex min-h-screen flex-col justify-center overflow-hidden bg-[#F5F3ED] px-6 pb-24 pt-32 text-[#20232B] sm:px-10 lg:px-16"
+      className="relative isolate flex min-h-screen flex-col justify-center overflow-hidden bg-[#F5F3ED] px-6 pb-24 pt-32 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-10 lg:px-16"
     >
       {/* Stellar identity in the background */}
       <motion.div
@@ -374,7 +383,7 @@ function Hero() {
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-          className="h-full w-full object-contain opacity-[0.10] mix-blend-multiply"
+          className="h-full w-full object-contain opacity-[0.10] mix-blend-multiply dark:opacity-[0.16] dark:mix-blend-screen"
         />
       </motion.div>
 
@@ -382,9 +391,9 @@ function Hero() {
       <div className="pointer-events-none absolute inset-0 z-[1]">
         <ParticleField pointerRef={pointerRef} />
 
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(245,243,237,0.58)_0%,rgba(245,243,237,0.34)_24%,rgba(245,243,237,0.10)_55%,transparent_85%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(245,243,237,0.58)_0%,rgba(245,243,237,0.34)_24%,rgba(245,243,237,0.10)_55%,transparent_85%)] dark:bg-[linear-gradient(90deg,rgba(17,19,26,0.78)_0%,rgba(17,19,26,0.52)_24%,rgba(17,19,26,0.18)_55%,transparent_85%)]" />
 
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,#F5F3ED_0%,transparent_18%,transparent_88%,rgba(245,243,237,0.08)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,#F5F3ED_0%,transparent_18%,transparent_88%,rgba(245,243,237,0.08)_100%)] dark:bg-[linear-gradient(0deg,#11131A_0%,transparent_18%,transparent_88%,rgba(17,19,26,0.12)_100%)]" />
       </div>
 
       {/* Main hero content */}
@@ -401,7 +410,7 @@ function Hero() {
               <span className="relative h-2 w-2 rounded-full bg-[#6D56D2]" />
             </span>
 
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#686D78] sm:text-xs">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#686D78] dark:text-[#C0C4D0] sm:text-xs">
               The AI Payment Testing Arena
             </span>
           </motion.div>
@@ -414,10 +423,10 @@ function Hero() {
               delay: 0.08,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="max-w-[820px] text-[clamp(3.5rem,7.6vw,7rem)] font-semibold leading-[0.97] tracking-[-0.075em] text-[#20232B]"
+            className="max-w-[820px] text-[clamp(3.5rem,7.6vw,7rem)] font-semibold leading-[0.97] tracking-[-0.075em] text-[#20232B] dark:text-white"
           >
             Before AI moves money,
-            <span className="block text-[#6D56D2]">
+            <span className="block text-[#6D56D2] dark:text-[#9A83FF]">
               test it<span className="text-[#E47745]">.</span>
             </span>
           </motion.h1>
@@ -426,7 +435,7 @@ function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="mt-8 max-w-[535px] text-[15px] leading-[1.9] text-[#686D78] sm:text-[17px]"
+            className="mt-8 max-w-[535px] text-[15px] leading-[1.9] text-[#686D78] dark:text-[#C0C4D0] sm:text-[17px]"
           >
             Put autonomous payment decisions through their toughest tests.
             Validate agent behaviour, enforce policies and simulate
@@ -455,7 +464,7 @@ function Hero() {
             <motion.a
               href="#how-it-works"
               whileHover={{ x: 4 }}
-              className="group inline-flex cursor-pointer items-center gap-3 py-3 text-sm font-semibold text-[#686D78] transition-colors duration-300 hover:text-[#6D56D2]"
+              className="group inline-flex cursor-pointer items-center gap-3 py-3 text-sm font-semibold text-[#686D78] transition-colors duration-300 hover:text-[#6D56D2] dark:text-[#C0C4D0] dark:hover:text-[#9A83FF]"
             >
               Explore the process
               <ArrowDown
@@ -474,11 +483,11 @@ function Hero() {
         transition={{ delay: 0.9, duration: 0.8 }}
         className="absolute bottom-9 left-6 right-6 z-10 mx-auto flex max-w-[1440px] items-center justify-between sm:left-10 sm:right-10 lg:left-16 lg:right-16"
       >
-        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#89908B]">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#89908B] dark:text-[#858B9B]">
           Autonomous payments. Tested.
         </span>
 
-        <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#89908B]">
+        <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#89908B] dark:text-[#858B9B]">
           Scroll to explore
           <ArrowDown size={13} />
         </span>

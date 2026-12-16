@@ -1,10 +1,7 @@
-
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import {
   Activity,
-  ArrowDownRight,
-  ArrowRight,
   ArrowUpRight,
   Bot,
   Check,
@@ -15,7 +12,6 @@ import {
   FileCheck2,
   Filter,
   FlaskConical,
-  MoreHorizontal,
   Search,
   Settings2,
   ShieldAlert,
@@ -206,19 +202,25 @@ const categoryColors: Record<ActivityType, string> = {
   Simulation: '#9A83FF',
   Policy: '#E47745',
   Evaluation: '#6D56D2',
-  System: '#686D78',
+  System: '#85899A',
 }
 
 function StatusBadge({ status }: { status: ActivityStatus }) {
   const styles: Record<ActivityStatus, string> = {
-    Success: 'bg-[#6D56D2]/10 text-[#5B45BD]',
-    Warning: 'bg-[#E47745]/10 text-[#B85C30]',
-    Failed: 'bg-[#E47745]/10 text-[#B85C30]',
-    Information: 'bg-[#686D78]/10 text-[#686D78]',
+    Success:
+      'bg-[#6D56D2]/10 text-[#5B45BD] dark:bg-[#9A83FF]/15 dark:text-[#B9AAFF]',
+    Warning:
+      'bg-[#E47745]/10 text-[#B85C30] dark:bg-[#E47745]/15 dark:text-[#F3A27C]',
+    Failed:
+      'bg-[#E47745]/10 text-[#B85C30] dark:bg-[#E47745]/15 dark:text-[#F3A27C]',
+    Information:
+      'bg-[#686D78]/10 text-[#686D78] dark:bg-white/10 dark:text-[#C0C4D0]',
   }
 
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-semibold ${styles[status]}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-semibold ${styles[status]}`}
+    >
       {status === 'Success' && <Check size={10} />}
       {(status === 'Warning' || status === 'Failed') && (
         <CircleAlert size={10} />
@@ -257,14 +259,16 @@ function SectionHeading({
 }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2]">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
         {eyebrow}
       </p>
-      <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#20232B]">
+      <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#20232B] dark:text-white">
         {title}
       </h2>
       {description && (
-        <p className="mt-1.5 text-sm leading-6 text-[#686D78]">{description}</p>
+        <p className="mt-1.5 text-sm leading-6 text-[#686D78] dark:text-[#C0C4D0]">
+          {description}
+        </p>
       )}
     </div>
   )
@@ -300,10 +304,14 @@ function ActivityPage() {
     })
   }, [events, activeCategory, activeStatus, search])
 
-  const todayEvents = events.filter((event) => event.dateGroup === 'Today').length
+  const todayEvents = events.filter(
+    (event) => event.dateGroup === 'Today',
+  ).length
+
   const warningEvents = events.filter(
     (event) => event.status === 'Warning' || event.status === 'Failed',
   ).length
+
   const successfulEvents = events.filter(
     (event) => event.status === 'Success',
   ).length
@@ -316,11 +324,15 @@ function ActivityPage() {
       },
       {
         label: 'Yesterday',
-        items: filteredEvents.filter((event) => event.dateGroup === 'Yesterday'),
+        items: filteredEvents.filter(
+          (event) => event.dateGroup === 'Yesterday',
+        ),
       },
       {
         label: 'Earlier',
-        items: filteredEvents.filter((event) => event.dateGroup === 'Earlier'),
+        items: filteredEvents.filter(
+          (event) => event.dateGroup === 'Earlier',
+        ),
       },
     ].filter((group) => group.items.length > 0)
   }, [filteredEvents])
@@ -365,33 +377,40 @@ function ActivityPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B]">
+    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white">
       <div className="flex min-h-screen">
         {/* Sidebar */}
-        <aside className="hidden w-[250px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F8F7F2] px-5 py-6 lg:flex">
+        <aside className="hidden w-[250px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F8F7F2] px-5 py-6 dark:border-[#363A49] dark:bg-[#171923] lg:flex">
           <Link to="/dashboard" className="flex items-center gap-3 px-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6D56D2] text-white">
               <Activity size={19} />
             </div>
             <div>
-              <p className="text-[17px] font-bold tracking-tight">AgentPit</p>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#686D78]">
+              <p className="text-[17px] font-bold tracking-tight text-[#20232B] dark:text-white">
+                AgentPit
+              </p>
+              <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#686D78] dark:text-[#A6A8B5]">
                 Control center
               </p>
             </div>
           </Link>
 
           <div className="mt-11">
-            <p className="px-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9A9DA5]">
+            <p className="px-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9A9DA5] dark:text-[#85899A]">
               Workspace
             </p>
+
             <nav className="mt-3 space-y-1">
               {[
                 { label: 'Overview', icon: Activity, to: '/dashboard' },
                 { label: 'Agents', icon: Bot, to: '/agents' },
                 { label: 'Simulations', icon: FlaskConical, to: '/simulations' },
                 { label: 'Policies', icon: ShieldCheck, to: '/policies' },
-                { label: 'Evaluations', icon: SlidersHorizontal, to: '/evaluations' },
+                {
+                  label: 'Evaluations',
+                  icon: SlidersHorizontal,
+                  to: '/evaluations',
+                },
                 { label: 'Activity', icon: Clock3, to: '/activity' },
               ].map((item) => {
                 const Icon = item.icon
@@ -403,8 +422,8 @@ function ActivityPage() {
                     to={item.to}
                     className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${
                       active
-                        ? 'bg-[#20232B] text-white'
-                        : 'text-[#686D78] hover:bg-[#EEECE5] hover:text-[#20232B]'
+                        ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
+                        : 'text-[#686D78] hover:bg-[#EEECE5] hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white'
                     }`}
                   >
                     <Icon size={17} />
@@ -418,15 +437,17 @@ function ActivityPage() {
             </nav>
           </div>
 
-          <div className="mt-auto rounded-2xl border border-[#E5E2D9] bg-white p-4">
+          <div className="mt-auto rounded-2xl border border-[#E5E2D9] bg-white p-4 dark:border-[#363A49] dark:bg-[#1B1E28]">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#686D78]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#686D78] dark:text-[#C0C4D0]">
                 Activity records
               </span>
             </div>
-            <p className="mt-3 text-sm font-semibold">Workspace history</p>
-            <p className="mt-1 text-xs leading-5 text-[#686D78]">
+            <p className="mt-3 text-sm font-semibold text-[#20232B] dark:text-white">
+              Workspace history
+            </p>
+            <p className="mt-1 text-xs leading-5 text-[#686D78] dark:text-[#C0C4D0]">
               Review events across agents, simulations, policies, and evaluations.
             </p>
           </div>
@@ -434,15 +455,17 @@ function ActivityPage() {
 
         {/* Main content */}
         <main className="min-w-0 flex-1">
-          <header className="flex h-[72px] items-center justify-between border-b border-[#E5E2D9] px-5 sm:px-8 lg:px-10">
-            <div className="flex items-center gap-2 text-xs text-[#686D78]">
+          <header className="flex h-[72px] items-center justify-between border-b border-[#E5E2D9] px-5 dark:border-[#363A49] sm:px-8 lg:px-10">
+            <div className="flex items-center gap-2 text-xs text-[#686D78] dark:text-[#C0C4D0]">
               <span>Workspace</span>
-              <span className="text-[#B7B7B2]">/</span>
-              <span className="font-semibold text-[#20232B]">Activity</span>
+              <span className="text-[#B7B7B2] dark:text-[#686D78]">/</span>
+              <span className="font-semibold text-[#20232B] dark:text-white">
+                Activity
+              </span>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="hidden rounded-full border border-[#E5E2D9] bg-white px-3 py-1.5 text-[10px] font-medium text-[#686D78] sm:inline-flex">
+              <span className="hidden rounded-full border border-[#E5E2D9] bg-white px-3 py-1.5 text-[10px] font-medium text-[#686D78] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] sm:inline-flex">
                 LOCAL DEMO ENVIRONMENT
               </span>
               <button
@@ -462,31 +485,35 @@ function ActivityPage() {
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
                     Workspace observability
                   </p>
                 </div>
-                <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.045em] sm:text-4xl lg:text-[46px]">
+                <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.045em] text-[#20232B] dark:text-white sm:text-4xl lg:text-[46px]">
                   Every action leaves
                   <br className="hidden sm:block" /> a trace.
                 </h1>
-                <p className="mt-4 max-w-xl text-sm leading-6 text-[#686D78]">
+                <p className="mt-4 max-w-xl text-sm leading-6 text-[#686D78] dark:text-[#C0C4D0]">
                   Follow what happens across your workspace. Review agent activity,
                   inspect changes, and understand the events behind every result.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 text-[10px] text-[#686D78]">
-                <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
+              <div className="flex items-center gap-2 text-[10px] text-[#686D78] dark:text-[#C0C4D0]">
+                <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
                 Sample activity feed
               </div>
             </div>
 
             {notice && (
-              <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-[#6D56D2]/20 bg-[#6D56D2]/[0.06] px-4 py-3 text-xs text-[#5B45BD]">
+              <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-[#6D56D2]/20 bg-[#6D56D2]/[0.06] px-4 py-3 text-xs text-[#5B45BD] dark:border-[#9A83FF]/25 dark:bg-[#9A83FF]/[0.08] dark:text-[#B9AAFF]">
                 <span>{notice}</span>
-                <button type="button" onClick={() => setNotice('')} aria-label="Dismiss notice">
+                <button
+                  type="button"
+                  onClick={() => setNotice('')}
+                  aria-label="Dismiss notice"
+                >
                   <X size={15} />
                 </button>
               </div>
@@ -527,16 +554,23 @@ function ActivityPage() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.06 }}
-                    className="rounded-2xl border border-[#E5E2D9] bg-white p-5"
+                    className="rounded-2xl border border-[#E5E2D9] bg-white p-5 dark:border-[#363A49] dark:bg-[#1B1E28]"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-xs text-[#686D78]">{metric.label}</p>
-                      <Icon size={17} className="text-[#8B7BCB]" />
+                      <p className="text-xs text-[#686D78] dark:text-[#C0C4D0]">
+                        {metric.label}
+                      </p>
+                      <Icon
+                        size={17}
+                        className="text-[#8B7BCB] dark:text-[#9A83FF]"
+                      />
                     </div>
-                    <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums">
+                    <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums text-[#20232B] dark:text-white">
                       {metric.value}
                     </p>
-                    <p className="mt-1 text-[10px] text-[#9A9DA5]">{metric.note}</p>
+                    <p className="mt-1 text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
+                      {metric.note}
+                    </p>
                   </motion.div>
                 )
               })}
@@ -553,17 +587,23 @@ function ActivityPage() {
 
                 {/* Search */}
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <div className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-[#E5E2D9] bg-white px-3">
-                    <Search size={16} className="text-[#9A9DA5]" />
+                  <div className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-[#E5E2D9] bg-white px-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
+                    <Search
+                      size={16}
+                      className="text-[#9A9DA5] dark:text-[#85899A]"
+                    />
                     <input
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                       placeholder="Search events, agents, references..."
-                      className="w-full bg-transparent text-xs outline-none placeholder:text-[#A4A5A1]"
+                      className="w-full bg-transparent text-xs text-[#20232B] outline-none placeholder:text-[#A4A5A1] dark:text-white dark:placeholder:text-[#85899A]"
                     />
                     {search && (
                       <button type="button" onClick={() => setSearch('')}>
-                        <X size={14} className="text-[#9A9DA5]" />
+                        <X
+                          size={14}
+                          className="text-[#9A9DA5] dark:text-[#85899A]"
+                        />
                       </button>
                     )}
                   </div>
@@ -573,8 +613,8 @@ function ActivityPage() {
                     onClick={() => setShowFilters((current) => !current)}
                     className={`flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-medium transition ${
                       showFilters
-                        ? 'border-[#6D56D2] bg-[#6D56D2]/[0.06] text-[#5B45BD]'
-                        : 'border-[#E5E2D9] bg-white text-[#686D78] hover:text-[#20232B]'
+                        ? 'border-[#6D56D2] bg-[#6D56D2]/[0.06] text-[#5B45BD] dark:border-[#9A83FF] dark:bg-[#9A83FF]/10 dark:text-[#B9AAFF]'
+                        : 'border-[#E5E2D9] bg-white text-[#686D78] hover:text-[#20232B] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:text-white'
                     }`}
                   >
                     <Filter size={15} />
@@ -591,23 +631,29 @@ function ActivityPage() {
                   <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
-                    className="mt-3 overflow-hidden rounded-xl border border-[#E5E2D9] bg-white p-4"
+                    className="mt-3 overflow-hidden rounded-xl border border-[#E5E2D9] bg-white p-4 dark:border-[#363A49] dark:bg-[#1B1E28]"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#9A9DA5]">
+                        <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#9A9DA5] dark:text-[#85899A]">
                           Event status
                         </p>
                         <div className="mt-2 flex flex-wrap gap-2">
-                          {['All', 'Success', 'Warning', 'Failed', 'Information'].map((status) => (
+                          {[
+                            'All',
+                            'Success',
+                            'Warning',
+                            'Failed',
+                            'Information',
+                          ].map((status) => (
                             <button
                               key={status}
                               type="button"
                               onClick={() => setActiveStatus(status)}
                               className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
                                 activeStatus === status
-                                  ? 'bg-[#20232B] text-white'
-                                  : 'bg-[#F5F3ED] text-[#686D78] hover:text-[#20232B]'
+                                  ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
+                                  : 'bg-[#F5F3ED] text-[#686D78] hover:text-[#20232B] dark:bg-[#252936] dark:text-[#C0C4D0] dark:hover:text-white'
                               }`}
                             >
                               {status}
@@ -618,7 +664,7 @@ function ActivityPage() {
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="self-start text-[10px] font-semibold text-[#6D56D2] hover:text-[#5B45BD]"
+                        className="self-start text-[10px] font-semibold text-[#6D56D2] hover:text-[#5B45BD] dark:text-[#9A83FF] dark:hover:text-white"
                       >
                         Clear all filters
                       </button>
@@ -635,8 +681,8 @@ function ActivityPage() {
                       onClick={() => setActiveCategory(category)}
                       className={`rounded-full px-4 py-2 text-[10px] font-semibold transition ${
                         activeCategory === category
-                          ? 'bg-[#20232B] text-white'
-                          : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#C9C3DA] hover:text-[#20232B]'
+                          ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
+                          : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#C9C3DA] hover:text-[#20232B] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#6D56D2] dark:hover:text-white'
                       }`}
                     >
                       {category}
@@ -649,17 +695,17 @@ function ActivityPage() {
                   {groupedEvents.map((group) => (
                     <div key={group.label}>
                       <div className="mb-4 flex items-center gap-3">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A9DA5]">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A9DA5] dark:text-[#85899A]">
                           {group.label}
                         </p>
-                        <div className="h-px flex-1 bg-[#E5E2D9]" />
-                        <span className="text-[10px] text-[#9A9DA5]">
+                        <div className="h-px flex-1 bg-[#E5E2D9] dark:bg-[#363A49]" />
+                        <span className="text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
                           {group.items.length} events
                         </span>
                       </div>
 
                       <div className="relative space-y-3">
-                        <div className="absolute bottom-7 left-[19px] top-7 w-px bg-[#E5E2D9]" />
+                        <div className="absolute bottom-7 left-[19px] top-7 w-px bg-[#E5E2D9] dark:bg-[#363A49]" />
 
                         {group.items.map((event, index) => {
                           const Icon = categoryIcons[event.type]
@@ -675,12 +721,12 @@ function ActivityPage() {
                               onClick={() => setSelectedEvent(event)}
                               className={`relative flex w-full gap-4 rounded-2xl border p-4 text-left transition sm:p-5 ${
                                 active
-                                  ? 'border-[#C9C0E8] bg-white shadow-[0_8px_24px_rgba(32,35,43,0.04)]'
-                                  : 'border-[#E5E2D9] bg-white hover:border-[#C9C3DA]'
+                                  ? 'border-[#C9C0E8] bg-white shadow-[0_8px_24px_rgba(32,35,43,0.04)] dark:border-[#6D56D2]/60 dark:bg-[#1B1E28] dark:shadow-none'
+                                  : 'border-[#E5E2D9] bg-white hover:border-[#C9C3DA] dark:border-[#363A49] dark:bg-[#1B1E28] dark:hover:border-[#6D56D2]/50'
                               }`}
                             >
                               <div
-                                className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-4 border-[#F5F3ED]"
+                                className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-4 border-[#F5F3ED] dark:border-[#1B1E28]"
                                 style={{
                                   backgroundColor: `${categoryColors[event.type]}18`,
                                   color: categoryColors[event.type],
@@ -692,14 +738,14 @@ function ActivityPage() {
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                                   <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-[#20232B]">
+                                    <p className="text-xs font-semibold text-[#20232B] dark:text-white">
                                       {event.title}
                                     </p>
-                                    <p className="mt-1 text-[11px] leading-5 text-[#686D78]">
+                                    <p className="mt-1 text-[11px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
                                       {event.description}
                                     </p>
                                   </div>
-                                  <span className="shrink-0 text-[10px] text-[#9A9DA5]">
+                                  <span className="shrink-0 text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
                                     {event.timestamp}
                                   </span>
                                 </div>
@@ -707,16 +753,16 @@ function ActivityPage() {
                                 <div className="mt-4 flex flex-wrap items-center gap-2">
                                   <CategoryBadge type={event.type} />
                                   <StatusBadge status={event.status} />
-                                  <span className="text-[9px] text-[#9A9DA5]">
+                                  <span className="text-[9px] text-[#9A9DA5] dark:text-[#85899A]">
                                     {event.actor}
                                   </span>
                                 </div>
 
-                                <div className="mt-3 flex items-center justify-between border-t border-[#EEECE5] pt-3">
-                                  <span className="text-[9px] text-[#9A9DA5]">
+                                <div className="mt-3 flex items-center justify-between border-t border-[#EEECE5] pt-3 dark:border-[#363A49]">
+                                  <span className="text-[9px] text-[#9A9DA5] dark:text-[#85899A]">
                                     REF: {event.reference}
                                   </span>
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6D56D2]">
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]">
                                     Inspect <ArrowUpRight size={12} />
                                   </span>
                                 </div>
@@ -729,16 +775,21 @@ function ActivityPage() {
                   ))}
 
                   {groupedEvents.length === 0 && (
-                    <div className="rounded-2xl border border-[#E5E2D9] bg-white px-5 py-16 text-center">
-                      <Search size={24} className="mx-auto text-[#B7B7B2]" />
-                      <p className="mt-3 text-sm font-semibold">No activity found</p>
-                      <p className="mt-1 text-xs text-[#686D78]">
+                    <div className="rounded-2xl border border-[#E5E2D9] bg-white px-5 py-16 text-center dark:border-[#363A49] dark:bg-[#1B1E28]">
+                      <Search
+                        size={24}
+                        className="mx-auto text-[#B7B7B2] dark:text-[#85899A]"
+                      />
+                      <p className="mt-3 text-sm font-semibold text-[#20232B] dark:text-white">
+                        No activity found
+                      </p>
+                      <p className="mt-1 text-xs text-[#686D78] dark:text-[#C0C4D0]">
                         Try changing your search or filters.
                       </p>
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="mt-4 text-xs font-semibold text-[#6D56D2]"
+                        className="mt-4 text-xs font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
                       >
                         Reset filters
                       </button>
@@ -746,11 +797,11 @@ function ActivityPage() {
                   )}
                 </div>
 
-                <div className="mt-6 flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-white px-4 py-3">
-                  <p className="text-[10px] text-[#9A9DA5]">
+                <div className="mt-6 flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-white px-4 py-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
+                  <p className="text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
                     Showing {filteredEvents.length} of {events.length} events
                   </p>
-                  <span className="text-[10px] font-medium text-[#686D78]">
+                  <span className="text-[10px] font-medium text-[#686D78] dark:text-[#C0C4D0]">
                     Local session history
                   </span>
                 </div>
@@ -758,30 +809,37 @@ function ActivityPage() {
 
               {/* Inspector */}
               <aside className="space-y-5">
-                <div className="overflow-hidden rounded-2xl border border-[#E5E2D9] bg-white">
-                  <div className="flex items-center justify-between border-b border-[#EEECE5] px-5 py-4">
+                <div className="overflow-hidden rounded-2xl border border-[#E5E2D9] bg-white dark:border-[#363A49] dark:bg-[#1B1E28]">
+                  <div className="flex items-center justify-between border-b border-[#EEECE5] px-5 py-4 dark:border-[#363A49]">
                     <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-[#9A9DA5]">
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-[#9A9DA5] dark:text-[#85899A]">
                         Event inspector
                       </p>
-                      <p className="mt-1 text-sm font-semibold">Activity details</p>
+                      <p className="mt-1 text-sm font-semibold text-[#20232B] dark:text-white">
+                        Activity details
+                      </p>
                     </div>
-                    <Terminal size={17} className="text-[#8B7BCB]" />
+                    <Terminal
+                      size={17}
+                      className="text-[#8B7BCB] dark:text-[#9A83FF]"
+                    />
                   </div>
 
                   {selectedEvent ? (
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold">{selectedEvent.title}</p>
-                          <p className="mt-1 text-[10px] text-[#9A9DA5]">
+                          <p className="text-sm font-semibold text-[#20232B] dark:text-white">
+                            {selectedEvent.title}
+                          </p>
+                          <p className="mt-1 text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
                             {selectedEvent.id}
                           </p>
                         </div>
                         <StatusBadge status={selectedEvent.status} />
                       </div>
 
-                      <div className="mt-5 rounded-xl bg-[#F5F3ED] p-4">
+                      <div className="mt-5 rounded-xl bg-[#F5F3ED] p-4 dark:bg-[#252936]">
                         <div className="flex items-center gap-2">
                           <span
                             className="flex h-8 w-8 items-center justify-center rounded-lg"
@@ -796,8 +854,10 @@ function ActivityPage() {
                             })()}
                           </span>
                           <div>
-                            <p className="text-xs font-semibold">{selectedEvent.type} event</p>
-                            <p className="mt-0.5 text-[10px] text-[#9A9DA5]">
+                            <p className="text-xs font-semibold text-[#20232B] dark:text-white">
+                              {selectedEvent.type} event
+                            </p>
+                            <p className="mt-0.5 text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
                               {selectedEvent.dateGroup} · {selectedEvent.timestamp}
                             </p>
                           </div>
@@ -806,82 +866,107 @@ function ActivityPage() {
 
                       <div className="mt-5 space-y-4">
                         <div>
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5]">
+                          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5] dark:text-[#85899A]">
                             Description
                           </p>
-                          <p className="mt-2 text-xs leading-5 text-[#686D78]">
+                          <p className="mt-2 text-xs leading-5 text-[#686D78] dark:text-[#C0C4D0]">
                             {selectedEvent.description}
                           </p>
                         </div>
 
-                        <div className="border-t border-[#EEECE5] pt-4">
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5]">
+                        <div className="border-t border-[#EEECE5] pt-4 dark:border-[#363A49]">
+                          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5] dark:text-[#85899A]">
                             Event details
                           </p>
-                          <p className="mt-2 text-xs leading-6 text-[#686D78]">
+                          <p className="mt-2 text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
                             {selectedEvent.details}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-5 space-y-3 border-t border-[#EEECE5] pt-5">
+                      <div className="mt-5 space-y-3 border-t border-[#EEECE5] pt-5 dark:border-[#363A49]">
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78]">Actor</span>
-                          <span className="text-right text-xs font-semibold">
+                          <span className="text-xs text-[#686D78] dark:text-[#C0C4D0]">
+                            Actor
+                          </span>
+                          <span className="text-right text-xs font-semibold text-[#20232B] dark:text-white">
                             {selectedEvent.actor}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78]">Reference</span>
+                          <span className="text-xs text-[#686D78] dark:text-[#C0C4D0]">
+                            Reference
+                          </span>
                           <button
                             type="button"
-                            onClick={() => void copyReference(selectedEvent.reference)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#6D56D2]"
+                            onClick={() =>
+                              void copyReference(selectedEvent.reference)
+                            }
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
                           >
                             {selectedEvent.reference} <Copy size={11} />
                           </button>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78]">Event ID</span>
-                          <span className="text-xs font-semibold">
+                          <span className="text-xs text-[#686D78] dark:text-[#C0C4D0]">
+                            Event ID
+                          </span>
+                          <span className="text-xs font-semibold text-[#20232B] dark:text-white">
                             {selectedEvent.id}
                           </span>
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <div className="p-8 text-center text-xs text-[#686D78]">
+                    <div className="p-8 text-center text-xs text-[#686D78] dark:text-[#C0C4D0]">
                       Select an event to inspect its details.
                     </div>
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-[#E5E2D9] bg-white p-5">
+                <div className="rounded-2xl border border-[#E5E2D9] bg-white p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck size={17} className="text-[#6D56D2]" />
-                    <p className="text-sm font-semibold">Audit visibility</p>
+                    <ShieldCheck
+                      size={17}
+                      className="text-[#6D56D2] dark:text-[#9A83FF]"
+                    />
+                    <p className="text-sm font-semibold text-[#20232B] dark:text-white">
+                      Audit visibility
+                    </p>
                   </div>
-                  <p className="mt-3 text-xs leading-5 text-[#686D78]">
+                  <p className="mt-3 text-xs leading-5 text-[#686D78] dark:text-[#C0C4D0]">
                     An activity record should make it easier to understand what
                     happened, which component was involved, and where to investigate.
                   </p>
-                  <div className="mt-4 border-t border-[#EEECE5] pt-4">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5]">
+                  <div className="mt-4 border-t border-[#EEECE5] pt-4 dark:border-[#363A49]">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5] dark:text-[#85899A]">
                       Connected areas
                     </p>
                     <div className="mt-3 space-y-3">
                       {[
                         { name: 'Agents', to: '/agents', icon: Bot },
-                        { name: 'Simulations', to: '/simulations', icon: FlaskConical },
-                        { name: 'Evaluations', to: '/evaluations', icon: FileCheck2 },
-                        { name: 'Policies', to: '/policies', icon: ShieldCheck },
+                        {
+                          name: 'Simulations',
+                          to: '/simulations',
+                          icon: FlaskConical,
+                        },
+                        {
+                          name: 'Evaluations',
+                          to: '/evaluations',
+                          icon: FileCheck2,
+                        },
+                        {
+                          name: 'Policies',
+                          to: '/policies',
+                          icon: ShieldCheck,
+                        },
                       ].map((item) => {
                         const Icon = item.icon
                         return (
                           <Link
                             key={item.name}
                             to={item.to}
-                            className="flex items-center justify-between text-xs text-[#686D78] transition hover:text-[#6D56D2]"
+                            className="flex items-center justify-between text-xs text-[#686D78] transition hover:text-[#6D56D2] dark:text-[#C0C4D0] dark:hover:text-[#9A83FF]"
                           >
                             <span className="flex items-center gap-2">
                               <Icon size={14} />
@@ -912,7 +997,7 @@ function ActivityPage() {
               </aside>
             </div>
 
-            <div className="mt-12 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 text-[10px] text-[#9A9DA5] sm:flex-row sm:items-center">
+            <div className="mt-12 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 text-[10px] text-[#9A9DA5] dark:border-[#363A49] dark:text-[#85899A] sm:flex-row sm:items-center">
               <p>AgentPit Activity Workspace · Prototype interface</p>
               <p>Sample data only. Not a production audit log.</p>
             </div>
