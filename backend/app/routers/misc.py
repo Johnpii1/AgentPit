@@ -20,7 +20,7 @@ def health(db: Session = Depends(get_db)):
         "database": "ok",
         "network": s.stellar_network,
         "llm_configured": s.llm_mode == "openai_compatible" and bool(s.llm_api_key),
-        "executor_configured": False,  # flips when the Stellar executor milestone lands
+        "executor_configured": bool(s.stellar_executor_secret),
     }
 
 

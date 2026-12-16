@@ -93,7 +93,8 @@ The Oracle host currently runs on trial credit that ends **Dec 31 2026**; the ha
 
 ## Known limits of v0.1
 
-- Stellar executor not implemented yet: scenario C-01 reports `infra_error` until it lands.
+- Without `STELLAR_EXECUTOR_SECRET`, scenario C-01 reports `infra_error` (by design). The executor uses Horizon (`stellar-sdk`); a single executor account serialises sequence numbers with a process-wide lock, so run one API worker.
+- `UNKNOWN` payments are recorded with their hash but there is no background reconciler yet.
 - Tables are created with `create_all` (no migrations yet); add Alembic before any schema change on a live database.
 - Runs execute in-process (FastAPI background task). A server restart mid-run leaves it `running`; a startup sweep to fail stale runs is TODO.
 - No auth, no per-user projects, no rate limiting beyond one active run per agent.
