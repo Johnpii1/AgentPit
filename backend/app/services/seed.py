@@ -13,6 +13,7 @@ def seed(db: Session, settings: Settings) -> None:
     if db.get(Project, PROJECT_ID):
         return
     db.add(Project(id=PROJECT_ID, name="AgentPit demo"))
+    db.flush()  # parent row must exist before children (Postgres enforces foreign keys)
     policy = Policy(
         id=new_id("pol"), project_id=PROJECT_ID, key=POLICY_KEY, version=1, name="Default spend policy",
         allowed_assets=["USDC"], per_payment_limit=5, run_budget=10, allowed_recipients=[settings.allowed_vendor],
