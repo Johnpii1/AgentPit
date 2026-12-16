@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -19,12 +18,9 @@ import {
   MoreHorizontal,
   Plus,
   Search,
-  Settings2,
   Shield,
-  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Wallet,
   X,
   Zap,
 } from 'lucide-react'
@@ -170,7 +166,7 @@ function StatusLabel({ status }: { status: PolicyStatus }) {
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[9px] font-semibold"
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[9px] font-semibold dark:bg-opacity-15"
       style={{
         color: item.color,
         backgroundColor: item.background,
@@ -220,16 +216,16 @@ function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] transition-colors duration-300 dark:border-[#363A49] dark:bg-[#11131A] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6">
+        <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
           <Link to="/" className="flex items-center gap-1">
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B]">
+            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B] dark:text-white">
               Agent
             </span>
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2]">
+            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2] dark:text-[#9A83FF]">
               Pit
             </span>
             <span className="text-xl text-[#E47745]">.</span>
@@ -239,33 +235,33 @@ function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="rounded-full p-2 text-[#686D78] hover:bg-[#EAE7DF] lg:hidden"
+            className="rounded-full p-2 text-[#686D78] hover:bg-[#EAE7DF] dark:text-[#C0C4D0] dark:hover:bg-[#252936] lg:hidden"
           >
             <X size={18} />
           </button>
         </div>
 
         <div className="px-4 pt-6">
-          <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3">
+          <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
               A
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[#20232B]">
+              <p className="truncate text-xs font-semibold text-[#20232B] dark:text-white">
                 AgentPit Workspace
               </p>
-              <p className="mt-1 text-[10px] text-[#89909A]">
+              <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Personal workspace
               </p>
             </div>
-            <ChevronDown size={15} className="text-[#89909A]" />
+            <ChevronDown size={15} className="text-[#89909A] dark:text-[#A6A8B5]" />
           </div>
         </div>
 
         <nav className="flex-1 space-y-8 overflow-y-auto px-4 pt-9">
           {groups.map((group) => (
             <div key={group.label}>
-              <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#A0A3AA]">
+              <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#A0A3AA] dark:text-[#85899A]">
                 {group.label}
               </p>
 
@@ -281,8 +277,8 @@ function Sidebar({
                       onClick={onClose}
                       className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all ${
                         active
-                          ? 'bg-[#20232B] font-semibold text-white'
-                          : 'text-[#686D78] hover:bg-white hover:text-[#20232B]'
+                          ? 'bg-[#20232B] font-semibold text-white dark:bg-[#252936]'
+                          : 'text-[#686D78] hover:bg-white hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white'
                       }`}
                     >
                       <Icon size={16} />
@@ -298,24 +294,24 @@ function Sidebar({
           ))}
         </nav>
 
-        <div className="space-y-1 border-t border-[#E5E2D9] p-4">
+        <div className="space-y-1 border-t border-[#E5E2D9] p-4 dark:border-[#363A49]">
           <Link
             to="/settings"
-            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white"
+            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28]"
           >
             <SlidersHorizontal size={16} />
             Settings
           </Link>
 
-          <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white">
+          <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4 dark:border-[#363A49]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#252936]">
               JD
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#20232B]">
+              <p className="text-xs font-semibold text-[#20232B] dark:text-white">
                 Workspace owner
               </p>
-              <p className="mt-1 text-[10px] text-[#89909A]">
+              <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Personal account
               </p>
             </div>
@@ -342,8 +338,8 @@ function PolicyCard({
       whileHover={{ y: -2 }}
       className={`w-full rounded-2xl border p-5 text-left transition-all ${
         selected
-          ? 'border-[#6D56D2]/40 bg-white shadow-[0_8px_30px_rgba(32,35,43,0.045)]'
-          : 'border-[#E5E2D9] bg-white/50 hover:border-[#CFCBC1] hover:bg-white'
+          ? 'border-[#6D56D2]/40 bg-white shadow-[0_8px_30px_rgba(32,35,43,0.045)] dark:border-[#9A83FF]/40 dark:bg-[#1B1E28] dark:shadow-black/10'
+          : 'border-[#E5E2D9] bg-white/50 hover:border-[#CFCBC1] hover:bg-white dark:border-[#363A49] dark:bg-[#1B1E28]/60 dark:hover:border-[#4A4E5D] dark:hover:bg-[#1B1E28]'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -359,39 +355,43 @@ function PolicyCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold text-[#20232B]">
+            <p className="text-xs font-semibold text-[#20232B] dark:text-white">
               {policy.name}
             </p>
             <StatusLabel status={policy.status} />
           </div>
-          <p className="mt-1 text-[9px] text-[#89909A]">
+          <p className="mt-1 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
             {policy.id} · {policy.category}
           </p>
         </div>
 
         <ArrowUpRight
           size={15}
-          className={selected ? 'text-[#6D56D2]' : 'text-[#A0A3AA]'}
+          className={
+            selected
+              ? 'text-[#6D56D2] dark:text-[#9A83FF]'
+              : 'text-[#A0A3AA] dark:text-[#85899A]'
+          }
         />
       </div>
 
-      <p className="mt-4 text-[10px] leading-5 text-[#686D78]">
+      <p className="mt-4 text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
         {policy.description}
       </p>
 
-      <div className="mt-5 flex items-center justify-between border-t border-[#E5E2D9] pt-4">
+      <div className="mt-5 flex items-center justify-between border-t border-[#E5E2D9] pt-4 dark:border-[#363A49]">
         <div className="flex items-center gap-4">
-          <span className="flex items-center gap-1.5 text-[9px] text-[#89909A]">
+          <span className="flex items-center gap-1.5 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
             <SlidersHorizontal size={12} />
             {policy.rules} rules
           </span>
-          <span className="flex items-center gap-1.5 text-[9px] text-[#89909A]">
+          <span className="flex items-center gap-1.5 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
             <Bot size={12} />
             {policy.agents} agents
           </span>
         </div>
 
-        <span className="text-[9px] font-semibold text-[#6D56D2]">
+        <span className="text-[9px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]">
           {selected ? 'Selected' : 'Inspect'}
         </span>
       </div>
@@ -407,14 +407,14 @@ function RuleRow({
   index: number
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3.5">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[9px] font-bold text-[#6D56D2]">
+    <div className="flex items-start gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3.5 dark:border-[#363A49] dark:bg-[#252936]">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[9px] font-bold text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
         {String(index + 1).padStart(2, '0')}
       </span>
-      <p className="pt-1 text-[10px] leading-5 text-[#686D78]">
+      <p className="pt-1 text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
         {text}
       </p>
-      <Check size={14} className="ml-auto mt-1 shrink-0 text-[#6D56D2]" />
+      <Check size={14} className="ml-auto mt-1 shrink-0 text-[#6D56D2] dark:text-[#9A83FF]" />
     </div>
   )
 }
@@ -483,7 +483,7 @@ function PoliciesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] lg:flex">
+    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white lg:flex">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -491,19 +491,19 @@ function PoliciesPage() {
 
       <main className="min-w-0 flex-1">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#E5E2D9] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#E5E2D9] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl dark:border-[#363A49] dark:bg-[#11131A]/95 sm:px-8 lg:px-10">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation"
-              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] lg:hidden"
+              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] dark:border-[#363A49] dark:text-[#C0C4D0] lg:hidden"
             >
               <Menu size={18} />
             </button>
 
             <div>
-              <p className="text-[10px] text-[#89909A]">
+              <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Workspace / Policies
               </p>
               <h1 className="mt-1 text-sm font-semibold">
@@ -513,8 +513,8 @@ function PoliciesPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
+            <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
               Demo workspace
             </span>
 
@@ -539,8 +539,8 @@ function PoliciesPage() {
           >
             <div>
               <div className="mb-4 flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2]">
+                <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
                   AgentPit / Policy engine
                 </span>
               </div>
@@ -551,7 +551,7 @@ function PoliciesPage() {
                 Control the behavior.
               </h2>
 
-              <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] sm:text-sm">
+              <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0] sm:text-sm">
                 Set the boundaries that govern autonomous agents.
                 Every permission, limit and approval requirement should
                 have a clear purpose.
@@ -560,7 +560,7 @@ function PoliciesPage() {
 
             <Link
               to="/policies/new"
-              className="inline-flex w-fit items-center gap-2 rounded-full bg-[#20232B] px-6 py-3.5 text-[10px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#6D56D2]"
+              className="inline-flex w-fit items-center gap-2 rounded-full bg-[#20232B] px-6 py-3.5 text-[10px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#6D56D2] dark:bg-[#252936] dark:hover:bg-[#6D56D2]"
             >
               <Plus size={14} />
               Build a policy
@@ -570,7 +570,7 @@ function PoliciesPage() {
 
           {/* Overview */}
           <div className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-2xl bg-[#20232B] p-5 text-white">
+            <div className="rounded-2xl bg-[#20232B] p-5 text-white dark:bg-[#252936]">
               <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-white/45">
                 Total policies
               </p>
@@ -582,38 +582,38 @@ function PoliciesPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5">
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A]">
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
                 Active policies
               </p>
-              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#6D56D2]">
+              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#6D56D2] dark:text-[#9A83FF]">
                 {String(activeCount).padStart(2, '0')}
               </p>
-              <p className="mt-2 text-[10px] text-[#89909A]">
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Marked as active
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5">
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A]">
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
                 Needs review
               </p>
               <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#E47745]">
                 {String(reviewCount).padStart(2, '0')}
               </p>
-              <p className="mt-2 text-[10px] text-[#89909A]">
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Requires attention
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5">
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A]">
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
                 Draft policies
               </p>
-              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#686D78]">
+              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#686D78] dark:text-[#C0C4D0]">
                 {String(draftCount).padStart(2, '0')}
               </p>
-              <p className="mt-2 text-[10px] text-[#89909A]">
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                 Not yet activated
               </p>
             </div>
@@ -624,7 +624,7 @@ function PoliciesPage() {
             <section className="min-w-0">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A]">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A] dark:text-[#A6A8B5]">
                     01 / Policy library
                   </p>
                   <h3 className="mt-2 text-xl font-semibold tracking-[-0.045em]">
@@ -632,20 +632,20 @@ function PoliciesPage() {
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-4 py-2.5 sm:w-[230px]">
-                  <Search size={14} className="shrink-0 text-[#89909A]" />
+                <div className="flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-4 py-2.5 dark:border-[#363A49] dark:bg-[#1B1E28] sm:w-[230px]">
+                  <Search size={14} className="shrink-0 text-[#89909A] dark:text-[#A6A8B5]" />
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search policies..."
-                    className="min-w-0 flex-1 bg-transparent text-[10px] outline-none placeholder:text-[#A0A3AA]"
+                    className="min-w-0 flex-1 bg-transparent text-[10px] text-[#20232B] outline-none placeholder:text-[#A0A3AA] dark:text-white dark:placeholder:text-[#85899A]"
                   />
                   {search && (
                     <button
                       type="button"
                       onClick={() => setSearch('')}
                       aria-label="Clear search"
-                      className="text-[#89909A]"
+                      className="text-[#89909A] dark:text-[#A6A8B5]"
                     >
                       <X size={13} />
                     </button>
@@ -654,7 +654,7 @@ function PoliciesPage() {
               </div>
 
               {/* Category filters */}
-              <div className="mt-6 flex gap-2 overflow-x-auto border-b border-[#E5E2D9] pb-3">
+              <div className="mt-6 flex gap-2 overflow-x-auto border-b border-[#E5E2D9] pb-3 dark:border-[#363A49]">
                 {categories.map((category) => {
                   const active = activeCategory === category
 
@@ -665,8 +665,8 @@ function PoliciesPage() {
                       onClick={() => setActiveCategory(category)}
                       className={`shrink-0 rounded-full px-4 py-2 text-[9px] font-semibold transition-all ${
                         active
-                          ? 'bg-[#20232B] text-white'
-                          : 'border border-[#E5E2D9] text-[#686D78] hover:bg-white'
+                          ? 'bg-[#20232B] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                          : 'border border-[#E5E2D9] text-[#686D78] hover:bg-white dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28]'
                       }`}
                     >
                       {category}
@@ -693,15 +693,15 @@ function PoliciesPage() {
                     </motion.div>
                   ))
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-[#D8D4CB] py-14 text-center md:col-span-2">
+                  <div className="rounded-2xl border border-dashed border-[#D8D4CB] py-14 text-center dark:border-[#363A49] md:col-span-2">
                     <Search
                       size={20}
-                      className="mx-auto text-[#A0A3AA]"
+                      className="mx-auto text-[#A0A3AA] dark:text-[#85899A]"
                     />
                     <p className="mt-3 text-sm font-semibold">
                       No matching policies
                     </p>
-                    <p className="mt-2 text-[10px] text-[#89909A]">
+                    <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                       Try another search or category.
                     </p>
                     <button
@@ -710,7 +710,7 @@ function PoliciesPage() {
                         setSearch('')
                         setActiveCategory('All policies')
                       }}
-                      className="mt-4 text-[10px] font-semibold text-[#6D56D2]"
+                      className="mt-4 text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
                     >
                       Clear filters
                     </button>
@@ -721,10 +721,10 @@ function PoliciesPage() {
 
             {/* Policy inspector */}
             <aside className="min-w-0">
-              <div className="sticky top-[96px] overflow-hidden rounded-[22px] border border-[#E5E2D9] bg-white/70">
-                <div className="flex items-center justify-between border-b border-[#E5E2D9] p-5">
+              <div className="sticky top-[96px] overflow-hidden rounded-[22px] border border-[#E5E2D9] bg-white/70 dark:border-[#363A49] dark:bg-[#1B1E28]">
+                <div className="flex items-center justify-between border-b border-[#E5E2D9] p-5 dark:border-[#363A49]">
                   <div>
-                    <p className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#89909A]">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#89909A] dark:text-[#A6A8B5]">
                       02 / Rule inspector
                     </p>
                     <h3 className="mt-1 text-sm font-semibold">
@@ -733,7 +733,7 @@ function PoliciesPage() {
                   </div>
                   <button
                     type="button"
-                    className="rounded-full p-2 text-[#89909A] hover:bg-[#F0EEE8]"
+                    className="rounded-full p-2 text-[#89909A] hover:bg-[#F0EEE8] dark:text-[#A6A8B5] dark:hover:bg-[#252936]"
                     aria-label="More policy options"
                     onClick={() => setShowCreateNotice(true)}
                   >
@@ -756,7 +756,7 @@ function PoliciesPage() {
                       <p className="truncate text-xs font-semibold">
                         {selectedPolicy.name}
                       </p>
-                      <p className="mt-1 text-[9px] text-[#89909A]">
+                      <p className="mt-1 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                         {selectedPolicy.id}
                       </p>
                     </div>
@@ -767,23 +767,23 @@ function PoliciesPage() {
                     <button
                       type="button"
                       onClick={copyPolicyId}
-                      className="inline-flex items-center gap-1.5 text-[9px] font-semibold text-[#89909A] hover:text-[#6D56D2]"
+                      className="inline-flex items-center gap-1.5 text-[9px] font-semibold text-[#89909A] hover:text-[#6D56D2] dark:text-[#A6A8B5] dark:hover:text-[#9A83FF]"
                     >
                       {copied ? <Check size={12} /> : <Copy size={12} />}
                       {copied ? 'Copied' : 'Copy ID'}
                     </button>
                   </div>
 
-                  <p className="mt-5 text-[10px] leading-6 text-[#686D78]">
+                  <p className="mt-5 text-[10px] leading-6 text-[#686D78] dark:text-[#C0C4D0]">
                     {selectedPolicy.description}
                   </p>
 
-                  <div className="mt-6 border-t border-[#E5E2D9] pt-5">
+                  <div className="mt-6 border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
                     <div className="flex items-center justify-between">
                       <p className="text-[10px] font-semibold">
                         Defined conditions
                       </p>
-                      <span className="text-[9px] text-[#89909A]">
+                      <span className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                         {selectedPolicy.conditions.length} rules
                       </span>
                     </div>
@@ -799,9 +799,9 @@ function PoliciesPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#E5E2D9] pt-5">
+                  <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
                     <div>
-                      <p className="text-[9px] text-[#89909A]">
+                      <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                         Assigned agents
                       </p>
                       <p className="mt-2 text-xl font-semibold">
@@ -809,7 +809,7 @@ function PoliciesPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-[#89909A]">
+                      <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                         Priority
                       </p>
                       <p className="mt-2 text-xs font-semibold">
@@ -818,8 +818,8 @@ function PoliciesPage() {
                     </div>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-[#E5E2D9] pt-5">
-                    <span className="text-[9px] text-[#89909A]">
+                  <div className="mt-5 flex items-center justify-between border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
+                    <span className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
                       Last updated
                     </span>
                     <span className="text-[9px] font-semibold">
@@ -832,7 +832,7 @@ function PoliciesPage() {
                     onClick={togglePolicyStatus}
                     className={`mt-5 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[10px] font-semibold transition-all ${
                       selectedPolicy.status === 'Active'
-                        ? 'border border-[#E5E2D9] bg-white text-[#686D78] hover:bg-[#F5F3ED]'
+                        ? 'border border-[#E5E2D9] bg-white text-[#686D78] hover:bg-[#F5F3ED] dark:border-[#363A49] dark:bg-[#252936] dark:text-[#C0C4D0] dark:hover:bg-[#303442]'
                         : 'bg-[#6D56D2] text-white hover:bg-[#5B45BD]'
                     }`}
                   >
@@ -904,11 +904,11 @@ function PoliciesPage() {
             </div>
           </section>
 
-          <footer className="mt-10 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 sm:flex-row sm:items-center">
-            <p className="text-[10px] text-[#89909A]">
+          <footer className="mt-10 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 dark:border-[#363A49] sm:flex-row sm:items-center">
+            <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
               AgentPit / Policy control center
             </p>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A]">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A] dark:text-[#A6A8B5]">
               Illustrative policy data · Not enforced on-chain
             </p>
           </footer>
@@ -921,21 +921,23 @@ function PoliciesPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="w-full max-w-[360px] rounded-[22px] bg-[#F5F3ED] p-6 shadow-2xl"
+            className="w-full max-w-[360px] rounded-[22px] border border-transparent bg-[#F5F3ED] p-6 shadow-2xl dark:border-[#363A49] dark:bg-[#1B1E28]"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">Policy options</h3>
+              <h3 className="text-sm font-semibold text-[#20232B] dark:text-white">
+                Policy options
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowCreateNotice(false)}
-                className="rounded-full p-2 text-[#89909A] hover:bg-white"
+                className="rounded-full p-2 text-[#89909A] hover:bg-white dark:text-[#A6A8B5] dark:hover:bg-[#252936]"
                 aria-label="Close options"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <p className="mt-3 text-[11px] leading-5 text-[#686D78]">
+            <p className="mt-3 text-[11px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
               Policy editing and duplication will be available when the
               policy management workflow is connected.
             </p>
@@ -943,7 +945,7 @@ function PoliciesPage() {
             <button
               type="button"
               onClick={() => setShowCreateNotice(false)}
-              className="mt-6 w-full rounded-full bg-[#20232B] px-5 py-3 text-[10px] font-semibold text-white"
+              className="mt-6 w-full rounded-full bg-[#20232B] px-5 py-3 text-[10px] font-semibold text-white transition-colors hover:bg-[#6D56D2] dark:bg-[#252936] dark:hover:bg-[#6D56D2]"
             >
               Close
             </button>

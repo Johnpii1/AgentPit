@@ -785,7 +785,7 @@ function SimulationsPage() {
               </div>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {scenarios.map((scenario, index) => {
+                {scenarios.map((scenario) => {
                   const Icon = scenario.icon
                   return (
                     <motion.button

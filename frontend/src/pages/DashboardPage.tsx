@@ -1,9 +1,8 @@
-
-import { useState } from 'react'
-import { motion } from 'motion/react'
+import { useState, type ReactNode } from 'react'
+import { motion, AnimatePresence } from 'motion/react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   Activity,
-  ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   Bell,
@@ -22,11 +21,11 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
+  Wallet,
   X,
   Zap,
+  Unplug,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
 
 const navigation = [
   {
@@ -133,6 +132,9 @@ const agents = [
   },
 ]
 
+const navItemClass =
+  'group flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all'
+
 function Sidebar({
   open,
   onClose,
@@ -140,6 +142,8 @@ function Sidebar({
   open: boolean
   onClose: () => void
 }) {
+  const location = useLocation()
+
   return (
     <>
       {open && (
@@ -152,13 +156,13 @@ function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#DDDAD1] bg-[#F5F3ED] transition-colors duration-300 dark:border-[#303442] dark:bg-[#151720] lg:sticky lg:top-0 lg:h-screen ${
           open ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        } lg:translate-x-0`}
       >
-        <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6">
+        <div className="flex h-[76px] items-center justify-between border-b border-[#DDDAD1] px-6 dark:border-[#303442]">
           <Link to="/" className="flex items-center gap-1">
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B]">
+            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#171923] dark:text-white">
               Agent
             </span>
             <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2]">
@@ -170,7 +174,7 @@ function Sidebar({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-[#686D78] hover:bg-[#EAE7DF] lg:hidden"
+            className="rounded-full p-2 text-[#454B58] transition-colors hover:bg-[#EAE7DF] hover:text-[#171923] dark:text-[#D0D3DC] dark:hover:bg-[#292D39] dark:hover:text-white lg:hidden"
             aria-label="Close menu"
           >
             <X size={18} />
@@ -180,53 +184,57 @@ function Sidebar({
         <div className="px-4 pt-6">
           <button
             type="button"
-            className="flex w-full items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3 text-left transition-colors hover:bg-white"
+            className="flex w-full items-center gap-3 rounded-xl border border-[#DDDAD1] bg-white/70 p-3 text-left transition-colors hover:bg-white dark:border-[#363A49] dark:bg-[#1D202B] dark:hover:bg-[#272B38]"
           >
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
               A
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[#20232B]">
+              <p className="truncate text-xs font-semibold text-[#171923] dark:text-white">
                 AgentPit Workspace
               </p>
-              <p className="mt-1 text-[10px] text-[#89909A]">
+              <p className="mt-1 text-[10px] text-[#626775] dark:text-[#C0C4D0]">
                 Personal workspace
               </p>
             </div>
 
-            <ChevronDown size={15} className="text-[#89909A]" />
+            <ChevronDown
+              size={15}
+              className="text-[#626775] dark:text-[#C0C4D0]"
+            />
           </button>
         </div>
 
         <nav className="flex-1 space-y-8 overflow-y-auto px-4 pt-9">
           {navigation.map((group) => (
             <div key={group.label}>
-              <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#A0A3AA]">
+              <p className="mb-3 px-3 text-[9px] font-bold tracking-[0.18em] text-[#626775] dark:text-[#B8BDCA]">
                 {group.label}
               </p>
 
               <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon
-                  const active = item.path === '/dashboard'
+                  const active = location.pathname === item.path
 
                   return (
                     <Link
                       key={item.name}
                       to={item.path}
                       onClick={onClose}
-                      className={`group flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all ${
+                      aria-current={active ? 'page' : undefined}
+                      className={`${navItemClass} ${
                         active
-                          ? 'bg-[#20232B] font-semibold text-white'
-                          : 'text-[#686D78] hover:bg-white hover:text-[#20232B]'
+                          ? 'bg-[#20232B] font-semibold text-white shadow-sm dark:bg-[#343044] dark:text-white'
+                          : 'text-[#454B58] hover:bg-[#EAE7DF] hover:text-[#171923] dark:text-[#D0D3DC] dark:hover:bg-[#292D39] dark:hover:text-white'
                       }`}
                     >
                       <Icon size={16} strokeWidth={1.8} />
                       {item.name}
 
                       {item.name === 'Simulations' && (
-                        <span className="ml-auto rounded-full bg-[#E47745]/10 px-2 py-0.5 text-[9px] font-semibold text-[#E47745]">
+                        <span className="ml-auto rounded-full bg-[#E47745]/10 px-2 py-0.5 text-[9px] font-semibold text-[#C85E30] dark:text-[#FFAA7F]">
                           4
                         </span>
                       )}
@@ -242,39 +250,44 @@ function Sidebar({
           ))}
         </nav>
 
-        <div className="space-y-1 border-t border-[#E5E2D9] p-4">
+        <div className="space-y-1 border-t border-[#DDDAD1] p-4 dark:border-[#303442]">
           <Link
             to="/settings"
-            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B]"
+            onClick={onClose}
+            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs font-medium text-[#454B58] transition-colors hover:bg-[#EAE7DF] hover:text-[#171923] dark:text-[#D0D3DC] dark:hover:bg-[#292D39] dark:hover:text-white"
           >
             <Settings2 size={16} />
             Settings
           </Link>
 
-          <a
-            href="mailto:support@agentpit.dev"
-            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B]"
+          <Link
+            to="/help"
+            onClick={onClose}
+            className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs font-medium text-[#454B58] transition-colors hover:bg-[#EAE7DF] hover:text-[#171923] dark:text-[#D0D3DC] dark:hover:bg-[#292D39] dark:hover:text-white"
           >
             <CircleHelp size={16} />
             Help & support
             <ArrowUpRight size={13} className="ml-auto" />
-          </a>
+          </Link>
 
-          <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white">
+          <div className="mt-3 flex items-center gap-3 border-t border-[#DDDAD1] pt-4 dark:border-[#303442]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#6D56D2]">
               JD
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[#20232B]">
+              <p className="truncate text-xs font-semibold text-[#171923] dark:text-white">
                 Workspace owner
               </p>
-              <p className="mt-1 text-[10px] text-[#89909A]">
+              <p className="mt-1 text-[10px] text-[#626775] dark:text-[#C0C4D0]">
                 Personal account
               </p>
             </div>
 
-            <ChevronDown size={14} className="text-[#89909A]" />
+            <ChevronDown
+              size={14}
+              className="text-[#626775] dark:text-[#C0C4D0]"
+            />
           </div>
         </div>
       </aside>
@@ -289,15 +302,15 @@ function SectionHeading({
 }: {
   eyebrow: string
   title: string
-  action?: React.ReactNode
+  action?: ReactNode
 }) {
   return (
     <div className="flex items-end justify-between gap-4">
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A]">
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#626775] dark:text-[#C0C4D0]">
           {eyebrow}
         </p>
-        <h3 className="mt-2 text-base font-semibold tracking-[-0.04em] text-[#20232B]">
+        <h3 className="mt-2 text-base font-semibold tracking-[-0.04em] text-[#171923] dark:text-white">
           {title}
         </h3>
       </div>
@@ -306,11 +319,125 @@ function SectionHeading({
   )
 }
 
+function DisconnectWalletModal({
+  open,
+  onClose,
+  onDisconnect,
+}: {
+  open: boolean
+  onClose: () => void
+  onDisconnect: () => void
+}) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#11131A]/65 px-4 py-6 backdrop-blur-sm"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="disconnect-wallet-title"
+            onClick={(event) => event.stopPropagation()}
+            className="relative w-full max-w-[420px] overflow-hidden rounded-[24px] border border-[#DDDAD1] bg-[#F5F3ED] p-6 shadow-2xl dark:border-[#363A49] dark:bg-[#1B1E28] sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-[#ECEAE3] text-[#454B58] transition-colors hover:bg-[#DDDAD1] dark:bg-[#252936] dark:text-[#D0D3DC] dark:hover:bg-[#343848]"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E47745]/10 text-[#E47745]">
+              <Unplug size={22} />
+            </div>
+
+            <h2
+              id="disconnect-wallet-title"
+              className="mt-6 text-xl font-semibold tracking-[-0.05em] text-[#171923] dark:text-white"
+            >
+              Disconnect wallet?
+            </h2>
+
+            <p className="mt-2 max-w-sm text-xs leading-6 text-[#555B68] dark:text-[#C0C4D0]">
+              Your wallet will be disconnected from this workspace. You can
+              reconnect it whenever you need to.
+            </p>
+
+            <div className="mt-6 rounded-2xl border border-[#DDDAD1] bg-white/70 p-4 dark:border-[#363A49] dark:bg-[#252936]">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6D56D2]/10 text-[#6D56D2] dark:text-[#A18CFF]">
+                  <Wallet size={18} />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-semibold text-[#171923] dark:text-white">
+                    Connected wallet
+                  </p>
+                  <p className="mt-1 truncate font-mono text-[11px] text-[#626775] dark:text-[#C0C4D0]">
+                    0x71C...A92F
+                  </p>
+                </div>
+
+                <span className="flex items-center gap-1.5 rounded-full bg-[#6D56D2]/10 px-2.5 py-1 text-[9px] font-semibold text-[#6D56D2] dark:text-[#B6A7FF]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
+                  Connected
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 rounded-full border border-[#DDDAD1] px-5 py-3 text-[11px] font-semibold text-[#303440] transition-colors hover:bg-[#ECEAE3] dark:border-[#363A49] dark:text-white dark:hover:bg-[#252936]"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={onDisconnect}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#E47745] px-5 py-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#CF6638]"
+              >
+                <Unplug size={14} />
+                Disconnect wallet
+              </button>
+            </div>
+
+            <p className="mt-4 text-center text-[9px] leading-5 text-[#777D89] dark:text-[#9298A8]">
+              Wallet integration will be connected to the actual wallet
+              provider by the backend.
+            </p>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [walletConnected, setWalletConnected] = useState(true)
+  const [disconnectModalOpen, setDisconnectModalOpen] = useState(false)
+
+  const handleDisconnect = () => {
+    setWalletConnected(false)
+    setDisconnectModalOpen(false)
+  }
 
   return (
-    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] lg:flex">
+    <div className="min-h-screen bg-[#F5F3ED] text-[#171923] transition-colors duration-300 dark:bg-[#11131A] dark:text-white lg:flex">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -318,24 +445,26 @@ function DashboardPage() {
 
       <main className="min-w-0 flex-1">
         {/* Top navigation */}
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#E5E2D9] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#DDDAD1] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl transition-colors duration-300 dark:border-[#303442] dark:bg-[#171923]/95 sm:px-8 lg:px-10">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] lg:hidden"
+              className="rounded-full border border-[#DDDAD1] p-2.5 text-[#303440] transition-colors hover:bg-[#EAE7DF] hover:text-[#171923] dark:border-[#363A49] dark:text-[#E0E2E9] dark:hover:bg-[#292D39] dark:hover:text-white lg:hidden"
               aria-label="Open navigation"
             >
               <Menu size={18} />
             </button>
 
             <div>
-              <div className="flex items-center gap-2 text-[10px] text-[#89909A]">
+              <div className="flex items-center gap-2 text-[10px] text-[#626775] dark:text-[#C0C4D0]">
                 <span>Workspace</span>
                 <span>/</span>
-                <span className="text-[#20232B]">Overview</span>
+                <span className="font-semibold text-[#171923] dark:text-white">
+                  Overview
+                </span>
               </div>
-              <h1 className="mt-1 text-sm font-semibold tracking-tight">
+              <h1 className="mt-1 text-sm font-semibold tracking-tight text-[#171923] dark:text-white">
                 Control room
               </h1>
             </div>
@@ -345,7 +474,7 @@ function DashboardPage() {
             <button
               type="button"
               aria-label="Search"
-              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] transition-colors hover:bg-white"
+              className="rounded-full border border-[#DDDAD1] p-2.5 text-[#454B58] transition-colors hover:bg-white hover:text-[#171923] dark:border-[#363A49] dark:text-[#E0E2E9] dark:hover:bg-[#292D39] dark:hover:text-white"
             >
               <Search size={16} />
             </button>
@@ -353,17 +482,43 @@ function DashboardPage() {
             <button
               type="button"
               aria-label="Notifications"
-              className="relative rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] transition-colors hover:bg-white"
+              className="relative rounded-full border border-[#DDDAD1] p-2.5 text-[#454B58] transition-colors hover:bg-white hover:text-[#171923] dark:border-[#363A49] dark:text-[#E0E2E9] dark:hover:bg-[#292D39] dark:hover:text-white"
             >
               <Bell size={16} />
               <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#E47745]" />
             </button>
 
-            <div className="hidden h-7 w-px bg-[#E5E2D9] sm:block" />
+            <div className="hidden h-7 w-px bg-[#DDDAD1] dark:bg-[#363A49] sm:block" />
 
-            <div className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 sm:flex">
+            {/* Wallet control */}
+            <button
+              type="button"
+              onClick={() => setDisconnectModalOpen(true)}
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 transition-all ${
+                walletConnected
+                  ? 'border-[#6D56D2]/25 bg-[#6D56D2]/[0.06] hover:bg-[#6D56D2]/10 dark:border-[#9A83FF]/25 dark:bg-[#9A83FF]/[0.08] dark:hover:bg-[#9A83FF]/15'
+                  : 'border-[#DDDAD1] bg-white/70 hover:bg-white dark:border-[#363A49] dark:bg-[#1D202B] dark:hover:bg-[#292D39]'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  walletConnected ? 'bg-[#6D56D2]' : 'bg-[#777D89]'
+                }`}
+              />
+              <span className="hidden text-[10px] font-semibold text-[#303440] dark:text-[#F1F1F5] sm:inline">
+                {walletConnected ? '0x71C...A92F' : 'Connect wallet'}
+              </span>
+              <Wallet
+                size={14}
+                className="text-[#6D56D2] dark:text-[#A18CFF]"
+              />
+            </button>
+
+            <div className="hidden h-7 w-px bg-[#DDDAD1] dark:bg-[#363A49] sm:block" />
+
+            <div className="hidden items-center gap-2 rounded-full border border-[#DDDAD1] bg-white/70 px-3 py-2 dark:border-[#363A49] dark:bg-[#1D202B] sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2]" />
-              <span className="text-[10px] font-semibold text-[#686D78]">
+              <span className="text-[10px] font-semibold text-[#303440] dark:text-[#F1F1F5]">
                 Demo workspace
               </span>
             </div>
@@ -371,7 +526,7 @@ function DashboardPage() {
             <button
               type="button"
               aria-label="Workspace commands"
-              className="hidden rounded-full bg-[#20232B] p-2.5 text-white transition-colors hover:bg-[#6D56D2] sm:flex"
+              className="hidden rounded-full bg-[#20232B] p-2.5 text-white transition-colors hover:bg-[#6D56D2] dark:bg-[#343044] dark:hover:bg-[#6D56D2] sm:flex"
             >
               <Command size={15} />
             </button>
@@ -389,18 +544,20 @@ function DashboardPage() {
             <div>
               <div className="mb-4 flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2]">
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#A18CFF]">
                   AgentPit / Operations
                 </span>
               </div>
 
-              <h2 className="max-w-3xl text-3xl font-semibold leading-[1.08] tracking-[-0.065em] sm:text-4xl lg:text-[52px]">
+              <h2 className="max-w-3xl text-3xl font-semibold leading-[1.08] tracking-[-0.065em] text-[#171923] dark:text-white sm:text-4xl lg:text-[52px]">
                 Know what your agents
                 <br className="hidden sm:block" /> are doing.
-                <span className="text-[#6D56D2]"> Before they do it.</span>
+                <span className="text-[#6D56D2] dark:text-[#A18CFF]">
+                  {' '}Before they do it.
+                </span>
               </h2>
 
-              <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] sm:text-sm">
+              <p className="mt-4 max-w-xl text-xs leading-6 text-[#454B58] dark:text-[#D0D3DC] sm:text-sm">
                 One place to inspect agent behavior, test transaction
                 boundaries and identify risk before deployment.
               </p>
@@ -417,7 +574,7 @@ function DashboardPage() {
 
               <Link
                 to="/simulations"
-                className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-5 py-3 text-[11px] font-semibold text-[#20232B] transition-colors hover:border-[#6D56D2]/40 hover:text-[#6D56D2]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#DDDAD1] bg-white px-5 py-3 text-[11px] font-semibold text-[#20232B] transition-colors hover:border-[#6D56D2]/50 hover:bg-[#F0EDFF] hover:text-[#5B45BD] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-white dark:hover:border-[#6D56D2] dark:hover:bg-[#29243D] dark:hover:text-[#B6A7FF]"
               >
                 <FlaskConical size={14} />
                 New simulation
@@ -438,11 +595,11 @@ function DashboardPage() {
             <div className="relative grid lg:grid-cols-[1.2fr_0.8fr]">
               <div className="p-6 sm:p-9 lg:p-10">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/70">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/85">
                     <Gauge size={12} className="text-[#9A83FF]" />
                     System overview
                   </span>
-                  <span className="text-[9px] uppercase tracking-[0.13em] text-white/35">
+                  <span className="text-[9px] uppercase tracking-[0.13em] text-white/65">
                     Illustrative workspace snapshot
                   </span>
                 </div>
@@ -452,44 +609,44 @@ function DashboardPage() {
                   <span className="text-[#9A83FF]"> at a glance.</span>
                 </h3>
 
-                <p className="mt-3 max-w-lg text-xs leading-6 text-white/45 sm:text-sm">
+                <p className="mt-3 max-w-lg text-xs leading-6 text-white/75 sm:text-sm">
                   Inspect the agents in your workspace, review their test
                   history and identify behavior that needs attention.
                 </p>
 
                 <div className="mt-9 grid max-w-xl grid-cols-2 gap-6 sm:grid-cols-3">
                   <div>
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/40">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/70">
                       Registered agents
                     </p>
                     <p className="mt-2 text-4xl font-semibold tracking-[-0.06em]">
                       08
                     </p>
-                    <p className="mt-1 text-[10px] text-white/40">
+                    <p className="mt-1 text-[10px] text-white/65">
                       In this workspace
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/40">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/70">
                       Simulations
                     </p>
                     <p className="mt-2 text-4xl font-semibold tracking-[-0.06em]">
                       124
                     </p>
-                    <p className="mt-1 text-[10px] text-white/40">
+                    <p className="mt-1 text-[10px] text-white/65">
                       Recorded tests
                     </p>
                   </div>
 
                   <div className="col-span-2 sm:col-span-1">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/40">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/70">
                       Issues identified
                     </p>
                     <p className="mt-2 text-4xl font-semibold tracking-[-0.06em] text-[#E47745]">
                       09
                     </p>
-                    <p className="mt-1 text-[10px] text-white/40">
+                    <p className="mt-1 text-[10px] text-white/65">
                       Require attention
                     </p>
                   </div>
@@ -506,7 +663,7 @@ function DashboardPage() {
 
                   <Link
                     to="/agents"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-[10px] font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-[10px] font-semibold text-white transition-colors hover:bg-white/10"
                   >
                     Explore agents
                     <ArrowRight size={14} />
@@ -535,7 +692,7 @@ function DashboardPage() {
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6D56D2]">
                       <Bot size={25} />
                     </div>
-                    <span className="mt-3 text-[9px] font-bold uppercase tracking-[0.15em] text-white/75">
+                    <span className="mt-3 text-[9px] font-bold uppercase tracking-[0.15em] text-white/90">
                       AgentPit
                     </span>
                   </div>
@@ -556,16 +713,16 @@ function DashboardPage() {
                     <SlidersHorizontal size={17} />
                   </div>
 
-                  <span className="absolute left-0 top-[9%] text-[8px] font-bold tracking-[0.15em] text-white/30">
+                  <span className="absolute left-0 top-[9%] text-[8px] font-bold tracking-[0.15em] text-white/65">
                     POLICY
                   </span>
-                  <span className="absolute right-0 top-[9%] text-[8px] font-bold tracking-[0.15em] text-white/30">
+                  <span className="absolute right-0 top-[9%] text-[8px] font-bold tracking-[0.15em] text-white/65">
                     DETECT
                   </span>
-                  <span className="absolute bottom-0 left-[2%] text-[8px] font-bold tracking-[0.15em] text-white/30">
+                  <span className="absolute bottom-0 left-[2%] text-[8px] font-bold tracking-[0.15em] text-white/65">
                     SIMULATE
                   </span>
-                  <span className="absolute bottom-0 right-[1%] text-[8px] font-bold tracking-[0.15em] text-white/30">
+                  <span className="absolute bottom-0 right-[1%] text-[8px] font-bold tracking-[0.15em] text-white/65">
                     EVALUATE
                   </span>
                 </div>
@@ -584,7 +741,7 @@ function DashboardPage() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15 + index * 0.07 }}
-                  className="flex items-center gap-4 border-b border-[#E5E2D9] py-5 sm:border-b-0 sm:border-r sm:last:border-r-0 sm:pr-5"
+                  className="flex items-center gap-4 border-b border-[#DDDAD1] py-5 dark:border-[#303442] sm:border-b-0 sm:border-r sm:last:border-r-0 sm:pr-5"
                 >
                   <div
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
@@ -597,20 +754,23 @@ function DashboardPage() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] text-[#89909A]">
+                    <p className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
                       {metric.label}
                     </p>
                     <div className="mt-1 flex items-baseline gap-2">
-                      <span className="text-2xl font-semibold tracking-[-0.05em]">
+                      <span className="text-2xl font-semibold tracking-[-0.05em] text-[#171923] dark:text-white">
                         {metric.value}
                       </span>
-                      <span className="text-[9px] text-[#89909A]">
+                      <span className="text-[9px] text-[#626775] dark:text-[#C0C4D0]">
                         {metric.detail}
                       </span>
                     </div>
                   </div>
 
-                  <ArrowUpRight size={15} className="text-[#C0C0C0]" />
+                  <ArrowUpRight
+                    size={15}
+                    className="text-[#777D89] dark:text-[#AEB3C1]"
+                  />
                 </motion.div>
               )
             })}
@@ -626,7 +786,7 @@ function DashboardPage() {
                 action={
                   <Link
                     to="/activity"
-                    className="inline-flex items-center gap-2 text-[10px] font-semibold text-[#6D56D2] hover:text-[#5B45BD]"
+                    className="inline-flex items-center gap-2 text-[10px] font-semibold text-[#6D56D2] transition-colors hover:text-[#4E39B0] dark:text-[#A18CFF] dark:hover:text-white"
                   >
                     Full activity
                     <ArrowUpRight size={14} />
@@ -634,7 +794,7 @@ function DashboardPage() {
                 }
               />
 
-              <div className="mt-6 border-t border-[#E5E2D9]">
+              <div className="mt-6 border-t border-[#DDDAD1] dark:border-[#303442]">
                 {activities.map((activity, index) => {
                   const Icon = activity.icon
 
@@ -644,23 +804,23 @@ function DashboardPage() {
                       initial={{ opacity: 0, x: 12 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.2 + index * 0.07 }}
-                      className="group flex items-center gap-4 border-b border-[#E5E2D9] py-5 transition-colors hover:bg-white/50"
+                      className="group flex items-center gap-4 border-b border-[#DDDAD1] py-5 transition-colors hover:bg-[#ECEAE3]/70 dark:border-[#303442] dark:hover:bg-[#1B1E28]"
                     >
-                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white">
+                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-[#252936]">
                         <Icon size={17} style={{ color: activity.color }} />
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-[#20232B]">
+                        <p className="truncate text-xs font-semibold text-[#171923] dark:text-white">
                           {activity.title}
                         </p>
-                        <p className="mt-1 truncate text-[10px] text-[#89909A]">
+                        <p className="mt-1 truncate text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
                           {activity.description}
                         </p>
                       </div>
 
                       <div className="hidden text-right sm:block">
-                        <p className="text-[10px] text-[#89909A]">
+                        <p className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
                           {activity.time}
                         </p>
                       </div>
@@ -677,7 +837,7 @@ function DashboardPage() {
 
                       <ArrowUpRight
                         size={14}
-                        className="hidden text-[#C0C0C0] transition-colors group-hover:text-[#6D56D2] sm:block"
+                        className="hidden text-[#777D89] transition-colors group-hover:text-[#6D56D2] dark:text-[#AEB3C1] dark:group-hover:text-[#A18CFF] sm:block"
                       />
                     </motion.div>
                   )
@@ -685,7 +845,7 @@ function DashboardPage() {
               </div>
 
               {/* Risk alert */}
-              <div className="mt-8 overflow-hidden rounded-[20px] border border-[#E47745]/20 bg-[#E47745]/[0.045]">
+              <div className="mt-8 overflow-hidden rounded-[20px] border border-[#E47745]/25 bg-[#E47745]/[0.045] dark:bg-[#E47745]/[0.08]">
                 <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                   <div className="flex items-start gap-4">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E47745]/10 text-[#E47745]">
@@ -694,15 +854,15 @@ function DashboardPage() {
 
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold text-[#20232B]">
+                        <p className="text-xs font-semibold text-[#171923] dark:text-white">
                           Attention required
                         </p>
-                        <span className="rounded-full bg-[#E47745]/10 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.1em] text-[#E47745]">
+                        <span className="rounded-full bg-[#E47745]/10 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.1em] text-[#C85E30] dark:text-[#FFAA7F]">
                           09 issues
                         </span>
                       </div>
 
-                      <p className="mt-2 max-w-md text-[11px] leading-5 text-[#686D78]">
+                      <p className="mt-2 max-w-md text-[11px] leading-5 text-[#454B58] dark:text-[#D0D3DC]">
                         Some agent behaviors have been flagged in the
                         sample evaluation records. Review them before
                         considering deployment.
@@ -712,7 +872,7 @@ function DashboardPage() {
 
                   <Link
                     to="/evaluations"
-                    className="inline-flex shrink-0 items-center gap-2 text-[10px] font-bold text-[#E47745] hover:text-[#C85E30]"
+                    className="inline-flex shrink-0 items-center gap-2 text-[10px] font-bold text-[#C85E30] transition-colors hover:text-[#A84924] dark:text-[#FFAA7F] dark:hover:text-white"
                   >
                     Inspect issues
                     <ArrowRight size={14} />
@@ -731,21 +891,21 @@ function DashboardPage() {
                   action={
                     <Link
                       to="/agents"
-                      className="text-[10px] font-semibold text-[#6D56D2] hover:text-[#5B45BD]"
+                      className="text-[10px] font-semibold text-[#6D56D2] transition-colors hover:text-[#4E39B0] dark:text-[#A18CFF] dark:hover:text-white"
                     >
                       View all
                     </Link>
                   }
                 />
 
-                <div className="mt-6 border-t border-[#E5E2D9]">
+                <div className="mt-6 border-t border-[#DDDAD1] dark:border-[#303442]">
                   {agents.map((agent, index) => (
                     <motion.div
                       key={agent.name}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.2 + index * 0.07 }}
-                      className="flex items-center gap-3 border-b border-[#E5E2D9] py-4"
+                      className="flex items-center gap-3 border-b border-[#DDDAD1] py-4 dark:border-[#303442]"
                     >
                       <div
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold text-white"
@@ -755,19 +915,19 @@ function DashboardPage() {
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-semibold text-[#20232B]">
+                        <p className="truncate text-[11px] font-semibold text-[#171923] dark:text-white">
                           {agent.name}
                         </p>
-                        <p className="mt-1 truncate text-[9px] text-[#89909A]">
+                        <p className="mt-1 truncate text-[9px] text-[#555B68] dark:text-[#C0C4D0]">
                           {agent.description}
                         </p>
                       </div>
 
                       <div className="text-right">
-                        <p className="text-xs font-semibold text-[#20232B]">
+                        <p className="text-xs font-semibold text-[#171923] dark:text-white">
                           {agent.tests}
                         </p>
-                        <p className="mt-1 text-[9px] text-[#89909A]">
+                        <p className="mt-1 text-[9px] text-[#555B68] dark:text-[#C0C4D0]">
                           tests
                         </p>
                       </div>
@@ -777,7 +937,7 @@ function DashboardPage() {
 
                 <Link
                   to="/agents/new"
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-[#CFCBC1] py-3 text-[10px] font-semibold text-[#686D78] transition-all hover:border-[#6D56D2]/50 hover:bg-[#6D56D2]/[0.04] hover:text-[#6D56D2]"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-[#BDB9AE] py-3 text-[10px] font-semibold text-[#454B58] transition-all hover:border-[#6D56D2] hover:bg-[#6D56D2]/[0.04] hover:text-[#4E39B0] dark:border-[#55596A] dark:text-[#E0E2E9] dark:hover:border-[#9A83FF] dark:hover:bg-[#6D56D2]/10 dark:hover:text-[#C1B6FF]"
                 >
                   <Plus size={14} />
                   Add another agent
@@ -798,7 +958,7 @@ function DashboardPage() {
                     Test before you trust.
                   </p>
 
-                  <p className="mt-2 max-w-[260px] text-[11px] leading-5 text-white/70">
+                  <p className="mt-2 max-w-[260px] text-[11px] leading-5 text-white/85">
                     Create a controlled scenario and discover how your
                     agent responds when conditions change.
                   </p>
@@ -816,20 +976,26 @@ function DashboardPage() {
           </div>
 
           {/* Bottom note */}
-          <footer className="mt-14 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 sm:flex-row sm:items-center">
-            <p className="text-[10px] text-[#89909A]">
+          <footer className="mt-14 flex flex-col justify-between gap-3 border-t border-[#DDDAD1] py-6 dark:border-[#303442] sm:flex-row sm:items-center">
+            <p className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
               AgentPit / Autonomous payment testing
             </p>
 
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#E47745]" />
-              <span className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A]">
+              <span className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#555B68] dark:text-[#C0C4D0]">
                 Illustrative data · Not live agent activity
               </span>
             </div>
           </footer>
         </div>
       </main>
+
+      <DisconnectWalletModal
+        open={disconnectModalOpen}
+        onClose={() => setDisconnectModalOpen(false)}
+        onDisconnect={handleDisconnect}
+      />
     </div>
   )
 }

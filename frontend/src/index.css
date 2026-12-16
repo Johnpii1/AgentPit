@@ -1,19 +1,57 @@
 
 @import "tailwindcss";
 
+/* Tailwind dark: utilities follow the .dark class on the root element. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================
+   AGENTPIT DESIGN TOKENS
+========================================= */
+
 :root {
+  color-scheme: light;
+
   --background: #F5F3ED;
-  --text-primary: #20232B;
-  --text-secondary: #686D78;
+  --surface: #FFFFFF;
+  --surface-muted: #ECEAE3;
+
+  --text-primary: #171923;
+  --text-secondary: #303440;
+  --text-muted: #555B68;
+
   --accent-purple: #6D56D2;
   --accent-orange: #E47745;
+
+  --border-color: #DDDAD1;
 }
+
+html.dark {
+  color-scheme: dark;
+
+  --background: #11131A;
+  --surface: #1B1E28;
+  --surface-muted: #252936;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #E0E2E9;
+  --text-muted: #C0C4D0;
+
+  --accent-purple: #9A83FF;
+  --accent-orange: #E47745;
+
+  --border-color: #363A49;
+}
+
+/* =========================================
+   BASE
+========================================= */
 
 * {
   box-sizing: border-box;
 }
 
 html {
+  min-height: 100%;
   scroll-behavior: smooth;
   background: var(--background);
 }
@@ -26,9 +64,19 @@ body {
   background: var(--background);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
 }
 
-/* Pointer cursor for interactive elements */
+#root {
+  min-height: 100vh;
+}
+
+/* =========================================
+   INTERACTIVE ELEMENTS
+========================================= */
+
 button,
 a,
 [role='button'],
@@ -42,9 +90,40 @@ summary {
   cursor: pointer;
 }
 
-/* Disabled controls should not show a pointer */
 button:disabled,
 [aria-disabled='true'],
 select:disabled {
   cursor: not-allowed;
+}
+
+/* =========================================
+   FORM CONTROLS
+========================================= */
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+html:not(.dark) input,
+html:not(.dark) select,
+html:not(.dark) textarea {
+  color-scheme: light;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color-scheme: dark;
+}
+
+/* =========================================
+   TEXT SELECTION
+========================================= */
+
+::selection {
+  background: #6D56D2;
+  color: #FFFFFF;
 }
