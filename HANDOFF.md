@@ -20,3 +20,7 @@ _Last updated: 2026-12-15 (Angelco + Claude)_
 - Never paste or commit keys. Server `.env` only.
 - Oracle trial credit ends Dec 31 2026 (deadline Dec 29). Do not touch the separate PulseLoop instance.
 - C-01 is `infra_error` until the executor exists; that is intentional, not a bug.
+
+## Deploy status (Dec 16)
+- LIVE at https://79-72-86-238.sslip.io: systemd `agentpit-api`, Postgres (Docker, localhost only), Caddy HTTPS. Server code in /opt/agentpit (git pull + `sudo systemctl restart agentpit-api` to update). Secrets only in /opt/agentpit/.env and /opt/agentpit/deploy/.env.
+- TODO: add Vercel URL to CORS_ORIGINS on the server; Groq key + LLM_MODE=openai_compatible; reboot server for pending kernel update; sweep vendor USDC back to executor between demos.
