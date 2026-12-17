@@ -1,6 +1,8 @@
+
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import stellarLogo from '../../assets/images/stellar1.png'
+import agentPitLogo from '../../assets/images/agentpit.png'
 
 const footerLinks = {
   Platform: [
@@ -20,6 +22,7 @@ function Footer() {
 
   return (
     <footer className="relative isolate overflow-hidden border-t border-[#E5E2D9] bg-[#F5F3ED] px-5 pt-20 text-[#20232B] transition-colors duration-300 dark:border-[#363A49] dark:bg-[#11131A] dark:text-white sm:px-8 lg:px-10">
+
       {/* Large Stellar background watermark */}
       <div className="pointer-events-none absolute -right-24 top-[-100px] -z-10 h-[650px] w-[650px] sm:-right-10 sm:top-[-150px] sm:h-[800px] sm:w-[800px] lg:right-[2%] lg:top-[-230px] lg:h-[950px] lg:w-[950px]">
         <img
@@ -38,19 +41,23 @@ function Footer() {
       <div className="pointer-events-none absolute -left-40 bottom-0 -z-10 h-[300px] w-[300px] rounded-full bg-[#6D56D2]/[0.05] blur-[120px] dark:bg-[#9A83FF]/[0.08]" />
 
       <div className="relative mx-auto max-w-[1440px]">
+
         {/* Main footer content */}
         <div className="grid gap-16 border-b border-[#E5E2D9] pb-16 dark:border-[#363A49] md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+
           {/* Brand */}
           <div className="max-w-[430px]">
             <Link
               to="/"
-              className="inline-flex items-center gap-1 text-2xl font-semibold tracking-[-0.06em]"
+              aria-label="AgentPit home"
+              className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02]"
             >
-              <span className="text-[#20232B] dark:text-white">Agent</span>
-              <span className="text-[#6D56D2] dark:text-[#9A83FF]">
-                Pit
-              </span>
-              <span className="text-[#E47745]">.</span>
+              <img
+                src={agentPitLogo}
+                alt="AgentPit - Test. Challenge. Trust."
+                className="h-auto w-[220px] max-w-full object-contain sm:w-[250px]"
+                draggable={false}
+              />
             </Link>
 
             <p className="mt-5 max-w-[360px] text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0]">
