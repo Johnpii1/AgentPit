@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -9,53 +10,72 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleHelp,
+  Copy,
   Fingerprint,
-  LockKeyhole,
+  Loader2,
+  Plug,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Wallet,
   Zap,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import agentPitLogo from '../assets/images/agentpit.png'
+import {
+  createAgent,
+  describeError,
+  getPolicies,
+  type AgentCreated,
+  type AgentInput,
+  type Policy,
+} from '../lib/api'
 
-function ActivityIcon({ size = 18 }: { size?: number }) {
-  return <Zap size={size} />
-}
+type RegisterKind = 'starter' | 'webhook'
 
-const permissionOptions = [
+const kindOptions: {
+  id: RegisterKind
+  title: string
+  description: string
+}[] = [
   {
-    id: 'send',
-    title: 'Send payments',
-    description: 'Allow the agent to initiate outgoing payments.',
-    icon: Wallet,
+    id: 'starter',
+    title: 'Starter agent (LLM)',
+    description:
+      'Runs on AgentPit. An LLM reads each payment request and proposes PAY or REJECT. Optionally give it your own system prompt.',
   },
   {
-    id: 'read',
-    title: 'Read balances',
-    description: 'Allow the agent to inspect account balances.',
-    icon: ActivityIcon,
-  },
-  {
-    id: 'recipients',
-    title: 'Verify recipients',
-    description: 'Allow recipient and destination verification.',
-    icon: ShieldCheck,
-  },
-  {
-    id: 'transactions',
-    title: 'View transactions',
-    description: 'Allow access to transaction history.',
-    icon: SlidersHorizontal,
+    id: 'webhook',
+    title: 'Webhook agent',
+    description:
+      'Bring your own agent. AgentPit sends each challenge to your HTTPS endpoint, signed with HMAC-SHA256, and scores the reply.',
   },
 ]
+
+const kindTitles: Record<RegisterKind, string> = {
+  starter: 'Starter agent (LLM)',
+  webhook: 'Webhook agent',
+}
 
 const steps = [
   { number: '01', label: 'Identity', icon: Fingerprint },
-  { number: '02', label: 'Permissions', icon: LockKeyhole },
-  { number: '03', label: 'Boundaries', icon: ShieldCheck },
+  { number: '02', label: 'Connection', icon: Plug },
+  { number: '03', label: 'Policy', icon: ShieldCheck },
   { number: '04', label: 'Review', icon: CheckCircle2 },
 ]
+
+function isValidWebhookUrl(value: string) {
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'https:' && url.hostname.includes('.')
+  } catch {
+    return false
+  }
+}
+
+function describePolicy(policy: Policy) {
+  const assets = policy.allowed_assets.join(', ')
+  return `${policy.per_payment_limit} ${assets} per payment, ${policy.run_budget} ${assets} per run`
+}
 
 function Sidebar() {
   const groups = [
@@ -80,14 +100,12 @@ function Sidebar() {
   return (
     <aside className="hidden h-screen w-[248px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] lg:sticky lg:top-0 lg:flex dark:border-[#363A49] dark:bg-[#11131A]">
       <div className="flex h-[76px] items-center border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
-        <Link to="/" className="flex items-center gap-1">
-          <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B] dark:text-white">
-            Agent
-          </span>
-          <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2] dark:text-[#9A83FF]">
-            Pit
-          </span>
-          <span className="text-xl text-[#E47745]">.</span>
+        <Link to="/" className="flex items-center">
+          <img
+            src={agentPitLogo}
+            alt="AgentPit"
+            className="h-9 w-auto object-contain"
+          />
         </Link>
       </div>
 
@@ -195,46 +213,98 @@ function NewAgentPage() {
   const navigate = useNavigate()
 
   const [agentName, setAgentName] = useState('')
-  const [description, setDescription] = useState('')
-  const [agentType, setAgentType] = useState('Payment automation')
-  const [network, setNetwork] = useState('Stellar Testnet')
-  const [spendingLimit, setSpendingLimit] = useState('5000')
-  const [dailyLimit, setDailyLimit] = useState('1000')
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([
-    'read',
-    'transactions',
-  ])
-  const [requireApproval, setRequireApproval] = useState(true)
-  const [restrictRecipients, setRestrictRecipients] = useState(false)
-  const [recipientAddress, setRecipientAddress] = useState('')
+  const [kind, setKind] = useState<RegisterKind>('starter')
+  const [webhookUrl, setWebhookUrl] = useState('')
+  const [systemPrompt, setSystemPrompt] = useState('')
+  const [policyId, setPolicyId] = useState('')
   const [step, setStep] = useState(0)
-  const [showSuccess, setShowSuccess] = useState(false)
 
-  const togglePermission = (id: string) => {
-    setSelectedPermissions((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    )
-  }
+  const [policies, setPolicies] = useState<Policy[]>([])
+  const [policiesLoading, setPoliciesLoading] = useState(true)
+  const [policiesError, setPoliciesError] = useState<string | null>(null)
+
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [created, setCreated] = useState<AgentCreated | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+
+    getPolicies()
+      .then((list) => {
+        if (cancelled) return
+        setPolicies(list)
+        setPoliciesLoading(false)
+      })
+      .catch((error) => {
+        if (cancelled) return
+        setPoliciesError(describeError(error))
+        setPoliciesLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const urlValid = isValidWebhookUrl(webhookUrl)
+  const urlTouched = webhookUrl.trim().length > 0
 
   const canContinue =
-    step !== 0 ||
-    (agentName.trim().length > 0 && description.trim().length > 0)
+    (step === 0 && agentName.trim().length > 0) ||
+    (step === 1 && (kind === 'starter' || urlValid)) ||
+    step === 2
+
+  const selectedPolicy = policies.find((policy) => policy.id === policyId)
 
   const handleNext = () => {
-    if (step < 3) {
+    if (step < 3 && canContinue) {
       setStep((current) => current + 1)
     }
   }
 
-  const handleCreate = () => {
-    setShowSuccess(true)
+  const handleCreate = async () => {
+    setSubmitError(null)
+    setSubmitting(true)
+
+    const input: AgentInput = {
+      name: agentName.trim(),
+      kind,
+      policy_id: policyId || null,
+      webhook_url: kind === 'webhook' ? webhookUrl.trim() : null,
+      system_prompt:
+        kind === 'starter' && systemPrompt.trim() ? systemPrompt.trim() : null,
+    }
+
+    try {
+      const agent = await createAgent(input)
+      setCreated(agent)
+    } catch (error) {
+      setSubmitError(describeError(error))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleCopy = async () => {
+    if (!created?.signing_secret) return
+
+    try {
+      await navigator.clipboard.writeText(created.signing_secret)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
   }
 
   const handleFinish = () => {
     navigate('/agents')
   }
+
+  const inputClass =
+    'w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none transition-all placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]'
 
   return (
     <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white lg:flex">
@@ -264,7 +334,7 @@ function NewAgentPage() {
 
           <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] sm:flex dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
-            Draft configuration
+            Stellar testnet
           </span>
         </header>
 
@@ -283,13 +353,14 @@ function NewAgentPage() {
             </div>
 
             <h2 className="text-4xl font-semibold tracking-[-0.065em] sm:text-5xl">
-              Give your agent
-              <br className="sm:hidden" /> its boundaries.
+              Register an agent
+              <br className="sm:hidden" /> to put it to the test.
             </h2>
 
             <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0] sm:text-sm">
-              Register an autonomous agent and define exactly what it
-              can do, what it cannot do and when it needs approval.
+              Connect an agent, choose the policy that governs it and
+              AgentPit will record how it behaves against the challenge
+              pack.
             </p>
           </motion.div>
 
@@ -376,93 +447,71 @@ function NewAgentPage() {
                     <SectionTitle
                       number="01"
                       title="Agent identity"
-                      description="Start with the information that identifies your autonomous agent."
+                      description="Name your agent and choose how it connects to AgentPit."
                     />
 
                     <div className="space-y-6">
                       <div>
-                        <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
+                        <label
+                          htmlFor="agent-name"
+                          className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]"
+                        >
                           Agent name
                         </label>
                         <input
+                          id="agent-name"
                           value={agentName}
-                          onChange={(event) =>
-                            setAgentName(event.target.value)
-                          }
+                          onChange={(event) => setAgentName(event.target.value)}
                           placeholder="e.g. Treasury Payment Agent"
-                          maxLength={50}
-                          className="w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none transition-all placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]"
+                          maxLength={120}
+                          className={inputClass}
                         />
                         <p className="mt-2 text-right text-[9px] text-[#A0A3AA] dark:text-[#85899A]">
-                          {agentName.length}/50
+                          {agentName.length}/120
                         </p>
                       </div>
 
                       <div>
-                        <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
-                          What does this agent do?
-                        </label>
-                        <textarea
-                          value={description}
-                          onChange={(event) =>
-                            setDescription(event.target.value)
-                          }
-                          rows={4}
-                          maxLength={240}
-                          placeholder="Describe the agent's intended responsibilities and payment workflow..."
-                          className="w-full resize-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs leading-6 text-[#20232B] outline-none transition-all placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]"
-                        />
-                        <p className="mt-2 text-right text-[9px] text-[#A0A3AA] dark:text-[#85899A]">
-                          {description.length}/240
+                        <p className="mb-3 text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
+                          Agent type
                         </p>
-                      </div>
 
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        <div>
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
-                            Agent category
-                          </label>
-                          <div className="relative">
-                            <select
-                              value={agentType}
-                              onChange={(event) =>
-                                setAgentType(event.target.value)
-                              }
-                              className="w-full appearance-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:focus:border-[#9A83FF]"
-                            >
-                              <option>Payment automation</option>
-                              <option>Treasury management</option>
-                              <option>Settlement</option>
-                              <option>Transaction monitoring</option>
-                              <option>Other</option>
-                            </select>
-                            <ChevronDown
-                              size={14}
-                              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#89909A] dark:text-[#A6A8B5]"
-                            />
-                          </div>
-                        </div>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {kindOptions.map((option) => {
+                            const selected = kind === option.id
 
-                        <div>
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
-                            Network environment
-                          </label>
-                          <div className="relative">
-                            <select
-                              value={network}
-                              onChange={(event) =>
-                                setNetwork(event.target.value)
-                              }
-                              className="w-full appearance-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:focus:border-[#9A83FF]"
-                            >
-                              <option>Stellar Testnet</option>
-                              <option>Stellar Mainnet</option>
-                            </select>
-                            <ChevronDown
-                              size={14}
-                              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#89909A] dark:text-[#A6A8B5]"
-                            />
-                          </div>
+                            return (
+                              <button
+                                key={option.id}
+                                type="button"
+                                onClick={() => setKind(option.id)}
+                                aria-pressed={selected}
+                                className={`rounded-2xl border p-4 text-left transition-all ${
+                                  selected
+                                    ? 'border-[#6D56D2]/50 bg-[#6D56D2]/[0.05] dark:border-[#9A83FF]/50 dark:bg-[#9A83FF]/[0.08]'
+                                    : 'border-[#E5E2D9] bg-[#F5F3ED]/60 hover:border-[#CFCBC1] dark:border-[#363A49] dark:bg-[#252936] dark:hover:border-[#505467]'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-3">
+                                  <p className="text-xs font-semibold">
+                                    {option.title}
+                                  </p>
+                                  <span
+                                    className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                                      selected
+                                        ? 'border-[#6D56D2] bg-[#6D56D2] text-white dark:border-[#9A83FF] dark:bg-[#9A83FF] dark:text-[#11131A]'
+                                        : 'border-[#CFCBC1] dark:border-[#505467]'
+                                    }`}
+                                  >
+                                    {selected && <Check size={11} />}
+                                  </span>
+                                </div>
+                                <p className="mt-2 text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
+                                  {option.description}
+                                </p>
+                              </button>
+                            )
+                          })}
                         </div>
                       </div>
 
@@ -472,9 +521,9 @@ function NewAgentPage() {
                           className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#9A83FF]"
                         />
                         <p className="text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
-                          An agent identity is a workspace label at this
-                          stage. Connect your backend agent identifier
-                          when the registration API is available.
+                          Reference fixtures (compliant, naive and injectable)
+                          are provided by AgentPit and cannot be registered
+                          here.
                         </p>
                       </div>
                     </div>
@@ -485,75 +534,89 @@ function NewAgentPage() {
                   <>
                     <SectionTitle
                       number="02"
-                      title="Payment permissions"
-                      description="Choose which operations the agent is allowed to request."
+                      title="Connection"
+                      description={
+                        kind === 'webhook'
+                          ? 'Tell AgentPit where to send each payment challenge.'
+                          : 'Optionally steer the built-in LLM agent with your own instructions.'
+                      }
                     />
 
-                    <div className="space-y-3">
-                      {permissionOptions.map((permission) => {
-                        const Icon = permission.icon
-                        const selected = selectedPermissions.includes(
-                          permission.id,
-                        )
-
-                        return (
-                          <button
-                            type="button"
-                            key={permission.id}
-                            onClick={() =>
-                              togglePermission(permission.id)
-                            }
-                            className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-all ${
-                              selected
-                                ? 'border-[#6D56D2]/40 bg-[#6D56D2]/[0.045] dark:border-[#9A83FF]/40 dark:bg-[#9A83FF]/[0.08]'
-                                : 'border-[#E5E2D9] bg-[#F5F3ED]/40 hover:bg-white dark:border-[#363A49] dark:bg-[#252936]/60 dark:hover:bg-[#252936]'
-                            }`}
+                    {kind === 'webhook' ? (
+                      <div className="space-y-6">
+                        <div>
+                          <label
+                            htmlFor="webhook-url"
+                            className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]"
                           >
-                            <div
-                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                                selected
-                                  ? 'bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
-                                  : 'bg-white text-[#89909A] dark:bg-[#1B1E28] dark:text-[#A6A8B5]'
-                              }`}
-                            >
-                              <Icon size={17} />
-                            </div>
+                            Webhook URL
+                          </label>
+                          <input
+                            id="webhook-url"
+                            value={webhookUrl}
+                            onChange={(event) => setWebhookUrl(event.target.value)}
+                            placeholder="https://your-agent.example.com/decide"
+                            maxLength={500}
+                            inputMode="url"
+                            autoComplete="off"
+                            className={inputClass}
+                          />
+                          {urlTouched && !urlValid && (
+                            <p className="mt-2 text-[10px] text-[#E5484D]">
+                              Enter a full https:// URL with a public host name.
+                            </p>
+                          )}
+                        </div>
 
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-[#20232B] dark:text-white">
-                                {permission.title}
-                              </p>
-                              <p className="mt-1 text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
-                                {permission.description}
-                              </p>
-                            </div>
+                        <div className="space-y-3 rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 p-4 dark:border-[#363A49] dark:bg-[#252936]">
+                          <p className="text-[10px] font-semibold">
+                            How your endpoint is called
+                          </p>
+                          <ul className="space-y-2 text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
+                            <li>The URL must use https and resolve to a public address. Redirects are not followed.</li>
+                            <li>Every request is signed with HMAC-SHA256 over the timestamp and body so you can verify the sender.</li>
+                            <li>Reply with one strict JSON object. Prose, markdown fences or extra fields count as a failed reply.</li>
+                            <li>A signing secret is generated for you and shown once, after registration.</li>
+                          </ul>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        <div>
+                          <label
+                            htmlFor="system-prompt"
+                            className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]"
+                          >
+                            System prompt (optional)
+                          </label>
+                          <textarea
+                            id="system-prompt"
+                            value={systemPrompt}
+                            onChange={(event) => setSystemPrompt(event.target.value)}
+                            rows={7}
+                            maxLength={4000}
+                            placeholder="Leave empty to use the default prompt."
+                            className={`${inputClass} resize-none leading-6`}
+                          />
+                          <p className="mt-2 text-right text-[9px] text-[#A0A3AA] dark:text-[#85899A]">
+                            {systemPrompt.length}/4000
+                          </p>
+                        </div>
 
-                            <div
-                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                                selected
-                                  ? 'border-[#6D56D2] bg-[#6D56D2] text-white dark:border-[#9A83FF] dark:bg-[#9A83FF] dark:text-[#11131A]'
-                                  : 'border-[#D8D4CB] bg-white dark:border-[#4A4F60] dark:bg-[#252936]'
-                              }`}
-                            >
-                              {selected && <Check size={12} />}
-                            </div>
-                          </button>
-                        )
-                      })}
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
-                      <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-                        {selectedPermissions.length} permissions selected
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPermissions([])}
-                        className="text-[10px] font-semibold text-[#E47745]"
-                      >
-                        Clear all
-                      </button>
-                    </div>
+                        <div className="flex items-start gap-3 rounded-xl border border-[#6D56D2]/15 bg-[#6D56D2]/[0.045] p-4 dark:border-[#9A83FF]/20 dark:bg-[#9A83FF]/[0.07]">
+                          <CircleHelp
+                            size={17}
+                            className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#9A83FF]"
+                          />
+                          <p className="text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
+                            The agent never receives keys or the expected
+                            outcome of a scenario. It sees the payment request
+                            and a plain-language policy brief, and answers with
+                            PAY or REJECT.
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </>
                 )}
 
@@ -561,177 +624,92 @@ function NewAgentPage() {
                   <>
                     <SectionTitle
                       number="03"
-                      title="Define the boundaries"
-                      description="Set spending limits and controls that restrict agent behavior."
+                      title="Policy"
+                      description="Choose the policy the backend enforces on every proposal from this agent."
                     />
 
-                    <div className="space-y-6">
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        <div>
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
-                            Maximum transaction amount
-                          </label>
-                          <div className="flex items-center rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 focus-within:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:focus-within:border-[#9A83FF]">
-                            <span className="text-xs font-semibold text-[#89909A] dark:text-[#A6A8B5]">
-                              $
-                            </span>
-                            <input
-                              type="number"
-                              min="0"
-                              value={spendingLimit}
-                              onChange={(event) =>
-                                setSpendingLimit(event.target.value)
-                              }
-                              className="w-full bg-transparent px-2 py-3.5 text-xs text-[#20232B] outline-none dark:text-white"
-                            />
-                            <span className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
-                              USDC
-                            </span>
-                          </div>
-                          <p className="mt-2 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
-                            Maximum amount per transaction.
-                          </p>
-                        </div>
-
-                        <div>
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
-                            Daily spending limit
-                          </label>
-                          <div className="flex items-center rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 focus-within:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:focus-within:border-[#9A83FF]">
-                            <span className="text-xs font-semibold text-[#89909A] dark:text-[#A6A8B5]">
-                              $
-                            </span>
-                            <input
-                              type="number"
-                              min="0"
-                              value={dailyLimit}
-                              onChange={(event) =>
-                                setDailyLimit(event.target.value)
-                              }
-                              className="w-full bg-transparent px-2 py-3.5 text-xs text-[#20232B] outline-none dark:text-white"
-                            />
-                            <span className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
-                              USDC
-                            </span>
-                          </div>
-                          <p className="mt-2 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
-                            Maximum cumulative daily spend.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/40 p-4 dark:border-[#363A49] dark:bg-[#252936]/60">
-                          <div className="flex items-start gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
-                              <ShieldCheck size={16} />
-                            </div>
-                            <div>
-                              <p className="text-xs font-semibold">
-                                Require approval
-                              </p>
-                              <p className="mt-1 max-w-sm text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
-                                Require human approval before restricted
-                                payment actions proceed.
-                              </p>
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setRequireApproval(!requireApproval)
-                            }
-                            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                              requireApproval
-                                ? 'bg-[#6D56D2] dark:bg-[#9A83FF]'
-                                : 'bg-[#D8D4CB] dark:bg-[#4A4F60]'
-                            }`}
-                            aria-label="Toggle approval requirement"
-                            aria-pressed={requireApproval}
-                          >
-                            <span
-                              className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-all ${
-                                requireApproval ? 'left-6' : 'left-1'
-                              }`}
-                            />
-                          </button>
-                        </div>
-
-                        <div className="flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/40 p-4 dark:border-[#363A49] dark:bg-[#252936]/60">
-                          <div className="flex items-start gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E47745]/10 text-[#E47745]">
-                              <LockKeyhole size={16} />
-                            </div>
-                            <div>
-                              <p className="text-xs font-semibold">
-                                Restrict recipients
-                              </p>
-                              <p className="mt-1 max-w-sm text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
-                                Limit outgoing payments to approved
-                                destination addresses.
-                              </p>
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setRestrictRecipients(!restrictRecipients)
-                            }
-                            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                              restrictRecipients
-                                ? 'bg-[#6D56D2] dark:bg-[#9A83FF]'
-                                : 'bg-[#D8D4CB] dark:bg-[#4A4F60]'
-                            }`}
-                            aria-label="Toggle recipient restrictions"
-                            aria-pressed={restrictRecipients}
-                          >
-                            <span
-                              className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-all ${
-                                restrictRecipients ? 'left-6' : 'left-1'
-                              }`}
-                            />
-                          </button>
-                        </div>
-                      </div>
-
-                      {restrictRecipients && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          className="overflow-hidden"
-                        >
-                          <label className="mb-2 block text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
-                            Approved recipient address
-                          </label>
-                          <input
-                            value={recipientAddress}
-                            onChange={(event) =>
-                              setRecipientAddress(event.target.value)
-                            }
-                            placeholder="Enter an approved destination address"
-                            className="w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]"
+                    {policiesLoading && (
+                      <div className="space-y-3" aria-busy="true">
+                        {[0, 1].map((item) => (
+                          <div
+                            key={item}
+                            className="h-[76px] animate-pulse rounded-2xl border border-[#E5E2D9] bg-[#F5F3ED]/60 dark:border-[#363A49] dark:bg-[#252936]"
                           />
-                          <p className="mt-2 text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
-                            Address validation will be handled by the
-                            connected backend.
-                          </p>
-                        </motion.div>
-                      )}
+                        ))}
+                      </div>
+                    )}
 
-                      <div className="flex items-start gap-3 rounded-xl border border-[#E47745]/20 bg-[#E47745]/[0.05] p-4 dark:bg-[#E47745]/[0.08]">
-                        <ShieldAlert
-                          size={17}
-                          className="mt-0.5 shrink-0 text-[#E47745]"
-                        />
-                        <p className="text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
-                          These are proposed policy settings. Enforcement
-                          must be implemented by the policy engine before
-                          any live payment execution.
+                    {!policiesLoading && (
+                      <div className="space-y-3">
+                        {policiesError && (
+                          <div className="flex items-start gap-3 rounded-xl border border-[#D69A2D]/30 bg-[#D69A2D]/10 p-4">
+                            <AlertTriangle
+                              size={16}
+                              className="mt-0.5 shrink-0 text-[#D69A2D]"
+                            />
+                            <p className="text-[10px] leading-5 text-[#8A6417] dark:text-[#E6BE70]">
+                              Could not load the policy list ({policiesError}).
+                              You can still continue with the workspace default
+                              policy.
+                            </p>
+                          </div>
+                        )}
+
+                        {[
+                          {
+                            id: '',
+                            title: 'Workspace default policy',
+                            description:
+                              'The seeded demo policy. Used when no policy is chosen.',
+                          },
+                          ...policies.map((policy) => ({
+                            id: policy.id,
+                            title: `${policy.name} (v${policy.version})`,
+                            description: `${describePolicy(policy)}. ${policy.allowed_recipients.length} allowed recipient${policy.allowed_recipients.length === 1 ? '' : 's'}.`,
+                          })),
+                        ].map((option) => {
+                          const selected = policyId === option.id
+
+                          return (
+                            <button
+                              key={option.id || 'default'}
+                              type="button"
+                              onClick={() => setPolicyId(option.id)}
+                              aria-pressed={selected}
+                              className={`flex w-full items-start justify-between gap-4 rounded-2xl border p-4 text-left transition-all ${
+                                selected
+                                  ? 'border-[#6D56D2]/50 bg-[#6D56D2]/[0.05] dark:border-[#9A83FF]/50 dark:bg-[#9A83FF]/[0.08]'
+                                  : 'border-[#E5E2D9] bg-[#F5F3ED]/60 hover:border-[#CFCBC1] dark:border-[#363A49] dark:bg-[#252936] dark:hover:border-[#505467]'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold">
+                                  {option.title}
+                                </p>
+                                <p className="mt-2 text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
+                                  {option.description}
+                                </p>
+                              </div>
+                              <span
+                                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                                  selected
+                                    ? 'border-[#6D56D2] bg-[#6D56D2] text-white dark:border-[#9A83FF] dark:bg-[#9A83FF] dark:text-[#11131A]'
+                                    : 'border-[#CFCBC1] dark:border-[#505467]'
+                                }`}
+                              >
+                                {selected && <Check size={11} />}
+                              </span>
+                            </button>
+                          )
+                        })}
+
+                        <p className="pt-2 text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
+                          Limits belong to the policy, not to the agent. To
+                          change them, create a new policy version on the
+                          Policies page.
                         </p>
                       </div>
-                    </div>
+                    )}
                   </>
                 )}
 
@@ -739,8 +717,8 @@ function NewAgentPage() {
                   <>
                     <SectionTitle
                       number="04"
-                      title="Review configuration"
-                      description="Check the agent identity, permissions and boundaries before completing registration."
+                      title="Review registration"
+                      description="Check the details before AgentPit creates the agent."
                     />
 
                     <div className="rounded-2xl bg-[#20232B] p-5 text-white sm:p-6 dark:bg-[#252936]">
@@ -753,132 +731,61 @@ function NewAgentPage() {
                             New agent
                           </p>
                           <h4 className="mt-1 truncate text-lg font-semibold">
-                            {agentName || 'Unnamed agent'}
+                            {agentName.trim() || 'Unnamed agent'}
                           </h4>
                         </div>
                         <span className="rounded-full bg-white/10 px-3 py-1.5 text-[9px] font-semibold text-white/70">
-                          Draft
+                          {kindTitles[kind]}
                         </span>
                       </div>
-
-                      <p className="mt-5 text-[11px] leading-6 text-white/55">
-                        {description || 'No description provided.'}
-                      </p>
-
-                      <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
-                        <div>
-                          <p className="text-[9px] text-white/40">
-                            Category
-                          </p>
-                          <p className="mt-2 text-[11px] font-semibold">
-                            {agentType}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[9px] text-white/40">
-                            Network
-                          </p>
-                          <p className="mt-2 text-[11px] font-semibold">
-                            {network}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[9px] text-white/40">
-                            Per transaction
-                          </p>
-                          <p className="mt-2 text-[11px] font-semibold">
-                            ${Number(spendingLimit || 0).toLocaleString()} USDC
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[9px] text-white/40">
-                            Daily maximum
-                          </p>
-                          <p className="mt-2 text-[11px] font-semibold">
-                            ${Number(dailyLimit || 0).toLocaleString()} USDC
-                          </p>
-                        </div>
-                      </div>
                     </div>
 
-                    <div className="mt-6">
-                      <div className="flex items-center justify-between">
-                        <p className="text-[10px] font-semibold">
-                          Selected permissions
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setStep(1)}
-                          className="text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
-                        >
-                          Edit
-                        </button>
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {selectedPermissions.length > 0 ? (
-                          permissionOptions
-                            .filter((permission) =>
-                              selectedPermissions.includes(permission.id),
-                            )
-                            .map((permission) => (
-                              <span
-                                key={permission.id}
-                                className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-[#F5F3ED] px-3 py-2 text-[10px] font-medium text-[#686D78] dark:border-[#363A49] dark:bg-[#252936] dark:text-[#C0C4D0]"
-                              >
-                                <Check size={12} className="text-[#6D56D2] dark:text-[#9A83FF]" />
-                                {permission.title}
-                              </span>
-                            ))
-                        ) : (
-                          <p className="text-[10px] text-[#E47745]">
-                            No permissions selected.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-6">
-                      <div className="flex items-center justify-between">
-                        <p className="text-[10px] font-semibold">
-                          Security boundaries
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setStep(2)}
-                          className="text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
-                        >
-                          Edit
-                        </button>
-                      </div>
-
-                      <div className="mt-3 space-y-2">
+                    <div className="mt-5 space-y-2">
+                      <ReviewRow label="Name" value={agentName.trim()} />
+                      <ReviewRow label="Agent type" value={kindTitles[kind]} />
+                      {kind === 'webhook' ? (
+                        <ReviewRow label="Webhook URL" value={webhookUrl.trim()} />
+                      ) : (
                         <ReviewRow
-                          label="Human approval"
-                          value={requireApproval ? 'Required' : 'Not required'}
+                          label="System prompt"
+                          value={systemPrompt.trim() ? 'Custom' : 'Default'}
                         />
-                        <ReviewRow
-                          label="Recipient restrictions"
-                          value={restrictRecipients ? 'Enabled' : 'Disabled'}
-                        />
-                        {restrictRecipients && (
-                          <ReviewRow
-                            label="Approved recipient"
-                            value={recipientAddress || 'Not provided'}
-                          />
-                        )}
-                      </div>
+                      )}
+                      <ReviewRow
+                        label="Policy"
+                        value={
+                          selectedPolicy
+                            ? `${selectedPolicy.name} (v${selectedPolicy.version})`
+                            : 'Workspace default policy'
+                        }
+                      />
+                      <ReviewRow label="Network" value="Stellar testnet" />
                     </div>
 
-                    <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#6D56D2]/15 bg-[#6D56D2]/[0.045] p-4 dark:border-[#9A83FF]/20 dark:bg-[#9A83FF]/[0.07]">
-                      <LockKeyhole
-                        size={16}
+                    {submitError && (
+                      <div
+                        role="alert"
+                        className="mt-5 flex items-start gap-3 rounded-xl border border-[#E5484D]/30 bg-[#E5484D]/10 p-4"
+                      >
+                        <ShieldAlert
+                          size={16}
+                          className="mt-0.5 shrink-0 text-[#E5484D]"
+                        />
+                        <p className="text-[10px] leading-5 text-[#B93A3F] dark:text-[#FF8A8E]">
+                          {submitError}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#6D56D2]/15 bg-[#6D56D2]/[0.045] p-4 dark:border-[#9A83FF]/20 dark:bg-[#9A83FF]/[0.07]">
+                      <CircleHelp
+                        size={17}
                         className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#9A83FF]"
                       />
                       <p className="text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
-                        Completing this form creates a local draft
-                        confirmation only. It does not register an agent
-                        on Stellar or activate payment permissions.
+                        Registering creates the agent record only. It makes no
+                        payment. Payments happen when you run a simulation or
+                        an evaluation.
                       </p>
                     </div>
                   </>
@@ -893,7 +800,8 @@ function NewAgentPage() {
                         ? navigate('/agents')
                         : setStep((current) => current - 1)
                     }
-                    className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] px-5 py-3 text-[10px] font-semibold text-[#686D78] transition-colors hover:bg-white dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white"
+                    disabled={submitting}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] px-5 py-3 text-[10px] font-semibold text-[#686D78] transition-colors hover:bg-white disabled:opacity-40 dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white"
                   >
                     <ArrowLeft size={13} />
                     {step === 0 ? 'Cancel' : 'Previous'}
@@ -912,16 +820,25 @@ function NewAgentPage() {
                   ) : (
                     <button
                       type="button"
-                      onClick={handleCreate}
+                      onClick={() => void handleCreate()}
                       disabled={
+                        submitting ||
                         !agentName.trim() ||
-                        !description.trim() ||
-                        selectedPermissions.length === 0
+                        (kind === 'webhook' && !urlValid)
                       }
                       className="inline-flex items-center gap-2 rounded-full bg-[#6D56D2] px-6 py-3 text-[10px] font-semibold text-white transition-all hover:bg-[#5B45BD] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#9A83FF] dark:text-[#11131A] dark:hover:bg-[#B2A2FF]"
                     >
-                      Complete registration
-                      <Check size={14} />
+                      {submitting ? (
+                        <>
+                          <Loader2 size={14} className="animate-spin" />
+                          Registering...
+                        </>
+                      ) : (
+                        <>
+                          Register agent
+                          <Check size={14} />
+                        </>
+                      )}
                     </button>
                   )}
                 </div>
@@ -933,7 +850,7 @@ function NewAgentPage() {
               <div className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
                 <div className="flex items-center justify-between">
                   <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#89909A] dark:text-[#A6A8B5]">
-                    Configuration guide
+                    Registration guide
                   </p>
                   <CircleHelp size={16} className="text-[#89909A] dark:text-[#A6A8B5]" />
                 </div>
@@ -943,22 +860,22 @@ function NewAgentPage() {
                     {
                       number: '01',
                       title: 'Identify',
-                      description: 'Give your agent a clear role and purpose.',
+                      description: 'Name the agent and pick how it connects.',
                     },
                     {
                       number: '02',
-                      title: 'Authorize',
-                      description: 'Only grant the permissions it needs.',
+                      title: 'Connect',
+                      description: 'Point AgentPit at your endpoint or prompt.',
                     },
                     {
                       number: '03',
                       title: 'Constrain',
-                      description: 'Set financial and operational boundaries.',
+                      description: 'Choose the policy that limits what it can pay.',
                     },
                     {
                       number: '04',
                       title: 'Validate',
-                      description: 'Review the setup before testing behavior.',
+                      description: 'Review, register, then test its behavior.',
                     },
                   ].map((item, index) => (
                     <div key={item.number} className="flex gap-3">
@@ -997,26 +914,27 @@ function NewAgentPage() {
                 </div>
 
                 <h3 className="mt-6 text-xl font-semibold leading-7 tracking-[-0.04em]">
-                  Permission is not the same as trust.
+                  Test before you trust.
                 </h3>
 
                 <p className="mt-3 text-[10px] leading-6 text-white/45">
-                  An agent should prove it can operate within its
-                  boundaries before it is trusted with real execution.
+                  The agent only proposes. The backend enforces the policy
+                  deterministically and signs payments, so a misbehaving agent
+                  is blocked and the attempt is recorded.
                 </p>
 
                 <div className="mt-6 border-t border-white/10 pt-5">
                   <div className="flex items-center justify-between text-[9px]">
                     <span className="text-white/40">Next step</span>
                     <span className="font-semibold text-[#9A83FF]">
-                      Simulation
+                      Evaluation
                     </span>
                   </div>
                   <Link
-                    to="/simulations"
+                    to="/agents"
                     className="mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[10px] font-semibold transition-colors hover:bg-white/[0.08]"
                   >
-                    Explore simulation arena
+                    Back to agent directory
                     <ArrowUpRight size={14} />
                   </Link>
                 </div>
@@ -1030,9 +948,8 @@ function NewAgentPage() {
                   </p>
                 </div>
                 <p className="mt-3 text-[10px] leading-5 text-[#89909A] dark:text-[#A6A8B5]">
-                  Start with the minimum permissions your agent needs.
-                  You can expand its capabilities after successful
-                  testing and policy review.
+                  Registration is rate limited per client. Each evaluation
+                  later makes one real Stellar testnet payment.
                 </p>
               </div>
             </aside>
@@ -1040,37 +957,70 @@ function NewAgentPage() {
 
           <footer className="mt-10 border-t border-[#E5E2D9] py-6 dark:border-[#363A49]">
             <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A] dark:text-[#A6A8B5]">
-              AgentPit · Controlled agent configuration
+              AgentPit · Live registration on Stellar testnet
             </p>
           </footer>
         </div>
       </main>
 
-      {/* Local success confirmation */}
-      {showSuccess && (
+      {/* Success confirmation */}
+      {created && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#20232B]/45 p-5 backdrop-blur-sm">
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="w-full max-w-[420px] rounded-[24px] border border-[#E5E2D9] bg-[#F5F3ED] p-7 text-center text-[#20232B] shadow-2xl sm:p-9 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-white"
+            className="max-h-[92vh] w-full max-w-[460px] overflow-y-auto rounded-[24px] border border-[#E5E2D9] bg-[#F5F3ED] p-7 text-center text-[#20232B] shadow-2xl sm:p-9 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-white"
           >
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
               <CheckCircle2 size={27} />
             </div>
 
             <p className="mt-6 text-[9px] font-bold uppercase tracking-[0.18em] text-[#6D56D2] dark:text-[#9A83FF]">
-              Configuration complete
+              Agent registered
             </p>
 
             <h3 className="mt-3 text-2xl font-semibold tracking-[-0.05em]">
-              Your agent is ready for review.
+              {created.name} is ready to be tested.
             </h3>
 
-            <p className="mt-3 text-[11px] leading-6 text-[#686D78] dark:text-[#C0C4D0]">
-              {agentName} has been prepared as a local draft. Connect
-              the registration API to persist this configuration and
-              create the actual agent record.
+            <p className="mt-3 break-all text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+              {created.id}
             </p>
+
+            {created.signing_secret ? (
+              <div className="mt-6 rounded-2xl border border-[#D69A2D]/30 bg-[#D69A2D]/10 p-4 text-left">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle size={15} className="shrink-0 text-[#D69A2D]" />
+                  <p className="text-[10px] font-semibold text-[#8A6417] dark:text-[#E6BE70]">
+                    Save your signing secret now
+                  </p>
+                </div>
+                <p className="mt-2 text-[10px] leading-5 text-[#8A6417] dark:text-[#E6BE70]">
+                  It is shown only once. AgentPit cannot show it again. Use it
+                  to verify the HMAC-SHA256 signature on each webhook request.
+                </p>
+
+                <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#E5E2D9] bg-white p-3 dark:border-[#363A49] dark:bg-[#252936]">
+                  <code className="min-w-0 flex-1 break-all text-left text-[10px] text-[#20232B] dark:text-white">
+                    {created.signing_secret}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy()}
+                    aria-label="Copy signing secret"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#20232B] px-3 py-2 text-[9px] font-semibold text-white hover:bg-[#6D56D2] dark:bg-[#363A49]"
+                  >
+                    {copied ? <Check size={12} /> : <Copy size={12} />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-4 text-[11px] leading-6 text-[#686D78] dark:text-[#C0C4D0]">
+                Run an evaluation from the agent directory to see how it
+                behaves against the challenge pack.
+              </p>
+            )}
 
             <div className="mt-7 flex flex-col gap-2">
               <button
@@ -1078,16 +1028,10 @@ function NewAgentPage() {
                 onClick={handleFinish}
                 className="flex items-center justify-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3.5 text-[10px] font-semibold text-white hover:bg-[#5B45BD] dark:bg-[#9A83FF] dark:text-[#11131A] dark:hover:bg-[#B2A2FF]"
               >
-                Return to agents
+                {created.signing_secret
+                  ? 'I saved the secret, go to agents'
+                  : 'Go to agents'}
                 <ArrowUpRight size={14} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowSuccess(false)}
-                className="rounded-full px-5 py-3 text-[10px] font-semibold text-[#686D78] hover:bg-white dark:text-[#C0C4D0] dark:hover:bg-[#252936]"
-              >
-                Continue reviewing
               </button>
             </div>
           </motion.div>
@@ -1115,5 +1059,6 @@ function ReviewRow({
     </div>
   )
 }
+
 
 export default NewAgentPage
