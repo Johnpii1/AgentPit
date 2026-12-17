@@ -75,12 +75,15 @@ def sweep_stale_runs(db: Session) -> int:
     return len(stale)
 
 
-def execute_run(db: Session, run_id: str, settings: Settings, executor: Executor, http_client=None) -> None:
+def execute_run(db: Session, run_id: str, settings: Settings, executor: Executor, http_client=None,
+                storage=None) -> None:
     run = db.get(Run, run_id)
     if run is None:
         return
     try:
         _execute(db, run, settings, executor, http_client)
+        from .evidence import store_evidence  # local import: evidence builds on router serializers
+        store_evidence(db, db.get(Run, run_id), settings, storage, executor)
     except Exception as exc:  # last-resort guard: never leave a run stuck in "running"
         db.rollback()
         run = db.get(Run, run_id)

@@ -172,6 +172,28 @@ Event `type`s: `run.queued`, `run.started`, `scenario.started`, `agent.rejected`
 `GET /api/runs/{id}/report` → shareable report: `{ run, agent, policy, transactions, disclaimer, generated_at }`.
 `409 REPORT_NOT_READY` until the run finishes. Always render the `disclaimer`.
 
+### Evidence (tamper-evident reports)
+
+When R2 is configured, every finished run's report is frozen and stored; its SHA-256 is recorded.
+
+`GET /api/runs/{id}/evidence`
+```json
+{ "run_id": "run_…", "status": "stored", "sha256": "9f2c…", "size": 5321,
+  "raw_url": "/api/runs/run_…/evidence/raw",
+  "anchor": { "status": "CONFIRMED", "tx_hash": "…", "explorer_url": "https://stellar.expert/…", "error": null },
+  "verify": "…", "created_at": "…" }
+```
+`status` is `stored` or `failed` (storage problem; the run result is unaffected). `anchor` is `null` unless the server
+anchors hashes on Stellar; `anchor.status` can be `CONFIRMED`, `UNKNOWN`, `FAILED` or `UNAVAILABLE`.
+`404 EVIDENCE_NOT_FOUND` when the run has none (e.g. storage not configured).
+
+`GET /api/runs/{id}/evidence/raw` returns the exact stored bytes (`application/json`). `sha256sum` of this response
+equals `sha256` above, and, if anchored, equals the memo of the Stellar transaction. `503 STORAGE_UNAVAILABLE` if R2 is down.
+`GET /api/runs/{id}/report` also carries the same summary under `evidence` (or `null`).
+
+Independent check: `python backend/scripts/verify_evidence.py RUN_ID`.
+UI idea: on the report page show the hash, a "Verify" link to `/evidence/raw`, and the anchor's explorer link.
+
 ### `GET /api/leaderboard`
 Latest comparable full-pack evaluation per agent, best first. Incomplete runs are never listed.
 ```json

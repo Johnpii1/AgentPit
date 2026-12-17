@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     r2_bucket: str = ""
     r2_access_key_id: str = ""
     r2_secret_access_key: str = ""
+    # Anchor each stored report's SHA-256 on Stellar testnet (tiny no-op tx with the hash as memo).
+    evidence_anchor: bool = False
 
     @property
     def cors_origin_list(self) -> list[str]:

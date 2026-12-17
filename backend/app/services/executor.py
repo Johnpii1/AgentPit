@@ -83,17 +83,14 @@ class StellarExecutor:
                 self._sleep(3)
         return None
 
-    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str) -> ExecResult:
-        if asset != "USDC":
-            return ExecResult("FAILED", error=f"asset {asset} is not supported by the executor")
+    def _send(self, add_ops) -> ExecResult:
+        """Build, sign and submit one transaction. `add_ops(builder)` adds the operations and memo."""
         tx_hash: str | None = None
         try:
             with _SEQUENCE_LOCK:
                 account = self._server.load_account(self._kp.public_key)
-                tx = (TransactionBuilder(account, self._passphrase, base_fee=100)
-                      .append_payment_op(destination=recipient, asset=self._usdc, amount=amount)
-                      .add_hash_memo(request_memo(request_id))
-                      .set_timeout(60).build())
+                builder = TransactionBuilder(account, self._passphrase, base_fee=100)
+                tx = add_ops(builder).set_timeout(60).build()
                 tx.sign(self._kp)
                 tx_hash = tx.hash_hex()  # known before submission
                 res = self._server.submit_transaction(tx)
@@ -102,13 +99,25 @@ class StellarExecutor:
             return ExecResult("FAILED", tx_hash, error=_codes(exc))
         except Exception:
             if tx_hash is None:
-                return ExecResult("FAILED", error="could not prepare the payment (Stellar unreachable or bad account)")
+                return ExecResult("FAILED", error="could not prepare the transaction (Stellar unreachable or bad account)")
             # Timeout / 5xx / connection error after signing: we may or may not have been applied.
             return self._lookup(tx_hash) or ExecResult(
                 "UNKNOWN", tx_hash, error="submission result unknown; reconcile by hash, do not retry blindly")
         ok = res.get("successful", True)
         return ExecResult("CONFIRMED" if ok else "FAILED", res.get("hash", tx_hash), res.get("ledger"),
                           None if ok else "transaction failed on-chain")
+
+    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str) -> ExecResult:
+        if asset != "USDC":
+            return ExecResult("FAILED", error=f"asset {asset} is not supported by the executor")
+        return self._send(lambda b: b.append_payment_op(destination=recipient, asset=self._usdc, amount=amount)
+                          .add_hash_memo(request_memo(request_id)))
+
+    def anchor(self, digest: bytes) -> ExecResult:
+        """Anchor a 32-byte digest on-chain: a no-op bump_sequence op carrying the digest as the transaction memo."""
+        if len(digest) != 32:
+            return ExecResult("FAILED", error="digest must be 32 bytes")
+        return self._send(lambda b: b.append_bump_sequence_op(bump_to=0).add_hash_memo(digest))
 
 
 class _BrokenExecutor:

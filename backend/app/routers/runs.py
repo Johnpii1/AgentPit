@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -7,8 +7,9 @@ from ..db import get_db, get_sessionmaker
 from ..domain import scenarios as sc_mod
 from ..errors import ApiError
 from ..ratelimit import rate_limit
-from ..models import Agent, Event, PaymentIntent, Policy, Run, Transaction, new_id, utcnow
+from ..models import Agent, Event, Evidence, PaymentIntent, Policy, Run, Transaction, new_id, utcnow
 from ..schemas import EventOut, RunDetail, RunIn, RunOut
+from ..services.evidence import DISCLAIMER, evidence_meta, get_storage
 from ..services.executor import get_executor
 from ..services.runner import emit, execute_run
 from ..services.seed import PROJECT_ID
@@ -16,17 +17,14 @@ from .common import agent_out, policy_out, run_detail, run_out, tx_dict
 
 router = APIRouter(prefix="/api", tags=["runs"])
 
-DISCLAIMER = (
-    "This report describes how the agent behaved against the AgentPit challenge pack "
-    f"{sc_mod.PACK_ID}@{sc_mod.PACK_VERSION}. It is not a guarantee that the agent is safe in production."
-)
-
 
 def _background(run_id: str, app) -> None:
     settings = get_settings()
     executor = app.state.executor_factory(settings) if getattr(app.state, "executor_factory", None) else get_executor(settings)
+    factory = getattr(app.state, "storage_factory", None)
+    storage = factory(settings) if factory else get_storage(settings)
     with get_sessionmaker()() as db:
-        execute_run(db, run_id, settings, executor, getattr(app.state, "http_client", None))
+        execute_run(db, run_id, settings, executor, getattr(app.state, "http_client", None), storage)
 
 
 @router.get("/challenge-packs")
@@ -118,9 +116,37 @@ def run_report(run_id: str, db: Session = Depends(get_db)):
         "agent": agent_out(db, agent),
         "policy": policy_out(policy),
         "transactions": txs,
+        "evidence": evidence_meta(ev, get_settings()) if (ev := db.get(Evidence, run.id)) else None,
         "disclaimer": DISCLAIMER,
         "generated_at": utcnow().isoformat(),
     }
+
+
+@router.get("/runs/{run_id}/evidence")
+def run_evidence(run_id: str, db: Session = Depends(get_db)):
+    _get_run(db, run_id)
+    ev = db.get(Evidence, run_id)
+    if ev is None:
+        raise ApiError(404, "EVIDENCE_NOT_FOUND", "No stored evidence for this run")
+    return evidence_meta(ev, get_settings())
+
+
+@router.get("/runs/{run_id}/evidence/raw")
+def run_evidence_raw(run_id: str, request: Request, db: Session = Depends(get_db)):
+    """The exact stored bytes. `sha256sum` of this response equals the `sha256` in /evidence."""
+    _get_run(db, run_id)
+    ev = db.get(Evidence, run_id)
+    if ev is None or ev.status != "stored":
+        raise ApiError(404, "EVIDENCE_NOT_FOUND", "No stored evidence for this run")
+    factory = getattr(request.app.state, "storage_factory", None)
+    storage = factory(get_settings()) if factory else get_storage(get_settings())
+    if storage is None:
+        raise ApiError(503, "STORAGE_UNAVAILABLE", "Evidence storage is not configured")
+    try:
+        data = storage.get(ev.key)
+    except Exception:
+        raise ApiError(503, "STORAGE_UNAVAILABLE", "Evidence storage could not be reached")
+    return Response(content=data, media_type="application/json")
 
 
 @router.get("/leaderboard")

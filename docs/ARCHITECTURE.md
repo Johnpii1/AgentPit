@@ -70,6 +70,20 @@ and no auth.
   `infra_error`, excluded from scoring, run becomes `incomplete`, never ranked.
 - We never fabricate a transaction hash or silently substitute a fixture for a missing LLM.
 
+## Evidence
+
+On run completion the backend serialises a frozen report (`agentpit.evidence/1`: run, scenarios, policy decisions,
+payments, agent and policy snapshot, pack and rubric versions) as canonical JSON (sorted keys, no whitespace),
+uploads the exact bytes to R2 (`evidence/<run_id>.json`) and stores the SHA-256 in the `evidence` table.
+`GET …/evidence/raw` serves those same bytes back, so anyone can re-hash them.
+
+Optionally (`EVIDENCE_ANCHOR=true`) the hash is anchored on Stellar testnet: a one-operation `bump_sequence(0)`
+no-op transaction from the executor account whose **memo is the 32-byte hash**. Cost: the base fee (100 stroops).
+This proves the report existed with exactly that content at that ledger and has not been edited since.
+It does not prove the agent is safe, and it does not prove the agent's own claims, only what AgentPit observed.
+Storing or anchoring can fail without affecting the run: failures are recorded on the evidence row.
+Secrets (webhook signing secrets, keys) are never part of the report.
+
 ## Security rules
 
 1. No secret in Git or in any `VITE_` variable. Secrets live in `/opt/agentpit/.env` on the server.
