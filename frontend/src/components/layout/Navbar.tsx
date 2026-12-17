@@ -10,6 +10,7 @@ import {
   Info,
   LayoutDashboard,
 } from 'lucide-react'
+import agent from '../../assets/images/agentpit.png'
 import { motion, AnimatePresence } from 'motion/react'
 
 const navLinks = [
@@ -122,6 +123,7 @@ function Navbar() {
 
     if (location.pathname !== '/') {
       navigate('/')
+
       setTimeout(() => {
         document.querySelector(href)?.scrollIntoView({
           behavior: 'smooth',
@@ -249,18 +251,20 @@ function Navbar() {
           transition={{ duration: 0.3, ease: 'easeInOut' }}
           className="relative mx-auto flex max-w-[1340px] items-center justify-between border border-[#E5E2D9] bg-[#F5F3ED]/95 px-4 shadow-[0_12px_45px_rgba(0,0,0,0.08)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#111119]/95 dark:shadow-[0_12px_45px_rgba(0,0,0,0.22)] sm:px-7"
         >
-          {/* LOGO */}
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-[#20232B] dark:text-white">
-              logo
-            </h1>
-            <Link
-              to="/"
-              onClick={handleHomeClick}
-              className="flex h-12 w-12 shrink-0 items-center"
-              aria-label="AgentPit home"
+          {/* AGENTPIT LOGO */}
+          <Link
+            to="/"
+            onClick={handleHomeClick}
+            aria-label="AgentPit home"
+            className="flex h-full shrink-0 items-center"
+          >
+            <img
+              src={agent}
+              alt="AgentPit - Test. Challenge. Trust."
+              className="h-10 w-auto max-w-[145px] object-contain sm:h-12 sm:max-w-[190px]"
+              draggable={false}
             />
-          </div>
+          </Link>
 
           {/* DESKTOP NAVIGATION */}
           <div className="hidden items-center gap-7 lg:flex xl:gap-9">
@@ -408,7 +412,10 @@ function Navbar() {
               </p>
 
               <div className="mb-7 flex items-start gap-3 rounded-2xl border border-[#6D56D2]/15 bg-white/70 p-4 dark:border-[#9A83FF]/20 dark:bg-[#252331]">
-                <Info size={18} className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#A995FF]" />
+                <Info
+                  size={18}
+                  className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#A995FF]"
+                />
                 <p className="text-xs leading-6 text-[#686D78] dark:text-[#A6A8B5]">
                   Wallet integration is being handled separately. No wallet
                   connection or transaction is performed yet.

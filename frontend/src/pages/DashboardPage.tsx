@@ -25,6 +25,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+import agentPitLogo from '../assets/images/agentpit.png'
 import {
   getActivity,
   getAgents,
@@ -221,14 +222,17 @@ function Sidebar({
         } lg:translate-x-0`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-[#DDDAD1] px-6 dark:border-[#303442]">
-          <Link to="/" className="flex items-center gap-1">
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#171923] dark:text-white">
-              Agent
-            </span>
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2]">
-              Pit
-            </span>
-            <span className="text-xl text-[#E47745]">.</span>
+          <Link
+            to="/"
+            aria-label="AgentPit home"
+            className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
+          >
+            <img
+              src={agentPitLogo}
+              alt="AgentPit"
+              className="h-auto w-[150px] max-h-[48px] object-contain"
+              draggable={false}
+            />
           </Link>
 
           <button
@@ -775,13 +779,13 @@ function DashboardPage() {
                     className="absolute inset-[17%] rounded-full border border-transparent border-t-[#9A83FF]/70"
                   />
 
-                  <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-[30px] border border-white/15 bg-white/[0.07] shadow-[0_20px_80px_rgba(0,0,0,0.25)] backdrop-blur-xl">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6D56D2]">
-                      <Bot size={25} />
-                    </div>
-                    <span className="mt-3 text-[9px] font-bold uppercase tracking-[0.15em] text-white/90">
-                      AgentPit
-                    </span>
+                  <div className="relative z-10 flex h-28 w-28 items-center justify-center rounded-[30px] border border-white/15 bg-white/[0.07] p-3 shadow-[0_20px_80px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+                    <img
+                      src={agentPitLogo}
+                      alt="AgentPit"
+                      className="max-h-full max-w-full object-contain"
+                      draggable={false}
+                    />
                   </div>
 
                   <div className="absolute left-[4%] top-[24%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#9A83FF]">
@@ -1119,9 +1123,17 @@ function DashboardPage() {
           </div>
 
           <footer className="mt-14 flex flex-col justify-between gap-3 border-t border-[#DDDAD1] py-6 dark:border-[#303442] sm:flex-row sm:items-center">
-            <p className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
-              AgentPit / Autonomous payment testing
-            </p>
+            <div className="flex items-center gap-3">
+              <img
+                src={agentPitLogo}
+                alt="AgentPit"
+                className="h-auto w-[105px] max-h-[30px] object-contain"
+                draggable={false}
+              />
+              <span className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
+                Autonomous payment testing
+              </span>
+            </div>
 
             <div className="flex items-center gap-2">
               <span

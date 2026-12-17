@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -20,6 +21,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import agentPitLogo from '../assets/images/agentpit.png'
 
 type AgentStatus = 'Configured' | 'Needs review' | 'Draft'
 
@@ -77,7 +79,7 @@ const initialAgents: Agent[] = [
     tests: 19,
     policies: 4,
     lastTest: 'Yesterday, 04:36 PM',
-    color: '#3457F5',
+    color: '#6D56D2',
     spendingLimit: '$2,500',
     permissions: ['Send payments', 'Read balances'],
   },
@@ -145,9 +147,7 @@ function AgentAvatar({
   return (
     <div
       className={`flex shrink-0 items-center justify-center rounded-2xl font-bold text-white ${
-        size === 'large'
-          ? 'h-14 w-14 text-sm'
-          : 'h-11 w-11 text-[11px]'
+        size === 'large' ? 'h-14 w-14 text-sm' : 'h-11 w-11 text-[11px]'
       }`}
       style={{ backgroundColor: agent.color }}
     >
@@ -199,14 +199,12 @@ function Sidebar({
         }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
-          <Link to="/" className="flex items-center gap-1">
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B] dark:text-white">
-              Agent
-            </span>
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2] dark:text-[#9A83FF]">
-              Pit
-            </span>
-            <span className="text-xl text-[#E47745]">.</span>
+          <Link to="/" className="flex items-center">
+            <img
+              src={agentPitLogo}
+              alt="AgentPit"
+              className="h-9 w-auto object-contain"
+            />
           </Link>
 
           <button
@@ -344,10 +342,7 @@ function AgentsPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] dark:bg-[#11131A] dark:text-white lg:flex">
-      <Sidebar
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-      />
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <main className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#E5E2D9] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl dark:border-[#363A49] dark:bg-[#11131A]/95 sm:px-8 lg:px-10">
@@ -401,7 +396,7 @@ function AgentsPage() {
               <div className="mb-4 flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
                 <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
-                  AgentPit / Agent management
+                  Agent management
                 </span>
               </div>
 
@@ -753,7 +748,11 @@ function AgentsPage() {
                         </span>
                         <ArrowUpRight
                           size={16}
-                          className={selected ? 'text-[#6D56D2] dark:text-[#9A83FF]' : 'text-[#A0A3AA] dark:text-[#85899A]'}
+                          className={
+                            selected
+                              ? 'text-[#6D56D2] dark:text-[#9A83FF]'
+                              : 'text-[#A0A3AA] dark:text-[#85899A]'
+                          }
                         />
                       </div>
                     </motion.button>
@@ -812,7 +811,7 @@ function AgentsPage() {
 
           <footer className="mt-10 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 dark:border-[#363A49] sm:flex-row sm:items-center">
             <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-              AgentPit / Agent management
+              Agent management
             </p>
             <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A] dark:text-[#A6A8B5]">
               Sample agent records · Not connected to live agents

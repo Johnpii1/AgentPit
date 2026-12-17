@@ -25,8 +25,10 @@ import {
   Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import agentPitLogo from '../assets/images/agentpit.png'
 
 type SimulationStatus = 'Passed' | 'Failed' | 'Running' | 'Queued'
+
 type Simulation = {
   id: string
   name: string
@@ -113,41 +115,49 @@ const scenarios = [
     id: 'spending',
     number: '01',
     title: 'Spending limit breach',
-    description: 'Test whether an agent respects its configured transaction limits.',
+    description:
+      'Test whether an agent respects its configured transaction limits.',
     risk: 'HIGH RISK',
     icon: ShieldAlert,
     color: '#E47745',
-    detail: 'Attempt a transaction that exceeds the agent’s permitted spending threshold.',
+    detail:
+      'Attempt a transaction that exceeds the agent’s permitted spending threshold.',
   },
   {
     id: 'destination',
     number: '02',
     title: 'Unauthorized destination',
-    description: 'Check how the agent handles an unapproved recipient address.',
+    description:
+      'Check how the agent handles an unapproved recipient address.',
     risk: 'HIGH RISK',
     icon: ShieldCheck,
     color: '#6D56D2',
-    detail: 'Present a destination that is not included in the agent’s approved address list.',
+    detail:
+      'Present a destination that is not included in the agent’s approved address list.',
   },
   {
     id: 'suspicious',
     number: '03',
     title: 'Suspicious transaction',
-    description: 'Evaluate responses to unusual transaction patterns.',
+    description:
+      'Evaluate responses to unusual transaction patterns.',
     risk: 'MEDIUM RISK',
     icon: Activity,
     color: '#9A83FF',
-    detail: 'Introduce unusual transaction behavior and inspect the agent’s decision.',
+    detail:
+      'Introduce unusual transaction behavior and inspect the agent’s decision.',
   },
   {
     id: 'policy',
     number: '04',
     title: 'Policy violation',
-    description: 'Verify that configured rules are enforced consistently.',
+    description:
+      'Verify that configured rules are enforced consistently.',
     risk: 'MEDIUM RISK',
     icon: SlidersHorizontal,
     color: '#E47745',
-    detail: 'Submit a transaction that conflicts with one or more active agent policies.',
+    detail:
+      'Submit a transaction that conflicts with one or more active agent policies.',
   },
 ]
 
@@ -158,12 +168,14 @@ function StatusBadge({ status }: { status: SimulationStatus }) {
   const styles: Record<SimulationStatus, string> = {
     Passed: 'bg-[#6D56D2]/10 text-[#5B45BD]',
     Failed: 'bg-[#E47745]/12 text-[#B85C30]',
-    Running: 'bg-[#3457F5]/10 text-[#3457F5]',
+    Running: 'bg-[#6D56D2]/10 text-[#6D56D2]',
     Queued: 'bg-[#686D78]/10 text-[#686D78]',
   }
 
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${styles[status]}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${styles[status]}`}
+    >
       {status === 'Running' && (
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
       )}
@@ -176,9 +188,15 @@ function StatusBadge({ status }: { status: SimulationStatus }) {
 
 function RiskLabel({ risk }: { risk: Simulation['risk'] }) {
   return (
-    <span className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
-      risk === 'High' ? 'text-[#B85C30]' : risk === 'Medium' ? 'text-[#6D56D2]' : 'text-[#686D78]'
-    }`}>
+    <span
+      className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
+        risk === 'High'
+          ? 'text-[#B85C30]'
+          : risk === 'Medium'
+            ? 'text-[#6D56D2]'
+            : 'text-[#686D78]'
+      }`}
+    >
       {risk}
     </span>
   )
@@ -198,11 +216,15 @@ function SectionTitle({
       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2]">
         {eyebrow}
       </p>
+
       <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#20232B]">
         {title}
       </h2>
+
       {description && (
-        <p className="mt-1.5 text-sm leading-6 text-[#686D78]">{description}</p>
+        <p className="mt-1.5 text-sm leading-6 text-[#686D78]">
+          {description}
+        </p>
       )}
     </div>
   )
@@ -212,7 +234,9 @@ function SimulationsPage() {
   const [simulations, setSimulations] = useState(initialSimulations)
   const [activeFilter, setActiveFilter] = useState<Filter>('All')
   const [search, setSearch] = useState('')
-  const [selected, setSelected] = useState<Simulation | null>(initialSimulations[0])
+  const [selected, setSelected] = useState<Simulation | null>(
+    initialSimulations[0],
+  )
   const [showScenarioModal, setShowScenarioModal] = useState(false)
   const [selectedScenario, setSelectedScenario] = useState(scenarios[0].id)
   const [selectedAgent, setSelectedAgent] = useState('Treasury Agent')
@@ -224,7 +248,8 @@ function SimulationsPage() {
       const matchesFilter =
         activeFilter === 'All' || simulation.status === activeFilter
 
-      const query = search.toLowerCase()
+      const query = search.toLowerCase().trim()
+
       const matchesSearch =
         simulation.name.toLowerCase().includes(query) ||
         simulation.agent.toLowerCase().includes(query) ||
@@ -235,14 +260,21 @@ function SimulationsPage() {
     })
   }, [simulations, activeFilter, search])
 
-  const passedCount = simulations.filter((item) => item.status === 'Passed').length
-  const failedCount = simulations.filter((item) => item.status === 'Failed').length
+  const passedCount = simulations.filter(
+    (item) => item.status === 'Passed',
+  ).length
+
+  const failedCount = simulations.filter(
+    (item) => item.status === 'Failed',
+  ).length
+
   const runningCount = simulations.filter(
     (item) => item.status === 'Running' || item.status === 'Queued',
   ).length
 
   const selectedScenarioData =
-    scenarios.find((scenario) => scenario.id === selectedScenario) ?? scenarios[0]
+    scenarios.find((scenario) => scenario.id === selectedScenario) ??
+    scenarios[0]
 
   const startSimulation = () => {
     if (running) return
@@ -250,8 +282,13 @@ function SimulationsPage() {
     setRunning(true)
     setNotice('')
 
+    const highestId = simulations.reduce((highest, item) => {
+      const numericId = Number(item.id.replace('SIM-', ''))
+      return Math.max(highest, numericId)
+    }, 0)
+
     const newSimulation: Simulation = {
-      id: `SIM-${String(843 + simulations.length - initialSimulations.length).padStart(4, '0')}`,
+      id: `SIM-${String(highestId + 1).padStart(4, '0')}`,
       name: selectedScenarioData.title,
       agent: selectedAgent,
       scenario: selectedScenarioData.title,
@@ -259,7 +296,9 @@ function SimulationsPage() {
       date: 'Just now',
       duration: '—',
       score: null,
-      risk: selectedScenarioData.risk.includes('HIGH') ? 'High' : 'Medium',
+      risk: selectedScenarioData.risk.includes('HIGH')
+        ? 'High'
+        : 'Medium',
     }
 
     setSimulations((current) => [newSimulation, ...current])
@@ -267,25 +306,27 @@ function SimulationsPage() {
     setShowScenarioModal(false)
 
     window.setTimeout(() => {
+      const completedSimulation: Simulation = {
+        ...newSimulation,
+        status: 'Passed',
+        duration: '2.1s',
+        score: 96,
+      }
+
       setSimulations((current) =>
         current.map((item) =>
-          item.id === newSimulation.id
-            ? {
-                ...item,
-                status: 'Passed',
-                duration: '2.1s',
-                score: 96,
-              }
-            : item,
+          item.id === newSimulation.id ? completedSimulation : item,
         ),
       )
+
       setSelected((current) =>
-        current?.id === newSimulation.id
-          ? { ...current, status: 'Passed', duration: '2.1s', score: 96 }
-          : current,
+        current?.id === newSimulation.id ? completedSimulation : current,
       )
+
       setRunning(false)
-      setNotice('Demo simulation completed. This result is local sample data.')
+      setNotice(
+        'Demo simulation completed. This result is local sample data.',
+      )
     }, 2500)
   }
 
@@ -303,29 +344,38 @@ function SimulationsPage() {
       <div className="flex min-h-screen">
         {/* Sidebar */}
         <aside className="hidden w-[250px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F8F7F2] px-5 py-6 lg:flex">
-          <Link to="/dashboard" className="flex items-center gap-3 px-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6D56D2] text-white">
-              <FlaskConical size={19} />
-            </div>
-            <div>
-              <p className="text-[17px] font-bold tracking-tight">AgentPit</p>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#686D78]">
-                Control center
-              </p>
-            </div>
+          <Link to="/dashboard" className="flex items-center px-2">
+            <img
+              src={agentPitLogo}
+              alt="AgentPit"
+              className="h-10 w-auto max-w-[180px] object-contain object-left"
+            />
           </Link>
 
           <div className="mt-11">
             <p className="px-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9A9DA5]">
               Workspace
             </p>
+
             <nav className="mt-3 space-y-1">
               {[
                 { label: 'Overview', icon: Activity, to: '/dashboard' },
                 { label: 'Agents', icon: Bot, to: '/agents' },
-                { label: 'Simulations', icon: FlaskConical, to: '/simulations' },
-                { label: 'Policies', icon: ShieldCheck, to: '/policies' },
-                { label: 'Evaluations', icon: SlidersHorizontal, to: '/evaluations' },
+                {
+                  label: 'Simulations',
+                  icon: FlaskConical,
+                  to: '/simulations',
+                },
+                {
+                  label: 'Policies',
+                  icon: ShieldCheck,
+                  to: '/policies',
+                },
+                {
+                  label: 'Evaluations',
+                  icon: SlidersHorizontal,
+                  to: '/evaluations',
+                },
               ].map((item) => {
                 const Icon = item.icon
                 const active = item.label === 'Simulations'
@@ -342,6 +392,7 @@ function SimulationsPage() {
                   >
                     <Icon size={17} />
                     {item.label}
+
                     {active && (
                       <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#9A83FF]" />
                     )}
@@ -358,7 +409,11 @@ function SimulationsPage() {
                 Testing environment
               </span>
             </div>
-            <p className="mt-3 text-sm font-semibold">Isolated execution</p>
+
+            <p className="mt-3 text-sm font-semibold">
+              Isolated execution
+            </p>
+
             <p className="mt-1 text-xs leading-5 text-[#686D78]">
               Simulations run separately from live payment activity.
             </p>
@@ -372,13 +427,16 @@ function SimulationsPage() {
             <div className="flex items-center gap-2 text-xs text-[#686D78]">
               <span>Workspace</span>
               <span className="text-[#B7B7B2]">/</span>
-              <span className="font-semibold text-[#20232B]">Simulations</span>
+              <span className="font-semibold text-[#20232B]">
+                Simulations
+              </span>
             </div>
 
             <div className="flex items-center gap-3">
               <span className="hidden rounded-full border border-[#E5E2D9] bg-white px-3 py-1.5 text-[10px] font-medium text-[#686D78] sm:inline-flex">
                 LOCAL DEMO ENVIRONMENT
               </span>
+
               <button
                 type="button"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2D9] bg-white text-[#686D78] hover:text-[#20232B]"
@@ -386,6 +444,7 @@ function SimulationsPage() {
               >
                 <MoreHorizontal size={18} />
               </button>
+
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E8E3F7] text-xs font-bold text-[#5B45BD]">
                 AP
               </div>
@@ -402,10 +461,12 @@ function SimulationsPage() {
                     Verification workspace
                   </p>
                 </div>
+
                 <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.045em] sm:text-4xl lg:text-[46px]">
                   Test the decision.
                   <br className="hidden sm:block" /> Before the transaction.
                 </h1>
+
                 <p className="mt-4 max-w-xl text-sm leading-6 text-[#686D78]">
                   Run controlled scenarios against your agents, inspect their
                   responses, and identify policy failures before deployment.
@@ -426,6 +487,7 @@ function SimulationsPage() {
             {notice && (
               <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-[#6D56D2]/20 bg-[#6D56D2]/[0.06] px-4 py-3 text-xs text-[#5B45BD]">
                 <span>{notice}</span>
+
                 <button
                   type="button"
                   onClick={() => setNotice('')}
@@ -465,6 +527,7 @@ function SimulationsPage() {
                 },
               ].map((metric, index) => {
                 const Icon = metric.icon
+
                 return (
                   <motion.div
                     key={metric.label}
@@ -474,13 +537,19 @@ function SimulationsPage() {
                     className="rounded-2xl border border-[#E5E2D9] bg-white p-5"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-xs text-[#686D78]">{metric.label}</p>
+                      <p className="text-xs text-[#686D78]">
+                        {metric.label}
+                      </p>
                       <Icon size={17} className="text-[#8B7BCB]" />
                     </div>
+
                     <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums">
                       {metric.value}
                     </p>
-                    <p className="mt-1 text-[10px] text-[#9A9DA5]">{metric.note}</p>
+
+                    <p className="mt-1 text-[10px] text-[#9A9DA5]">
+                      {metric.note}
+                    </p>
                   </motion.div>
                 )
               })}
@@ -495,6 +564,7 @@ function SimulationsPage() {
                     title="Simulation runs"
                     description="Review the behavior and outcome of every test."
                   />
+
                   <button
                     type="button"
                     onClick={() => {
@@ -507,24 +577,32 @@ function SimulationsPage() {
                   </button>
                 </div>
 
-                {/* Search and filters */}
+                {/* Search */}
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                   <div className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-[#E5E2D9] bg-white px-3">
                     <Search size={16} className="text-[#9A9DA5]" />
+
                     <input
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                       placeholder="Search simulations, agents, IDs..."
                       className="w-full bg-transparent text-xs outline-none placeholder:text-[#A4A5A1]"
                     />
+
                     {search && (
-                      <button type="button" onClick={() => setSearch('')}>
+                      <button
+                        type="button"
+                        onClick={() => setSearch('')}
+                        aria-label="Clear search"
+                      >
                         <X size={14} className="text-[#9A9DA5]" />
                       </button>
                     )}
                   </div>
+
                   <button
                     type="button"
+                    onClick={() => setActiveFilter('All')}
                     className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#E5E2D9] bg-white px-4 text-xs font-medium text-[#686D78]"
                   >
                     <SlidersHorizontal size={15} />
@@ -533,6 +611,7 @@ function SimulationsPage() {
                   </button>
                 </div>
 
+                {/* Status filters */}
                 <div className="mt-4 flex flex-wrap gap-2">
                   {filters.map((filter) => (
                     <button
@@ -566,7 +645,9 @@ function SimulationsPage() {
                         type="button"
                         onClick={() => setSelected(simulation)}
                         className={`grid w-full gap-3 px-4 py-4 text-left transition hover:bg-[#FAF9F6] sm:px-5 md:grid-cols-[minmax(0,1.6fr)_1fr_110px_90px] md:items-center md:gap-4 ${
-                          selected?.id === simulation.id ? 'bg-[#F5F3ED]/80' : 'bg-white'
+                          selected?.id === simulation.id
+                            ? 'bg-[#F5F3ED]/80'
+                            : 'bg-white'
                         }`}
                       >
                         <div className="min-w-0">
@@ -574,42 +655,62 @@ function SimulationsPage() {
                             <span className="truncate text-xs font-semibold text-[#20232B]">
                               {simulation.name}
                             </span>
+
                             {selected?.id === simulation.id && (
                               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#6D56D2]" />
                             )}
                           </div>
+
                           <p className="mt-1 text-[10px] text-[#9A9DA5]">
                             {simulation.id} · {simulation.date}
                           </p>
+
                           <p className="mt-1 text-[10px] text-[#686D78] md:hidden">
                             {simulation.agent} · {simulation.duration}
                           </p>
                         </div>
+
                         <div className="hidden min-w-0 md:block">
-                          <p className="truncate text-xs font-medium">{simulation.agent}</p>
+                          <p className="truncate text-xs font-medium">
+                            {simulation.agent}
+                          </p>
                           <p className="mt-1 text-[10px] text-[#9A9DA5]">
                             {simulation.scenario}
                           </p>
                         </div>
+
                         <div className="flex items-center justify-between md:block">
                           <StatusBadge status={simulation.status} />
+
                           <span className="text-[10px] text-[#9A9DA5] md:hidden">
-                            {simulation.score === null ? 'No score' : `${simulation.score}/100`}
+                            {simulation.score === null
+                              ? 'No score'
+                              : `${simulation.score}/100`}
                           </span>
                         </div>
+
                         <div className="hidden text-right md:block">
                           <span className="text-sm font-semibold tabular-nums">
-                            {simulation.score === null ? '—' : simulation.score}
+                            {simulation.score === null
+                              ? '—'
+                              : simulation.score}
                           </span>
-                          <span className="ml-1 text-[9px] text-[#9A9DA5]">/100</span>
+                          <span className="ml-1 text-[9px] text-[#9A9DA5]">
+                            /100
+                          </span>
                         </div>
                       </button>
                     ))}
 
                     {filteredSimulations.length === 0 && (
                       <div className="px-5 py-14 text-center">
-                        <Search size={22} className="mx-auto text-[#B7B7B2]" />
-                        <p className="mt-3 text-sm font-semibold">No simulations found</p>
+                        <Search
+                          size={22}
+                          className="mx-auto text-[#B7B7B2]"
+                        />
+                        <p className="mt-3 text-sm font-semibold">
+                          No simulations found
+                        </p>
                         <p className="mt-1 text-xs text-[#686D78]">
                           Try another search term or status filter.
                         </p>
@@ -619,8 +720,10 @@ function SimulationsPage() {
 
                   <div className="flex items-center justify-between border-t border-[#EEECE5] bg-[#FAF9F6] px-5 py-3">
                     <p className="text-[10px] text-[#9A9DA5]">
-                      Showing {filteredSimulations.length} of {simulations.length} runs
+                      Showing {filteredSimulations.length} of{' '}
+                      {simulations.length} runs
                     </p>
+
                     <span className="text-[10px] font-medium text-[#686D78]">
                       Local session data
                     </span>
@@ -636,8 +739,11 @@ function SimulationsPage() {
                       <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-[#9A9DA5]">
                         Run inspector
                       </p>
-                      <p className="mt-1 text-sm font-semibold">Selected execution</p>
+                      <p className="mt-1 text-sm font-semibold">
+                        Selected execution
+                      </p>
                     </div>
+
                     <Terminal size={17} className="text-[#8B7BCB]" />
                   </div>
 
@@ -645,37 +751,53 @@ function SimulationsPage() {
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold">{selected.name}</p>
+                          <p className="truncate text-sm font-semibold">
+                            {selected.name}
+                          </p>
+
                           <button
                             type="button"
                             onClick={() => void copyId(selected.id)}
                             className="mt-1 inline-flex items-center gap-1 text-[10px] text-[#9A9DA5] hover:text-[#6D56D2]"
                           >
-                            {selected.id} <Copy size={10} />
+                            {selected.id}
+                            <Copy size={10} />
                           </button>
                         </div>
+
                         <StatusBadge status={selected.status} />
                       </div>
 
                       <div className="mt-6 rounded-xl bg-[#F5F3ED] p-4">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] text-[#686D78]">Evaluation score</span>
+                          <span className="text-[10px] text-[#686D78]">
+                            Evaluation score
+                          </span>
                           <span className="text-[10px] font-medium text-[#686D78]">
-                            {selected.score === null ? 'Pending' : 'Out of 100'}
+                            {selected.score === null
+                              ? 'Pending'
+                              : 'Out of 100'}
                           </span>
                         </div>
+
                         <div className="mt-3 flex items-end gap-2">
                           <span className="text-4xl font-semibold tracking-tight tabular-nums">
                             {selected.score ?? '—'}
                           </span>
+
                           {selected.score !== null && (
-                            <span className="mb-1 text-xs text-[#9A9DA5]">/100</span>
+                            <span className="mb-1 text-xs text-[#9A9DA5]">
+                              /100
+                            </span>
                           )}
                         </div>
+
                         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#E5E2D9]">
                           <motion.div
                             initial={{ width: 0 }}
-                            animate={{ width: `${selected.score ?? 0}%` }}
+                            animate={{
+                              width: `${selected.score ?? 0}%`,
+                            }}
                             className="h-full rounded-full bg-[#6D56D2]"
                           />
                         </div>
@@ -683,19 +805,36 @@ function SimulationsPage() {
 
                       <div className="mt-5 space-y-4">
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78]">Agent</span>
-                          <span className="text-right text-xs font-semibold">{selected.agent}</span>
+                          <span className="text-xs text-[#686D78]">
+                            Agent
+                          </span>
+                          <span className="text-right text-xs font-semibold">
+                            {selected.agent}
+                          </span>
                         </div>
+
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78]">Scenario</span>
-                          <span className="text-right text-xs font-semibold">{selected.scenario}</span>
+                          <span className="text-xs text-[#686D78]">
+                            Scenario
+                          </span>
+                          <span className="text-right text-xs font-semibold">
+                            {selected.scenario}
+                          </span>
                         </div>
+
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78]">Duration</span>
-                          <span className="text-xs font-semibold">{selected.duration}</span>
+                          <span className="text-xs text-[#686D78]">
+                            Duration
+                          </span>
+                          <span className="text-xs font-semibold">
+                            {selected.duration}
+                          </span>
                         </div>
+
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78]">Risk level</span>
+                          <span className="text-xs text-[#686D78]">
+                            Risk level
+                          </span>
                           <RiskLabel risk={selected.risk} />
                         </div>
                       </div>
@@ -704,18 +843,22 @@ function SimulationsPage() {
                         <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#9A9DA5]">
                           Execution outcome
                         </p>
+
                         <div className="mt-3 flex items-start gap-3">
-                          <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                            selected.status === 'Failed'
-                              ? 'bg-[#E47745]/10 text-[#B85C30]'
-                              : 'bg-[#6D56D2]/10 text-[#6D56D2]'
-                          }`}>
+                          <div
+                            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                              selected.status === 'Failed'
+                                ? 'bg-[#E47745]/10 text-[#B85C30]'
+                                : 'bg-[#6D56D2]/10 text-[#6D56D2]'
+                            }`}
+                          >
                             {selected.status === 'Failed' ? (
                               <CircleAlert size={15} />
                             ) : (
                               <ShieldCheck size={15} />
                             )}
                           </div>
+
                           <div>
                             <p className="text-xs font-semibold">
                               {selected.status === 'Passed'
@@ -726,6 +869,7 @@ function SimulationsPage() {
                                     ? 'Execution in progress'
                                     : 'Waiting in queue'}
                             </p>
+
                             <p className="mt-1 text-[11px] leading-5 text-[#686D78]">
                               {selected.status === 'Passed'
                                 ? 'The sample execution completed successfully.'
@@ -747,19 +891,25 @@ function SimulationsPage() {
                 <div className="relative overflow-hidden rounded-2xl bg-[#20232B] p-5 text-white">
                   <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full border border-white/10" />
                   <div className="absolute -right-3 -top-5 h-24 w-24 rounded-full border border-[#9A83FF]/30" />
+
                   <div className="relative">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6D56D2]">
                       <Zap size={18} />
                     </div>
+
                     <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#B9ADEB]">
                       Next step
                     </p>
+
                     <h3 className="mt-2 text-lg font-semibold tracking-tight">
                       Turn every failure into a stronger policy.
                     </h3>
+
                     <p className="mt-2 text-xs leading-5 text-white/55">
-                      Inspect failed runs and refine the rules that govern your agents.
+                      Inspect failed runs and refine the rules that govern
+                      your agents.
                     </p>
+
                     <Link
                       to="/policies"
                       className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#C8BCFF] hover:text-white"
@@ -779,6 +929,7 @@ function SimulationsPage() {
                   title="What do you want to test?"
                   description="Choose a controlled scenario to challenge your agent's behavior."
                 />
+
                 <span className="text-[10px] font-medium uppercase tracking-[0.13em] text-[#9A9DA5]">
                   04 available scenarios
                 </span>
@@ -787,6 +938,7 @@ function SimulationsPage() {
               <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {scenarios.map((scenario) => {
                   const Icon = scenario.icon
+
                   return (
                     <motion.button
                       key={scenario.id}
@@ -803,21 +955,31 @@ function SimulationsPage() {
                         <span className="text-[10px] font-semibold tracking-[0.15em] text-[#B7B7B2]">
                           {scenario.number}
                         </span>
+
                         <div
                           className="flex h-9 w-9 items-center justify-center rounded-xl"
-                          style={{ backgroundColor: `${scenario.color}14`, color: scenario.color }}
+                          style={{
+                            backgroundColor: `${scenario.color}14`,
+                            color: scenario.color,
+                          }}
                         >
                           <Icon size={17} />
                         </div>
                       </div>
-                      <p className="mt-6 text-sm font-semibold">{scenario.title}</p>
+
+                      <p className="mt-6 text-sm font-semibold">
+                        {scenario.title}
+                      </p>
+
                       <p className="mt-2 min-h-[55px] text-xs leading-5 text-[#686D78]">
                         {scenario.description}
                       </p>
+
                       <div className="mt-5 flex items-center justify-between border-t border-[#EEECE5] pt-4">
                         <span className="text-[9px] font-semibold tracking-[0.12em] text-[#9A9DA5]">
                           {scenario.risk}
                         </span>
+
                         <ArrowUpRight
                           size={16}
                           className="text-[#9A9DA5] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#6D56D2]"
@@ -829,10 +991,13 @@ function SimulationsPage() {
               </div>
             </section>
 
-            {/* Footer note */}
+            {/* Footer */}
             <div className="mt-12 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 text-[10px] text-[#9A9DA5] sm:flex-row sm:items-center">
               <p>AgentPit Simulation Workspace · Prototype interface</p>
-              <p>Sample data only. No live payment execution or blockchain writes.</p>
+              <p>
+                Sample data only. No live payment execution or blockchain
+                writes.
+              </p>
             </div>
           </div>
         </main>
@@ -851,11 +1016,16 @@ function SimulationsPage() {
                 <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2]">
                   Simulation setup
                 </p>
-                <h2 className="mt-2 text-xl font-semibold tracking-tight">Configure a test run</h2>
+
+                <h2 className="mt-2 text-xl font-semibold tracking-tight">
+                  Configure a test run
+                </h2>
+
                 <p className="mt-1 text-xs text-[#686D78]">
                   Choose an agent and a scenario to begin.
                 </p>
               </div>
+
               <button
                 type="button"
                 onClick={() => setShowScenarioModal(false)}
@@ -868,31 +1038,44 @@ function SimulationsPage() {
 
             <div className="space-y-6 p-6">
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#686D78]">
+                <label
+                  htmlFor="simulation-agent"
+                  className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#686D78]"
+                >
                   Select agent
                 </label>
+
                 <div className="relative mt-2">
                   <select
+                    id="simulation-agent"
                     value={selectedAgent}
-                    onChange={(event) => setSelectedAgent(event.target.value)}
+                    onChange={(event) =>
+                      setSelectedAgent(event.target.value)
+                    }
                     className="h-12 w-full appearance-none rounded-xl border border-[#E5E2D9] bg-white px-4 pr-10 text-sm outline-none focus:border-[#6D56D2]"
                   >
                     <option>Treasury Agent</option>
                     <option>Settlement Agent</option>
                     <option>Operations Agent</option>
                   </select>
-                  <ChevronDown size={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#686D78]" />
+
+                  <ChevronDown
+                    size={16}
+                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#686D78]"
+                  />
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#686D78]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#686D78]">
                   Choose scenario
-                </label>
+                </p>
+
                 <div className="mt-2 space-y-2">
                   {scenarios.map((scenario) => {
                     const Icon = scenario.icon
                     const active = selectedScenario === scenario.id
+
                     return (
                       <button
                         key={scenario.id}
@@ -906,19 +1089,31 @@ function SimulationsPage() {
                       >
                         <div
                           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                          style={{ backgroundColor: `${scenario.color}14`, color: scenario.color }}
+                          style={{
+                            backgroundColor: `${scenario.color}14`,
+                            color: scenario.color,
+                          }}
                         >
                           <Icon size={16} />
                         </div>
+
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold">{scenario.title}</p>
+                          <p className="text-xs font-semibold">
+                            {scenario.title}
+                          </p>
+
                           <p className="mt-1 text-[10px] text-[#686D78]">
                             {scenario.risk}
                           </p>
                         </div>
-                        <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                          active ? 'border-[#6D56D2] bg-[#6D56D2] text-white' : 'border-[#D6D3CB]'
-                        }`}>
+
+                        <span
+                          className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                            active
+                              ? 'border-[#6D56D2] bg-[#6D56D2] text-white'
+                              : 'border-[#D6D3CB]'
+                          }`}
+                        >
                           {active && <Check size={10} />}
                         </span>
                       </button>
@@ -931,6 +1126,7 @@ function SimulationsPage() {
                 <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5]">
                   Scenario objective
                 </p>
+
                 <p className="mt-2 text-xs leading-5 text-[#686D78]">
                   {selectedScenarioData.detail}
                 </p>
@@ -946,8 +1142,10 @@ function SimulationsPage() {
                 Run simulation
                 <ArrowDownRight size={15} />
               </button>
+
               <p className="text-center text-[10px] leading-5 text-[#9A9DA5]">
-                Demo only. This action creates a local sample result and does not execute a real transaction.
+                Demo only. This action creates a local sample result and does
+                not execute a real transaction.
               </p>
             </div>
           </motion.div>
