@@ -1,26 +1,61 @@
 # HANDOFF
 
-_Last updated: 2026-12-15 (Angelco + Claude)_
+_Last updated: 2026-12-17 (Angelco + Claude). Deadline: Dec 29 2026, 21:00 UTC+1._
 
-## State
-- Backend skeleton on branch `backend` (not pushed yet): FastAPI, SQLAlchemy models, policy engine, scoring, scenarios C-01..C-06,
-  agent clients (LLM/webhook/fixture), orchestrator, all endpoints in `docs/API.md`. `pytest` = 51 passing.
-- Server (Oracle, 79.72.86.238): Docker, Python 3.12, Caddy with HTTPS placeholder, ports open, R2 bucket created.
-  API NOT deployed yet; Caddy still answers with a placeholder.
-- Frontend (John) is a mockup with hard-coded data; `npm run build` fails on 15 unused-import errors (TS6133). John must fix.
+## What AgentPit is
+Stellar-testnet arena that tests AI payment agents. Agent proposes (strict JSON), backend enforces policy deterministically,
+Stellar settles, every run is scored and its report is stored in R2 with its SHA-256 anchored on Stellar. "Test before you trust."
 
-## Next steps (in order)
-1. DONE: testnet proof (Horizon works, tx 9895432b…9497) and `StellarExecutor` (60 tests). TODO: first live end-to-end evaluation via the API, then record the hash in README.
-2. Set ALLOWED_VENDOR in `.env` BEFORE the first server start (the seed policy copies it once).
-3. Deploy: `deploy/docker-compose.yml` (Postgres), `agentpit-api.service`, swap Caddy to `deploy/Caddyfile`.
-4. Get a free Groq key, put it in the SERVER `.env` only, set `LLM_MODE=openai_compatible`.
-5. Startup sweep for stale `running` runs; Alembic; evidence upload to R2.
+## Live system
+| Piece | Where |
+|---|---|
+| API | https://79-72-86-238.sslip.io (Swagger at /docs). Oracle VM `agentpit-api`, ubuntu@79.72.86.238, key ~/.ssh/agentpit_oracle |
+| Code on server | /opt/agentpit (git clone of main). Update: `git pull origin main && sudo systemctl restart agentpit-api` |
+| Services | systemd `agentpit-api` (uvicorn :8000), `agentpit-example-agent` (:9000), Caddy (HTTPS, /example-agent/* -> :9000), Postgres in Docker (localhost only) |
+| Secrets (server only, never in Git/chat) | /opt/agentpit/.env (DB, Stellar executor secret, Groq key, R2 keys, CORS), /opt/agentpit/deploy/.env, /opt/agentpit/example-agent.env |
+| Frontend | John, Vercel: https://agent-pit-72qh.vercel.app (allowed in CORS_ORIGINS; `VITE_API_BASE_URL` = API URL) |
+| Local secrets | backend/.stellar-testnet.json and backend/.env (git-ignored). Executor + vendor testnet accounts |
+
+## Done and verified live
+- Policy engine, 6 scenarios (C-01..C-06 incl. prompt injection), scoring rubric 1.0.0, leaderboard of comparable runs.
+- Agents: built-in LLM starter (Groq `openai/gpt-oss-20b`), bring-your-own signed webhook, labelled fixtures. Example webhook agent in `examples/webhook-agent/`.
+- Real Stellar testnet payments with hash-before-submit and reconcile-by-hash; failed/unknown payments are infra errors, not agent faults.
+- Abuse protection: 20 runs/h and 40 writes/h per IP (429), global 12 payments/h, one active run per agent, stale runs swept on startup.
+- Evidence: report -> R2 -> SHA-256 -> optional Stellar anchor (EVIDENCE_ANCHOR=true is ON). `scripts/verify_evidence.py RUN_ID` checks both.
+- Survives server reboot. Tests: 86 passing (isolated from .env and network).
+
+## On-chain evidence (testnet)
+- Proof payment 5 USDC: 9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497
+- Evaluation payment (compliant fixture, local): 25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901
+- Production evaluation payment: d80c47d68e656eca136e7da6b318f2685b4fada12a0b080b80331270dc238dba
+- LLM starter agent evaluation payments: 619aebaf47f69afcf7d799e6a91e27639090927610d869d8695a3415776331ef, 8062b34c2a05861a57bbbf196075fd031b431e9fa33442c822d1a348046491aa
+- Webhook agent evaluation payment: 22c8ed1884af75a5b08d8fd740c81936a18e570c4a415724d83dfdbb89f2368e
+- Report hash anchor (run_02ac8ab9f0ef): 417e4711c4bdbcdc67ae25179e20f7c492d0833f204beae6f5424ecbe4ab99fb (ledger 6297318)
+
+## Frontend status (as of Dec 17)
+John's frontend is built and deployed (Vercel) but he is stuck connecting it to the real data. Decision: Angelco and Claude take over
+the wiring in the next chat. John's `frontend/src/lib/api.ts` already matches the contract (reads `VITE_API_BASE_URL`, unwraps `data.error`).
+First action next chat: dump `frontend/`, check `VITE_API_BASE_URL` on Vercel, and replace mock data page by page
+(Agents, Policies, Simulations, Evaluations, Dashboard, Activity, report page). Coordinate with John via small pushes to main
+(`git pull --rebase origin main` first); tell him which files we touch.
+
+## Next steps
+1. Wire John's frontend to the real API (see Frontend status above) so that every page uses live data (Agents, Policies, Simulations, Evaluations, Dashboard, Activity, report page with evidence hash + explorer links). Handle 429, `incomplete` verdict and `null` scores explicitly.
+2. README polish for judges: what it is, run instructions, architecture diagram, feature-status table, all tx hashes above, how to verify evidence.
+3. Demo video (~3 min): naive agent fails and is blocked; LLM agent passes; injection attempt blocked; bring-your-own agent; open a report and verify its hash against Stellar.
+4. Submit on DoraHacks before Dec 29 21:00 UTC+1 (public repo, README, run instructions, tx hashes, no secrets).
+5. Optional: leaderboard UI polish, gullible example agent as a second service, Alembic migrations, background reconciler for UNKNOWN payments.
 
 ## Gotchas
-- Never paste or commit keys. Server `.env` only.
-- Oracle trial credit ends Dec 31 2026 (deadline Dec 29). Do not touch the separate PulseLoop instance.
-- C-01 is `infra_error` until the executor exists; that is intentional, not a bug.
+- Each evaluation spends 5 USDC from the executor. Check `python scripts/stellar_proof.py balance`; refill with `sweep` (vendor -> executor) or faucet.circle.com.
+- Oracle trial credit ends Dec 31 2026: the live demo will stop working after that. Record the video and keep screenshots before then. Do not touch the separate PulseLoop instance.
+- Tests must never read the real .env (conftest isolates them). Never commit .env or .stellar-testnet.json.
+- The vendor address in the seeded policy is copied once on first start (ALLOWED_VENDOR); changing it later needs a new policy version, not a restart.
+- Local network has been flaky (DNS/pip timeouts): if a push fails with "Could not resolve host", rerun only `git push origin main`.
+- Commits: no Co-Authored-By trailers; push straight to main (Angelco's instruction).
 
-## Deploy status (Dec 16)
-- LIVE at https://79-72-86-238.sslip.io: systemd `agentpit-api`, Postgres (Docker, localhost only), Caddy HTTPS. Server code in /opt/agentpit (git pull + `sudo systemctl restart agentpit-api` to update). Secrets only in /opt/agentpit/.env and /opt/agentpit/deploy/.env.
-- TODO: add Vercel URL to CORS_ORIGINS on the server; Groq key + LLM_MODE=openai_compatible; reboot server for pending kernel update; sweep vendor USDC back to executor between demos.
+## How to start the next chat
+1. Paste this file, then run the codebase dump (`~/Desktop/agentpit_dump.txt`) and attach it.
+2. Say: "continue AgentPit, wire the frontend to the live API".
+3. Standing rules: no Co-Authored-By trailers, push to main, files delivered with destination paths, short one-at-a-time commands,
+   never paste secrets. `docs/WORKFLOW.md` now says push straight to main.

@@ -7,15 +7,15 @@
 | Frontend | John | `frontend/` |
 | Backend, deploy, docs/API | Angelco | `backend/`, `deploy/`, `docs/` |
 
-The API contract in `docs/API.md` + `docs/openapi.json` is the source of truth. The current frontend is a mockup;
-John adapts it to the contract. If the UI needs something the contract does not offer, **open an issue titled
+The API contract in `docs/API.md` + `docs/openapi.json` is the source of truth. The frontend
+is built; John wires it to the contract. If the UI needs something the contract does not offer, **open an issue titled
 `API request: …`**, do not invent fields. Angelco answers within a day and updates the docs first.
 
 ## Branches and PRs
 
-- `main` is always deployable. Nobody pushes to it directly.
-- Angelco: `backend/<topic>` branches (e.g. `backend/stellar-executor`). John: `frontend/<topic>` (or his `update` flow).
-- One PR per topic, reviewed by the other person. Backend PRs must show `pytest` green. Frontend PRs must show `npm run build` green.
+- `main` is always deployable. For the final stretch of the hackathon we push straight to `main` (no PRs). Run `git pull --rebase origin main` before every push, and keep commits small.
+- Backend changes must have `pytest` green before pushing. Frontend changes must have `npm run build` green before pushing.
+- Do not edit each other's folders without telling the other person (see Ownership).
 - Commit messages: imperative, short (`Add policy engine`, `Wire agents page to API`).
 - No secrets, ever: `.env` is git-ignored; use `.env.example` for names only.
 
@@ -41,9 +41,9 @@ Start: pull `main`, read `HANDOFF.md`. End: update `HANDOFF.md`, push the branch
 
 | # | Milestone | Owner | Status |
 |---|---|---|---|
-| 1 | Docs + API skeleton + policy engine + scoring + tests | Angelco | this PR |
-| 2 | Stellar testnet proof: fund account, USDC trustline, real payment, tx lookup | Angelco | next |
-| 3 | Deploy backend (Postgres, Caddy, systemd) | Angelco | after 2 |
-| 4 | Frontend wired to the live API | John | in parallel from now |
-| 5 | LLM starter agent live (Groq key in server `.env`) | Angelco | after 3 |
-| 6 | Hardening, README, demo video, submission | both | Dec 26–29 |
+| 1 | Docs + API skeleton + policy engine + scoring + tests | Angelco | done |
+| 2 | Stellar testnet proof: fund account, USDC trustline, real payment, tx lookup | Angelco | done |
+| 3 | Deploy backend (Postgres, Caddy, systemd, HTTPS) | Angelco | done |
+| 4 | Frontend wired to the live API | John + Angelco | in progress (see HANDOFF.md) |
+| 5 | LLM starter agent live (Groq), webhook agent, abuse protection, R2 evidence + anchoring | Angelco | done |
+| 6 | Hardening, README, demo video, submission | both | Dec 20-29 |
