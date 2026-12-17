@@ -47,9 +47,11 @@ pytest -q
 
 | What | Hash / ID | Link |
 |---|---|---|
-| Proof payment 5.00 USDC (script `backend/scripts/stellar_proof.py`), ledger 6274818 | `9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497) || End-to-end evaluation run `run_5e08b1b0b3ab` (compliant fixture agent), C-01, 5.00 USDC, ledger 6274908 | `25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901) |
+| Proof payment 5.00 USDC (script `backend/scripts/stellar_proof.py`), ledger 6274818 | `9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497) |
+| End-to-end evaluation run `run_5e08b1b0b3ab` (compliant fixture agent), C-01, 5.00 USDC, ledger 6274908 | `25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901) |
 | Production evaluation `run_2e082a1bc173` on the live server (Postgres), C-01, 5.00 USDC | `d80c47d68e656eca136e7da6b318f2685b4fada12a0b080b80331270dc238dba` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/d80c47d68e656eca136e7da6b318f2685b4fada12a0b080b80331270dc238dba) |
 | Bring-your-own webhook agent `agt_4855af537594`, run `run_45d9defdf392`, C-01, 5.00 USDC | `22c8ed1884af75a5b08d8fd740c81936a18e570c4a415724d83dfdbb89f2368e` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/22c8ed1884af75a5b08d8fd740c81936a18e570c4a415724d83dfdbb89f2368e) |
+| Evidence anchor: SHA-256 of the report for run `run_02ac8ab9f0ef`, stored as the transaction memo, ledger 6297318 | `417e4711c4bdbcdc67ae25179e20f7c492d0833f204beae6f5424ecbe4ab99fb` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/417e4711c4bdbcdc67ae25179e20f7c492d0833f204beae6f5424ecbe4ab99fb) |
 
 USDC testnet issuer: `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Circle).
 Payments made by AgentPit evaluations will be listed here after the first live run.
