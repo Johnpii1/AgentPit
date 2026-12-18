@@ -23,7 +23,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import agentPitLogo from '../assets/images/agentpit.png'
+import agentPitDarkLogo  from '../assets/images/agentpit.light.png'
+import  agentPitLightLogo from '../assets/images/agentpit.png'
 import {
   ApiError,
   createRun,
@@ -280,13 +281,25 @@ function Sidebar({
         }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
-          <Link to="/" className="flex items-center">
-            <img
-              src={agentPitLogo}
-              alt="AgentPit"
-              className="h-9 w-auto object-contain"
-            />
-          </Link>
+         <Link
+  to="/"
+  aria-label="AgentPit home"
+  className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
+>
+  <img
+    src={agentPitLightLogo}
+    alt="AgentPit"
+    className="h-auto w-[150px] max-h-[48px] object-contain dark:hidden"
+    draggable={false}
+  />
+
+  <img
+    src={agentPitDarkLogo}
+    alt="AgentPit"
+    className="hidden h-auto w-[150px] max-h-[48px] object-contain dark:block"
+    draggable={false}
+  />
+</Link>
 
           <button
             type="button"

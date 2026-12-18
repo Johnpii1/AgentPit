@@ -26,7 +26,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import agentPitLogo from '../assets/images/agentpit.png'
+import agentPitDarkLogo from '../assets/images/agentpit.light.png'
+import agentPitLightLogo from '../assets/images/agentpit.png'
 import {
   createPolicy,
   createPolicyVersion,
@@ -211,19 +212,29 @@ function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] transition-colors duration-300 dark:border-[#363A49] dark:bg-[#11131A] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-          open ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] transition-colors duration-300 dark:border-[#363A49] dark:bg-[#11131A] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'
+          }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
-          <Link to="/" className="flex items-center">
+          <Link
+            to="/"
+            aria-label="AgentPit home"
+            className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
+          >
             <img
-              src={agentPitLogo}
+              src={agentPitLightLogo}
               alt="AgentPit"
-              className="h-9 w-auto object-contain"
+              className="h-auto w-[150px] max-h-[48px] object-contain dark:hidden"
+              draggable={false}
+            />
+
+            <img
+              src={agentPitDarkLogo}
+              alt="AgentPit"
+              className="hidden h-auto w-[150px] max-h-[48px] object-contain dark:block"
+              draggable={false}
             />
           </Link>
-
           <button
             type="button"
             onClick={onClose}
@@ -268,11 +279,10 @@ function Sidebar({
                       key={item.label}
                       to={item.path}
                       onClick={onClose}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all ${
-                        active
+                      className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[12px] transition-all ${active
                           ? 'bg-[#20232B] font-semibold text-white dark:bg-[#252936]'
                           : 'text-[#686D78] hover:bg-white hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white'
-                      }`}
+                        }`}
                     >
                       <Icon size={16} />
                       {item.label}
@@ -335,11 +345,10 @@ function PolicyCard({
       type="button"
       onClick={onClick}
       whileHover={{ y: -2 }}
-      className={`w-full rounded-2xl border p-5 text-left transition-all ${
-        selected
+      className={`w-full rounded-2xl border p-5 text-left transition-all ${selected
           ? 'border-[#6D56D2]/40 bg-white shadow-[0_8px_30px_rgba(32,35,43,0.045)] dark:border-[#9A83FF]/40 dark:bg-[#1B1E28] dark:shadow-black/10'
           : 'border-[#E5E2D9] bg-white/50 hover:border-[#CFCBC1] hover:bg-white dark:border-[#363A49] dark:bg-[#1B1E28]/60 dark:hover:border-[#4A4E5D] dark:hover:bg-[#1B1E28]'
-      }`}
+        }`}
     >
       <div className="flex items-start gap-3">
         <div
@@ -934,11 +943,10 @@ function PoliciesPage() {
                         key={filter}
                         type="button"
                         onClick={() => setActiveFilter(filter)}
-                        className={`shrink-0 rounded-full px-4 py-2 text-[9px] font-semibold transition-all ${
-                          active
+                        className={`shrink-0 rounded-full px-4 py-2 text-[9px] font-semibold transition-all ${active
                             ? 'bg-[#20232B] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
                             : 'border border-[#E5E2D9] text-[#686D78] hover:bg-white dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28]'
-                        }`}
+                          }`}
                       >
                         {filter}
                       </button>
@@ -1154,11 +1162,10 @@ function PoliciesPage() {
                                 key={version.id}
                                 type="button"
                                 onClick={() => setSelectedVersionId(version.id)}
-                                className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${
-                                  active
+                                className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${active
                                     ? 'border-[#6D56D2]/40 bg-[#6D56D2]/[0.05] dark:border-[#9A83FF]/40 dark:bg-[#9A83FF]/[0.08]'
                                     : 'border-[#E5E2D9] bg-white/70 hover:bg-white dark:border-[#363A49] dark:bg-[#252936] dark:hover:bg-[#2C3040]'
-                                }`}
+                                  }`}
                               >
                                 <span className="text-[10px] font-semibold">
                                   v{version.version}

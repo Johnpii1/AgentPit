@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import agentPitLogo from '../assets/images/agentpit.png'
+import agentPitDarkLogo from '../assets/images/agentpit.light.png'
+import agentPitLightLogo from '../assets/images/agentpit.png'
 import {
   ArrowLeft,
   ArrowRight,
@@ -198,11 +199,24 @@ function HelpPage() {
       {/* Top navigation */}
       <header className="sticky top-0 z-30 border-b border-[#E5E2D9] bg-[#F5F3ED]/95 backdrop-blur-xl dark:border-[#363A49] dark:bg-[#11131A]/95">
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link to="/dashboard" className="flex items-center">
+
+          <Link
+            to="/dashboard"
+            aria-label="AgentPit home"
+            className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
+          >
             <img
-              src={agentPitLogo}
+              src={agentPitLightLogo}
               alt="AgentPit"
-              className="h-10 w-auto max-w-[180px] object-contain object-left"
+              className="h-auto w-[150px] max-h-[48px] object-contain dark:hidden"
+              draggable={false}
+            />
+
+            <img
+              src={agentPitDarkLogo}
+              alt="AgentPit"
+              className="hidden h-auto w-[150px] max-h-[48px] object-contain dark:block"
+              draggable={false}
             />
           </Link>
 
@@ -298,8 +312,8 @@ function HelpPage() {
               type="button"
               onClick={() => selectCategory('all')}
               className={`text-[10px] font-semibold transition-colors ${selectedCategory === 'all'
-                  ? 'text-[#6D56D2] dark:text-[#9A83FF]'
-                  : 'text-[#686D78] hover:text-[#6D56D2] dark:text-[#C0C4D0] dark:hover:text-[#9A83FF]'
+                ? 'text-[#6D56D2] dark:text-[#9A83FF]'
+                : 'text-[#686D78] hover:text-[#6D56D2] dark:text-[#C0C4D0] dark:hover:text-[#9A83FF]'
                 }`}
             >
               View all topics <ArrowRight size={12} className="ml-1 inline" />
@@ -320,8 +334,8 @@ function HelpPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.045 }}
                   className={`group flex min-h-[126px] items-start gap-4 rounded-2xl border p-5 text-left transition-all ${active
-                      ? 'border-[#6D56D2]/40 bg-[#6D56D2]/[0.045] shadow-[0_8px_30px_rgba(109,86,210,0.06)] dark:border-[#9A83FF]/40 dark:bg-[#9A83FF]/[0.08]'
-                      : 'border-[#E5E2D9] bg-white/70 hover:-translate-y-1 hover:border-[#6D56D2]/30 hover:bg-white dark:border-[#363A49] dark:bg-[#1B1E28]/70 dark:hover:border-[#9A83FF]/35 dark:hover:bg-[#1B1E28]'
+                    ? 'border-[#6D56D2]/40 bg-[#6D56D2]/[0.045] shadow-[0_8px_30px_rgba(109,86,210,0.06)] dark:border-[#9A83FF]/40 dark:bg-[#9A83FF]/[0.08]'
+                    : 'border-[#E5E2D9] bg-white/70 hover:-translate-y-1 hover:border-[#6D56D2]/30 hover:bg-white dark:border-[#363A49] dark:bg-[#1B1E28]/70 dark:hover:border-[#9A83FF]/35 dark:hover:bg-[#1B1E28]'
                     }`}
                 >
                   <div
@@ -374,8 +388,8 @@ function HelpPage() {
                 type="button"
                 onClick={() => selectCategory('all')}
                 className={`rounded-full px-4 py-2 text-[9px] font-semibold transition-colors ${selectedCategory === 'all'
-                    ? 'bg-[#20232B] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
-                    : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#6D56D2]/40 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#9A83FF]/40'
+                  ? 'bg-[#20232B] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                  : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#6D56D2]/40 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#9A83FF]/40'
                   }`}
               >
                 All questions
@@ -387,8 +401,8 @@ function HelpPage() {
                   type="button"
                   onClick={() => selectCategory(category.id)}
                   className={`rounded-full px-4 py-2 text-[9px] font-semibold transition-colors ${selectedCategory === category.id
-                      ? 'bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
-                      : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#6D56D2]/40 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#9A83FF]/40'
+                    ? 'bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                    : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#6D56D2]/40 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#9A83FF]/40'
                     }`}
                 >
                   {category.title}
@@ -454,8 +468,8 @@ function HelpPage() {
 
                         <span
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all ${isOpen
-                              ? 'rotate-180 bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
-                              : 'bg-white text-[#686D78] dark:bg-[#252936] dark:text-[#C0C4D0]'
+                            ? 'rotate-180 bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                            : 'bg-white text-[#686D78] dark:bg-[#252936] dark:text-[#C0C4D0]'
                             }`}
                         >
                           <ChevronDown size={15} />

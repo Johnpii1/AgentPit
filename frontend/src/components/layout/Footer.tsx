@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import stellarLogo from '../../assets/images/stellar1.png'
-import agentPitLogo from '../../assets/images/agentpit.png'
+import agentPitDarkLogo from '../../assets/images/agentpit.light.png'
+import agentPitLightLogo from '../../assets/images/agentpit.png'
 
 const footerLinks = {
   Platform: [
@@ -88,8 +89,6 @@ function FooterParticleField() {
     }
 
     const draw = () => {
-      if (!context) return
-
       context.clearRect(0, 0, width, height)
 
       time += 0.006
@@ -202,10 +201,19 @@ function Footer() {
               aria-label="AgentPit home"
               className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02]"
             >
+              {/* Light mode logo */}
               <img
-                src={agentPitLogo}
+                src={agentPitLightLogo}
                 alt="AgentPit - Test. Challenge. Trust."
-                className="h-auto w-[220px] max-w-full object-contain sm:w-[250px]"
+                className="h-auto w-[220px] max-w-full object-contain sm:w-[250px] dark:hidden"
+                draggable={false}
+              />
+
+              {/* Dark mode logo */}
+              <img
+                src={agentPitDarkLogo}
+                alt="AgentPit - Test. Challenge. Trust."
+                className="hidden h-auto w-[220px] max-w-full object-contain sm:w-[250px] dark:block"
                 draggable={false}
               />
             </Link>

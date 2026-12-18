@@ -22,7 +22,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import agentPitLogo from '../assets/images/agentpit.png'
+import agentPitDarkLogo from '../assets/images/agentpit.light.png'
+import agentPitLightLogo from '../assets/images/agentpit.png'
 
 type ActivityType =
   | 'Agent'
@@ -382,13 +383,25 @@ function ActivityPage() {
       <div className="flex min-h-screen">
         {/* Sidebar */}
         <aside className="hidden w-[250px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F8F7F2] px-5 py-6 dark:border-[#363A49] dark:bg-[#171923] lg:flex">
-          <Link to="/dashboard" className="flex items-center px-2">
-            <img
-              src={agentPitLogo}
-              alt="AgentPit"
-              className="h-10 w-auto max-w-[180px] object-contain object-left"
-            />
-          </Link>
+         <Link
+  to="/dashboard"
+  aria-label="AgentPit home"
+  className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
+>
+  <img
+    src={agentPitLightLogo}
+    alt="AgentPit"
+    className="h-auto w-[150px] max-h-[48px] object-contain dark:hidden"
+    draggable={false}
+  />
+
+  <img
+    src={agentPitDarkLogo}
+    alt="AgentPit"
+    className="hidden h-auto w-[150px] max-h-[48px] object-contain dark:block"
+    draggable={false}
+  />
+</Link>
 
           <div className="mt-11">
             <p className="px-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9A9DA5] dark:text-[#85899A]">
@@ -415,10 +428,11 @@ function ActivityPage() {
                   <Link
                     key={item.label}
                     to={item.to}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${active
+                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${
+                      active
                         ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
                         : 'text-[#686D78] hover:bg-[#EEECE5] hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white'
-                      }`}
+                    }`}
                   >
                     <Icon size={17} />
                     {item.label}
@@ -605,10 +619,11 @@ function ActivityPage() {
                   <button
                     type="button"
                     onClick={() => setShowFilters((current) => !current)}
-                    className={`flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-medium transition ${showFilters
+                    className={`flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-medium transition ${
+                      showFilters
                         ? 'border-[#6D56D2] bg-[#6D56D2]/[0.06] text-[#5B45BD] dark:border-[#9A83FF] dark:bg-[#9A83FF]/10 dark:text-[#B9AAFF]'
                         : 'border-[#E5E2D9] bg-white text-[#686D78] hover:text-[#20232B] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:text-white'
-                      }`}
+                    }`}
                   >
                     <Filter size={15} />
                     Filters
@@ -643,10 +658,11 @@ function ActivityPage() {
                               key={status}
                               type="button"
                               onClick={() => setActiveStatus(status)}
-                              className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${activeStatus === status
+                              className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
+                                activeStatus === status
                                   ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
                                   : 'bg-[#F5F3ED] text-[#686D78] hover:text-[#20232B] dark:bg-[#252936] dark:text-[#C0C4D0] dark:hover:text-white'
-                                }`}
+                              }`}
                             >
                               {status}
                             </button>
@@ -671,10 +687,11 @@ function ActivityPage() {
                       key={category}
                       type="button"
                       onClick={() => setActiveCategory(category)}
-                      className={`rounded-full px-4 py-2 text-[10px] font-semibold transition ${activeCategory === category
+                      className={`rounded-full px-4 py-2 text-[10px] font-semibold transition ${
+                        activeCategory === category
                           ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
                           : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#C9C3DA] hover:text-[#20232B] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#6D56D2] dark:hover:text-white'
-                        }`}
+                      }`}
                     >
                       {category}
                     </button>
@@ -710,10 +727,11 @@ function ActivityPage() {
                               transition={{ delay: index * 0.035 }}
                               type="button"
                               onClick={() => setSelectedEvent(event)}
-                              className={`relative flex w-full gap-4 rounded-2xl border p-4 text-left transition sm:p-5 ${active
+                              className={`relative flex w-full gap-4 rounded-2xl border p-4 text-left transition sm:p-5 ${
+                                active
                                   ? 'border-[#C9C0E8] bg-white shadow-[0_8px_24px_rgba(32,35,43,0.04)] dark:border-[#6D56D2]/60 dark:bg-[#1B1E28] dark:shadow-none'
                                   : 'border-[#E5E2D9] bg-white hover:border-[#C9C3DA] dark:border-[#363A49] dark:bg-[#1B1E28] dark:hover:border-[#6D56D2]/50'
-                                }`}
+                              }`}
                             >
                               <div
                                 className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-4 border-[#F5F3ED] dark:border-[#1B1E28]"
