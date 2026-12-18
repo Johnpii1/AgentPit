@@ -209,6 +209,25 @@ function SectionTitle({
   )
 }
 
+function ReviewRow({
+  label,
+  value,
+}: {
+  label: string
+  value: string
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/50 px-4 py-3 dark:border-[#363A49] dark:bg-[#252936]">
+      <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+        {label}
+      </span>
+      <span className="max-w-[60%] truncate text-right text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
+        {value}
+      </span>
+    </div>
+  )
+}
+
 function NewAgentPage() {
   const navigate = useNavigate()
 
@@ -311,7 +330,6 @@ function NewAgentPage() {
       <Sidebar />
 
       <main className="min-w-0 flex-1">
-        {/* Header */}
         <header className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-5 sm:px-8 lg:px-10 dark:border-[#363A49]">
           <div className="flex items-center gap-3">
             <Link
@@ -339,7 +357,6 @@ function NewAgentPage() {
         </header>
 
         <div className="mx-auto max-w-[1200px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-          {/* Intro */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -364,7 +381,6 @@ function NewAgentPage() {
             </p>
           </motion.div>
 
-          {/* Step navigation */}
           <div className="mt-10 rounded-2xl border border-[#E5E2D9] bg-white/60 p-4 sm:p-6 dark:border-[#363A49] dark:bg-[#1B1E28]">
             <div className="grid grid-cols-4 gap-2">
               {steps.map((item, index) => {
@@ -433,7 +449,6 @@ function NewAgentPage() {
           </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
-            {/* Main form */}
             <div className="min-w-0">
               <motion.div
                 key={step}
@@ -791,7 +806,6 @@ function NewAgentPage() {
                   </>
                 )}
 
-                {/* Footer navigation */}
                 <div className="mt-9 flex items-center justify-between border-t border-[#E5E2D9] pt-6 dark:border-[#363A49]">
                   <button
                     type="button"
@@ -845,7 +859,6 @@ function NewAgentPage() {
               </motion.div>
             </div>
 
-            {/* Right information panel */}
             <aside className="space-y-4">
               <div className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
                 <div className="flex items-center justify-between">

@@ -10,16 +10,13 @@ type Particle = {
   y: number
   vx: number
   vy: number
-  originX: number
-  originY: number
+  progress: number
+  offset: number
   speed: number
   size: number
   alpha: number
   phase: number
   color: string
-  stream: number
-  drift: number
-  spread: number
 }
 
 type PointerData = {
@@ -82,54 +79,34 @@ function ParticleField({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    const getStreamY = (x: number, stream: number) => {
-      const normalizedX = x / Math.max(width, 1)
-
-      const mainWave =
-        Math.sin(normalizedX * Math.PI * 2.2 + stream * 0.8) *
-        height * 0.105
+    // Horizontal S-shaped wave.
+    // Particles travel smoothly from left to right.
+    const getWaveY = (progress: number) => {
+      const primaryWave =
+        Math.sin(progress * Math.PI * 2.2 + time * 0.55) *
+        height * 0.24
 
       const secondaryWave =
-        Math.sin(normalizedX * Math.PI * 4.4 + stream * 1.7) *
+        Math.sin(progress * Math.PI * 4.4 + time * 0.3) *
         height * 0.045
 
-      const gentleWave =
-        Math.cos(normalizedX * Math.PI * 1.3 + stream) *
-        height * 0.035
-
-      const streamOffset = [-0.07, 0.08, 0.23][stream] * height
+      const gentleMovement =
+        Math.cos(progress * Math.PI * 1.1 + time * 0.35) *
+        height * 0.025
 
       return (
-        height * 0.12 +
-        streamOffset +
-        mainWave +
+        height * 0.48 +
+        primaryWave +
         secondaryWave +
-        gentleWave
+        gentleMovement
       )
     }
 
-    const getFormationPoint = () => {
-      const x = random(-30, width + 30)
-      const stream = Math.floor(random(0, 3))
-
-      const spread =
-        Math.random() < 0.78
-          ? gaussian() * height * 0.075
-          : gaussian() * height * 0.22
-
-      return {
-        x,
-        y: getStreamY(x, stream) + spread,
-        stream,
-        spread: Math.abs(spread),
-      }
-    }
-
     const createParticles = () => {
-      const count = window.innerWidth < 640 ? 1500 : 4800
+      const count = window.innerWidth < 640 ? 450 : 1100
 
       particles = Array.from({ length: count }, () => {
-        const origin = getFormationPoint()
+        const progress = Math.random()
         const isPurple = Math.random() < 0.8
 
         const color = isPurple
@@ -137,35 +114,46 @@ function ParticleField({
           : colors[Math.floor(random(4, colors.length))]
 
         const size =
-          Math.random() < 0.94
-            ? random(0.5, 1.35)
-            : random(1.4, 2.2)
+          Math.random() < 0.75
+            ? random(1, 1.8)
+            : Math.random() < 0.9
+              ? random(1.8, 2.6)
+              : random(2.6, 3.4)
+
+        // Wider distribution around the wave.
+        const offset = gaussian() * height * 0.12
 
         return {
-          x: origin.x + random(-8, 8),
-          y: origin.y + random(-8, 8),
-          vx: random(-0.2, 0.2),
-          vy: random(-0.2, 0.2),
-          originX: origin.x,
-          originY: origin.y,
-          speed: random(0.7, 1.6),
+          x: progress * width,
+          y: getWaveY(progress) + offset,
+          vx: 0,
+          vy: 0,
+          progress,
+          offset,
+          speed: random(0.7, 1.5),
           size,
-          alpha: random(0.48, 0.95),
+          alpha: random(0.25, 0.55),
           phase: random(0, Math.PI * 2),
           color,
-          stream: origin.stream,
-          drift: random(0.45, 1.25),
-          spread: origin.spread,
         }
       })
     }
 
     const drawParticle = (p: Particle) => {
       const pulse =
-        0.82 + Math.sin(time * p.speed + p.phase) * 0.18
+        0.85 + Math.sin(time * p.speed + p.phase) * 0.15
 
       const alpha = Math.min(1, p.alpha * pulse)
 
+      // Soft outer glow.
+      ctx.globalAlpha = alpha * 0.08
+      ctx.fillStyle = p.color
+
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, p.size * 3, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Main particle.
       ctx.globalAlpha = alpha
       ctx.fillStyle = p.color
 
@@ -173,11 +161,19 @@ function ParticleField({
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
       ctx.fill()
 
-      if (p.size > 1.5) {
-        ctx.globalAlpha = alpha * 0.16
+      // Subtle highlight.
+      if (p.size > 2.6) {
+        ctx.globalAlpha = alpha * 0.2
+        ctx.fillStyle = '#FFFFFF'
 
         ctx.beginPath()
-        ctx.arc(p.x, p.y, p.size * 4.5, 0, Math.PI * 2)
+        ctx.arc(
+          p.x - p.size * 0.25,
+          p.y - p.size * 0.25,
+          p.size * 0.25,
+          0,
+          Math.PI * 2,
+        )
         ctx.fill()
       }
     }
@@ -187,25 +183,24 @@ function ParticleField({
 
       ctx.clearRect(0, 0, width, height)
 
-      // Detect the currently selected application theme.
       const isDark = document.documentElement.classList.contains('dark')
 
       const atmosphere = ctx.createRadialGradient(
-        width * 0.65,
-        height * 0.2,
+        width * 0.72,
+        height * 0.48,
         0,
-        width * 0.65,
-        height * 0.2,
-        Math.max(width, height) * 0.75,
+        width * 0.72,
+        height * 0.48,
+        Math.max(width, height) * 0.65,
       )
 
       if (isDark) {
-        atmosphere.addColorStop(0, 'rgba(109, 86, 210, 0.19)')
-        atmosphere.addColorStop(0.4, 'rgba(228, 119, 69, 0.075)')
+        atmosphere.addColorStop(0, 'rgba(109, 86, 210, 0.12)')
+        atmosphere.addColorStop(0.4, 'rgba(228, 119, 69, 0.045)')
         atmosphere.addColorStop(1, 'rgba(17, 19, 26, 0)')
       } else {
-        atmosphere.addColorStop(0, 'rgba(109, 86, 210, 0.09)')
-        atmosphere.addColorStop(0.4, 'rgba(228, 119, 69, 0.045)')
+        atmosphere.addColorStop(0, 'rgba(109, 86, 210, 0.055)')
+        atmosphere.addColorStop(0.4, 'rgba(228, 119, 69, 0.025)')
         atmosphere.addColorStop(1, 'rgba(245, 243, 237, 0)')
       }
 
@@ -213,26 +208,27 @@ function ParticleField({
       ctx.fillRect(0, 0, width, height)
 
       const pointer = pointerRef.current
-      const interactionRadius = 270
+      const interactionRadius = 230
 
       for (const p of particles) {
-        const wave = time * p.speed + p.phase
+        // Horizontal left-to-right movement.
+        p.progress += 0.00042 * p.speed
 
-        const streamFlow =
-          Math.sin(p.x * 0.003 + wave + p.stream) * 0.7
+        if (p.progress > 1.04) {
+          p.progress = -0.04
+          p.offset = gaussian() * height * 0.12
+          p.vx = 0
+          p.vy = 0
+        }
 
-        const flowX =
-          p.drift * 0.32 +
-          Math.sin(p.y * 0.006 + wave) * 0.5 +
-          streamFlow * 0.3
+        const targetX = p.progress * width
+        const targetY = getWaveY(p.progress) + p.offset
 
-        const flowY =
-          Math.cos(p.x * 0.004 + wave + p.stream) * 0.8 +
-          Math.sin(p.y * 0.003 - wave) * 0.35
+        // Smoothly follow the same wave flow.
+        p.vx += (targetX - p.x) * 0.018
+        p.vy += (targetY - p.y) * 0.018
 
-        p.vx += flowX * 0.018
-        p.vy += flowY * 0.018
-
+        // Mouse interaction.
         if (pointer.active) {
           const dx = p.x - pointer.x
           const dy = p.y - pointer.y
@@ -245,11 +241,11 @@ function ParticleField({
             const normalX = dx / distance
             const normalY = dy / distance
 
-            p.vx += normalX * force * 1.25
-            p.vy += normalY * force * 1.25
+            p.vx += normalX * force * 1.5
+            p.vy += normalY * force * 1.5
 
-            p.vx += -normalY * force * 0.8
-            p.vy += normalX * force * 0.8
+            p.vx += -normalY * force * 0.7
+            p.vy += normalX * force * 0.7
 
             const pointerVelocityX =
               pointer.x - pointer.previousX
@@ -257,38 +253,16 @@ function ParticleField({
             const pointerVelocityY =
               pointer.y - pointer.previousY
 
-            p.vx -= pointerVelocityX * force * 0.022
-            p.vy -= pointerVelocityY * force * 0.022
+            p.vx -= pointerVelocityX * force * 0.018
+            p.vy -= pointerVelocityY * force * 0.018
           }
         }
 
-        p.vx += (p.originX - p.x) * 0.00065
-        p.vy += (p.originY - p.y) * 0.00065
-
-        p.vx *= 0.972
-        p.vy *= 0.972
+        p.vx *= 0.91
+        p.vy *= 0.91
 
         p.x += p.vx
         p.y += p.vy
-
-        if (p.x < -60) {
-          p.x = width + 40
-          p.originX = width + 30
-          p.originY =
-            getStreamY(p.originX, p.stream) +
-            gaussian() * height * 0.08
-        }
-
-        if (p.x > width + 60) {
-          p.x = -40
-          p.originX = -30
-          p.originY =
-            getStreamY(p.originX, p.stream) +
-            gaussian() * height * 0.08
-        }
-
-        if (p.y < -120) p.y = height + 100
-        if (p.y > height + 120) p.y = -100
 
         drawParticle(p)
       }

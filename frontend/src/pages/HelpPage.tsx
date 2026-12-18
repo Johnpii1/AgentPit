@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
+import agentPitLogo from '../assets/images/agentpit.png'
 import {
   ArrowLeft,
   ArrowRight,
@@ -197,18 +198,12 @@ function HelpPage() {
       {/* Top navigation */}
       <header className="sticky top-0 z-30 border-b border-[#E5E2D9] bg-[#F5F3ED]/95 backdrop-blur-xl dark:border-[#363A49] dark:bg-[#11131A]/95">
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link to="/dashboard" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#20232B] text-white dark:bg-[#252936]">
-              <CircleHelp size={19} />
-            </div>
-            <div>
-              <p className="text-sm font-bold tracking-tight">
-                AgentPit <span className="text-[#6D56D2] dark:text-[#9A83FF]">Help Center</span>
-              </p>
-              <p className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
-                KNOWLEDGE & SUPPORT
-              </p>
-            </div>
+          <Link to="/dashboard" className="flex items-center">
+            <img
+              src={agentPitLogo}
+              alt="AgentPit"
+              className="h-10 w-auto max-w-[180px] object-contain object-left"
+            />
           </Link>
 
           <Link
@@ -302,11 +297,10 @@ function HelpPage() {
             <button
               type="button"
               onClick={() => selectCategory('all')}
-              className={`text-[10px] font-semibold transition-colors ${
-                selectedCategory === 'all'
+              className={`text-[10px] font-semibold transition-colors ${selectedCategory === 'all'
                   ? 'text-[#6D56D2] dark:text-[#9A83FF]'
                   : 'text-[#686D78] hover:text-[#6D56D2] dark:text-[#C0C4D0] dark:hover:text-[#9A83FF]'
-              }`}
+                }`}
             >
               View all topics <ArrowRight size={12} className="ml-1 inline" />
             </button>
@@ -325,11 +319,10 @@ function HelpPage() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.045 }}
-                  className={`group flex min-h-[126px] items-start gap-4 rounded-2xl border p-5 text-left transition-all ${
-                    active
+                  className={`group flex min-h-[126px] items-start gap-4 rounded-2xl border p-5 text-left transition-all ${active
                       ? 'border-[#6D56D2]/40 bg-[#6D56D2]/[0.045] shadow-[0_8px_30px_rgba(109,86,210,0.06)] dark:border-[#9A83FF]/40 dark:bg-[#9A83FF]/[0.08]'
                       : 'border-[#E5E2D9] bg-white/70 hover:-translate-y-1 hover:border-[#6D56D2]/30 hover:bg-white dark:border-[#363A49] dark:bg-[#1B1E28]/70 dark:hover:border-[#9A83FF]/35 dark:hover:bg-[#1B1E28]'
-                  }`}
+                    }`}
                 >
                   <div
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
@@ -380,11 +373,10 @@ function HelpPage() {
               <button
                 type="button"
                 onClick={() => selectCategory('all')}
-                className={`rounded-full px-4 py-2 text-[9px] font-semibold transition-colors ${
-                  selectedCategory === 'all'
+                className={`rounded-full px-4 py-2 text-[9px] font-semibold transition-colors ${selectedCategory === 'all'
                     ? 'bg-[#20232B] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
                     : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#6D56D2]/40 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#9A83FF]/40'
-                }`}
+                  }`}
               >
                 All questions
               </button>
@@ -394,11 +386,10 @@ function HelpPage() {
                   key={category.id}
                   type="button"
                   onClick={() => selectCategory(category.id)}
-                  className={`rounded-full px-4 py-2 text-[9px] font-semibold transition-colors ${
-                    selectedCategory === category.id
+                  className={`rounded-full px-4 py-2 text-[9px] font-semibold transition-colors ${selectedCategory === category.id
                       ? 'bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
                       : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#6D56D2]/40 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#9A83FF]/40'
-                  }`}
+                    }`}
                 >
                   {category.title}
                 </button>
@@ -413,8 +404,8 @@ function HelpPage() {
                   {selectedCategory === 'all'
                     ? 'Popular questions'
                     : categories.find(
-                        (category) => category.id === selectedCategory,
-                      )?.title}
+                      (category) => category.id === selectedCategory,
+                    )?.title}
                 </h3>
                 <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
                   {filteredArticles.length} helpful articles
@@ -462,11 +453,10 @@ function HelpPage() {
                         </span>
 
                         <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all ${
-                            isOpen
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all ${isOpen
                               ? 'rotate-180 bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
                               : 'bg-white text-[#686D78] dark:bg-[#252936] dark:text-[#C0C4D0]'
-                          }`}
+                            }`}
                         >
                           <ChevronDown size={15} />
                         </span>
