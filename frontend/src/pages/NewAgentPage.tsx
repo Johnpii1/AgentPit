@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -1053,25 +1054,5 @@ function NewAgentPage() {
     </div>
   )
 }
-
-function ReviewRow({
-  label,
-  value,
-}: {
-  label: string
-  value: string
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/50 px-4 py-3 dark:border-[#363A49] dark:bg-[#252936]">
-      <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-        {label}
-      </span>
-      <span className="max-w-[60%] truncate text-right text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
-        {value}
-      </span>
-    </div>
-  )
-}
-
 
 export default NewAgentPage
