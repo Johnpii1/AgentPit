@@ -648,7 +648,7 @@ function EvidencePanel({
         {waiting && <Loader2 size={14} className="animate-spin" />}
         {waiting
           ? 'The evidence report is being stored. This usually takes a few seconds.'
-          : 'No evidence was stored for this run.'}
+          : 'No evidence was stored for this run. Runs recorded before evidence storage was enabled have none.'}
       </p>
     )
   }
@@ -797,7 +797,12 @@ function ReportView({ runId }: { runId: string }) {
         setReport(data)
         setReportError(null)
 
-        if (!data.evidence && attempt < 6) {
+        const finishedAt = data.run.finished_at
+        const justFinished =
+          finishedAt !== null &&
+          Date.now() - parseUtc(finishedAt).getTime() < 120000
+
+        if (!data.evidence && justFinished && attempt < 6) {
           setWaitingEvidence(true)
           later(() => void loadReport(attempt + 1), 2000)
         } else {
