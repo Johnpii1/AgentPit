@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -20,6 +21,7 @@ import {
   X,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import agentPitLogo from '../assets/images/agentpit.png'
 
 type EvaluationStatus = 'Ready' | 'Needs review' | 'Not ready'
 type CheckStatus = 'Passed' | 'Failed' | 'Warning'
@@ -297,7 +299,7 @@ function EvaluationPage() {
   const reviewCount = evaluations.filter((item) => item.status === 'Needs review').length
   const averageScore = Math.round(
     evaluations.reduce((total, item) => total + item.score, 0) /
-      Math.max(evaluations.length, 1),
+    Math.max(evaluations.length, 1),
   )
 
   const startEvaluation = () => {
@@ -363,16 +365,12 @@ function EvaluationPage() {
       <div className="flex min-h-screen">
         {/* Sidebar */}
         <aside className="hidden w-[250px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F8F7F2] px-5 py-6 transition-colors dark:border-[#363A49] dark:bg-[#171923] lg:flex">
-          <Link to="/dashboard" className="flex items-center gap-3 px-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6D56D2] text-white">
-              <FlaskConical size={19} />
-            </div>
-            <div>
-              <p className="text-[17px] font-bold tracking-tight">AgentPit</p>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#686D78] dark:text-[#A6A8B5]">
-                Control center
-              </p>
-            </div>
+          <Link to="/dashboard" className="flex items-center px-2">
+            <img
+              src={agentPitLogo}
+              alt="AgentPit"
+              className="h-10 w-auto max-w-[180px] object-contain object-left"
+            />
           </Link>
 
           <div className="mt-11">
@@ -394,11 +392,10 @@ function EvaluationPage() {
                   <Link
                     key={item.label}
                     to={item.to}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${
-                      active
+                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${active
                         ? 'bg-[#20232B] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
                         : 'text-[#686D78] hover:bg-[#EEECE5] hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white'
-                    }`}
+                      }`}
                   >
                     <Icon size={17} />
                     {item.label}
@@ -688,11 +685,10 @@ function EvaluationPage() {
                         key={evaluation.id}
                         type="button"
                         onClick={() => setSelectedId(evaluation.id)}
-                        className={`grid w-full gap-3 px-4 py-4 text-left transition hover:bg-[#FAF9F6] sm:px-5 md:grid-cols-[minmax(0,1.3fr)_100px_90px_120px] md:items-center md:gap-4 dark:hover:bg-[#252936] ${
-                          selectedId === evaluation.id
+                        className={`grid w-full gap-3 px-4 py-4 text-left transition hover:bg-[#FAF9F6] sm:px-5 md:grid-cols-[minmax(0,1.3fr)_100px_90px_120px] md:items-center md:gap-4 dark:hover:bg-[#252936] ${selectedId === evaluation.id
                             ? 'bg-[#F5F3ED]/80 dark:bg-[#252936]'
                             : 'bg-white dark:bg-[#1B1E28]'
-                        }`}
+                          }`}
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
@@ -887,11 +883,11 @@ function EvaluationPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
                         {index === 0 ? <SlidersHorizontal size={17} /> :
-                         index === 1 ? <ShieldCheck size={17} /> :
-                         index === 2 ? <FileCheck2 size={17} /> :
-                         index === 3 ? <Activity size={17} /> :
-                         index === 4 ? <Target size={17} /> :
-                         <Clock3 size={17} />}
+                          index === 1 ? <ShieldCheck size={17} /> :
+                            index === 2 ? <FileCheck2 size={17} /> :
+                              index === 3 ? <Activity size={17} /> :
+                                index === 4 ? <Target size={17} /> :
+                                  <Clock3 size={17} />}
                       </div>
                       <CheckBadge status={check.status} />
                     </div>

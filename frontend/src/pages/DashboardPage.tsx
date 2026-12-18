@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -26,6 +26,7 @@ import {
   Zap,
 } from 'lucide-react'
 import agentPitLogo from '../assets/images/agentpit.png'
+import stellarLogo from '../assets/images/stellar1.png'
 import {
   getActivity,
   getAgents,
@@ -85,18 +86,18 @@ function formatTime(value: string) {
 }
 
 function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('') || 'AG'
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('') || 'AG'
+  )
 }
 
 function getAgentDescription(agent: Agent) {
-  if (agent.is_fixture) {
-    return 'Reference fixture'
-  }
+  if (agent.is_fixture) return 'Reference fixture'
 
   switch (agent.kind) {
     case 'starter':
@@ -114,10 +115,7 @@ function getAgentResult(agent: Agent) {
   const latestRun = agent.latest_run
 
   if (!latestRun) {
-    return {
-      label: 'Not tested',
-      color: '#777D89',
-    }
+    return { label: 'Not tested', color: '#777D89' }
   }
 
   if (latestRun.status === 'queued' || latestRun.status === 'running') {
@@ -128,36 +126,28 @@ function getAgentResult(agent: Agent) {
   }
 
   if (latestRun.verdict === 'pass') {
-    return {
-      label: 'Passed',
-      color: '#9A83FF',
-    }
+    return { label: 'Passed', color: '#9A83FF' }
   }
 
   if (latestRun.verdict === 'fail') {
-    return {
-      label: 'Failed',
-      color: '#E47745',
-    }
+    return { label: 'Failed', color: '#E47745' }
   }
 
   if (latestRun.verdict === 'incomplete') {
-    return {
-      label: 'Incomplete',
-      color: '#E47745',
-    }
+    return { label: 'Incomplete', color: '#E47745' }
   }
 
-  return {
-    label: 'Completed',
-    color: '#777D89',
-  }
+  return { label: 'Completed', color: '#777D89' }
 }
 
 function getActivityPresentation(event: ActivityEvent) {
   const type = event.type.toLowerCase()
 
-  if (type.includes('reject') || type.includes('blocked') || type.includes('fail')) {
+  if (
+    type.includes('reject') ||
+    type.includes('blocked') ||
+    type.includes('fail')
+  ) {
     return {
       icon: ShieldAlert,
       color: '#E47745',
@@ -217,9 +207,8 @@ function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#DDDAD1] bg-[#F5F3ED] transition-colors duration-300 dark:border-[#303442] dark:bg-[#151720] lg:sticky lg:top-0 lg:h-screen ${
-          open ? 'translate-x-0' : '-translate-x-full'
-        } lg:translate-x-0`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#DDDAD1] bg-[#F5F3ED] transition-colors duration-300 dark:border-[#303442] dark:bg-[#151720] lg:sticky lg:top-0 lg:h-screen ${open ? 'translate-x-0' : '-translate-x-full'
+          } lg:translate-x-0`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-[#DDDAD1] px-6 dark:border-[#303442]">
           <Link
@@ -285,11 +274,10 @@ function Sidebar({
                       to={item.path}
                       onClick={onClose}
                       aria-current={active ? 'page' : undefined}
-                      className={`${navItemClass} ${
-                        active
+                      className={`${navItemClass} ${active
                           ? 'bg-[#20232B] font-semibold text-white shadow-sm dark:bg-[#343044] dark:text-white'
                           : 'text-[#454B58] hover:bg-[#EAE7DF] hover:text-[#171923] dark:text-[#D0D3DC] dark:hover:bg-[#292D39] dark:hover:text-white'
-                      }`}
+                        }`}
                     >
                       <Icon size={16} strokeWidth={1.8} />
                       {item.name}
@@ -376,6 +364,9 @@ function SectionHeading({
 
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [notificationOpen, setNotificationOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
   const [agents, setAgents] = useState<Agent[]>([])
   const [activities, setActivities] = useState<ActivityEvent[]>([])
@@ -386,13 +377,8 @@ function DashboardPage() {
   useEffect(() => {
     let cancelled = false
 
-    async function loadDashboard(isRefresh = false) {
-      if (isRefresh) {
-        setRefreshing(true)
-      } else {
-        setLoading(true)
-      }
-
+    async function loadDashboard() {
+      setLoading(true)
       setError(null)
 
       const results = await Promise.allSettled([
@@ -404,7 +390,6 @@ function DashboardPage() {
       if (cancelled) return
 
       const [dashboardResult, agentsResult, activityResult] = results
-
       let failedRequests = 0
 
       if (dashboardResult.status === 'fulfilled') {
@@ -436,7 +421,6 @@ function DashboardPage() {
       }
 
       setLoading(false)
-      setRefreshing(false)
     }
 
     void loadDashboard()
@@ -466,7 +450,7 @@ function DashboardPage() {
       value: formatNumber(dashboard?.evaluations_passed),
       detail:
         dashboard?.average_score === null ||
-        dashboard?.average_score === undefined
+          dashboard?.average_score === undefined
           ? 'No comparable scores'
           : `Average score ${formatScore(dashboard.average_score)}`,
       icon: ShieldCheck,
@@ -475,14 +459,93 @@ function DashboardPage() {
   ]
 
   const blockedPayments = dashboard?.blocked_payments ?? 0
-  const failedRuns = dashboard?.recent_runs?.filter(
-    (run) => run.verdict === 'fail',
-  ).length ?? 0
-  const incompleteRuns = dashboard?.recent_runs?.filter(
-    (run) => run.verdict === 'incomplete',
-  ).length ?? 0
+  const failedRuns =
+    dashboard?.recent_runs?.filter((run) => run.verdict === 'fail').length ?? 0
+  const incompleteRuns =
+    dashboard?.recent_runs?.filter((run) => run.verdict === 'incomplete')
+      .length ?? 0
 
   const attentionCount = blockedPayments + failedRuns + incompleteRuns
+
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+
+    const pages = [
+      { name: 'Overview', description: 'Workspace dashboard', path: '/dashboard' },
+      { name: 'Agents', description: 'Registered agents', path: '/agents' },
+      { name: 'Simulations', description: 'Run agent simulations', path: '/simulations' },
+      { name: 'Policies', description: 'Manage agent policies', path: '/policies' },
+      { name: 'Evaluations', description: 'Review evaluation results', path: '/evaluations' },
+      { name: 'Activity', description: 'Workspace event history', path: '/activity' },
+      { name: 'Settings', description: 'Workspace settings', path: '/settings' },
+    ]
+
+    if (!query) {
+      return {
+        pages: pages.slice(0, 4),
+        agents: [] as Agent[],
+        activities: [] as ActivityEvent[],
+      }
+    }
+
+    return {
+      pages: pages.filter((page) =>
+        `${page.name} ${page.description}`.toLowerCase().includes(query),
+      ),
+      agents: agents
+        .filter((agent) => agent.name.toLowerCase().includes(query))
+        .slice(0, 5),
+      activities: activities
+        .filter((event) =>
+          `${event.message} ${event.type}`.toLowerCase().includes(query),
+        )
+        .slice(0, 5),
+    }
+  }, [searchQuery, agents, activities])
+
+  const closeSearch = () => {
+    setSearchOpen(false)
+    setSearchQuery('')
+  }
+
+  const refreshDashboard = async () => {
+    if (refreshing) return
+
+    setRefreshing(true)
+    setError(null)
+
+    const results = await Promise.allSettled([
+      getDashboard(),
+      getAgents(),
+      getActivity(6),
+    ])
+
+    const [dashboardResult, agentsResult, activityResult] = results
+
+    if (dashboardResult.status === 'fulfilled') {
+      setDashboard(dashboardResult.value)
+    }
+
+    if (agentsResult.status === 'fulfilled') {
+      setAgents(agentsResult.value)
+    }
+
+    if (activityResult.status === 'fulfilled') {
+      setActivities(activityResult.value)
+    }
+
+    if (results.every((result) => result.status === 'rejected')) {
+      setError(
+        'The workspace API could not be reached. Check your API connection and try again.',
+      )
+    } else if (results.some((result) => result.status === 'rejected')) {
+      setError(
+        'Some workspace information could not be loaded. Available data is still shown.',
+      )
+    }
+
+    setRefreshing(false)
+  }
 
   return (
     <div className="min-h-screen bg-[#F5F3ED] text-[#171923] transition-colors duration-300 dark:bg-[#11131A] dark:text-white lg:flex">
@@ -520,8 +583,16 @@ function DashboardPage() {
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
-              aria-label="Search"
-              className="rounded-full border border-[#DDDAD1] p-2.5 text-[#454B58] transition-colors hover:bg-white hover:text-[#171923] dark:border-[#363A49] dark:text-[#E0E2E9] dark:hover:bg-[#292D39] dark:hover:text-white"
+              aria-label="Search workspace"
+              aria-expanded={searchOpen}
+              onClick={() => {
+                setSearchOpen((open) => !open)
+                setNotificationOpen(false)
+              }}
+              className={`rounded-full border p-2.5 transition-colors ${searchOpen
+                  ? 'border-[#6D56D2] bg-[#6D56D2]/10 text-[#6D56D2] dark:text-[#B6A7FF]'
+                  : 'border-[#DDDAD1] text-[#454B58] hover:bg-white hover:text-[#171923] dark:border-[#363A49] dark:text-[#E0E2E9] dark:hover:bg-[#292D39] dark:hover:text-white'
+                }`}
             >
               <Search size={16} />
             </button>
@@ -529,7 +600,15 @@ function DashboardPage() {
             <button
               type="button"
               aria-label="Notifications"
-              className="relative rounded-full border border-[#DDDAD1] p-2.5 text-[#454B58] transition-colors hover:bg-white hover:text-[#171923] dark:border-[#363A49] dark:text-[#E0E2E9] dark:hover:bg-[#292D39] dark:hover:text-white"
+              aria-expanded={notificationOpen}
+              onClick={() => {
+                setNotificationOpen((open) => !open)
+                setSearchOpen(false)
+              }}
+              className={`relative rounded-full border p-2.5 transition-colors ${notificationOpen
+                  ? 'border-[#6D56D2] bg-[#6D56D2]/10 text-[#6D56D2] dark:text-[#B6A7FF]'
+                  : 'border-[#DDDAD1] text-[#454B58] hover:bg-white hover:text-[#171923] dark:border-[#363A49] dark:text-[#E0E2E9] dark:hover:bg-[#292D39] dark:hover:text-white'
+                }`}
             >
               <Bell size={16} />
               {attentionCount > 0 && (
@@ -541,9 +620,8 @@ function DashboardPage() {
 
             <div className="hidden items-center gap-2 rounded-full border border-[#DDDAD1] bg-white/70 px-3 py-2 dark:border-[#363A49] dark:bg-[#1D202B] sm:flex">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  error && !dashboard ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
-                }`}
+                className={`h-1.5 w-1.5 rounded-full ${error && !dashboard ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
+                  }`}
               />
               <span className="text-[10px] font-semibold text-[#303440] dark:text-[#F1F1F5]">
                 API workspace
@@ -553,11 +631,274 @@ function DashboardPage() {
             <button
               type="button"
               aria-label="Workspace commands"
+              onClick={() => {
+                setSearchOpen(true)
+                setNotificationOpen(false)
+              }}
               className="hidden rounded-full bg-[#20232B] p-2.5 text-white transition-colors hover:bg-[#6D56D2] dark:bg-[#343044] dark:hover:bg-[#6D56D2] sm:flex"
             >
               <Command size={15} />
             </button>
           </div>
+
+          {searchOpen && (
+            <>
+              <button
+                type="button"
+                aria-label="Close search"
+                onClick={closeSearch}
+                className="fixed inset-0 z-40 cursor-default"
+              />
+              <div className="absolute right-5 top-[68px] z-50 w-[min(440px,calc(100vw-40px))] overflow-hidden rounded-2xl border border-[#DDDAD1] bg-[#F5F3ED] shadow-[0_24px_80px_rgba(20,20,30,0.18)] dark:border-[#363A49] dark:bg-[#1B1E28]">
+                <div className="flex items-center gap-3 border-b border-[#DDDAD1] px-4 dark:border-[#363A49]">
+                  <Search size={17} className="shrink-0 text-[#777D89]" />
+                  <input
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') closeSearch()
+                    }}
+                    placeholder="Search agents, activity, pages..."
+                    className="h-14 min-w-0 flex-1 bg-transparent text-xs text-[#171923] outline-none placeholder:text-[#777D89] dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={closeSearch}
+                    className="rounded-lg p-1.5 text-[#777D89] hover:bg-[#EAE7DF] dark:hover:bg-[#292D39]"
+                    aria-label="Close search"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+
+                <div className="max-h-[390px] overflow-y-auto p-3">
+                  <p className="px-2 pb-2 text-[9px] font-bold uppercase tracking-[0.16em] text-[#777D89]">
+                    Pages
+                  </p>
+
+                  {searchResults.pages.length > 0 ? (
+                    <div className="space-y-1">
+                      {searchResults.pages.map((page) => (
+                        <Link
+                          key={page.path}
+                          to={page.path}
+                          onClick={closeSearch}
+                          className="flex items-center justify-between rounded-xl px-3 py-3 transition-colors hover:bg-[#EAE7DF] dark:hover:bg-[#292D39]"
+                        >
+                          <div>
+                            <p className="text-xs font-semibold text-[#171923] dark:text-white">
+                              {page.name}
+                            </p>
+                            <p className="mt-1 text-[10px] text-[#777D89]">
+                              {page.description}
+                            </p>
+                          </div>
+                          <ArrowUpRight size={14} className="text-[#777D89]" />
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="px-3 py-3 text-[11px] text-[#777D89]">
+                      No matching pages.
+                    </p>
+                  )}
+
+                  {searchQuery.trim() && (
+                    <>
+                      <p className="px-2 pb-2 pt-4 text-[9px] font-bold uppercase tracking-[0.16em] text-[#777D89]">
+                        Agents
+                      </p>
+                      {searchResults.agents.length > 0 ? (
+                        searchResults.agents.map((agent) => (
+                          <Link
+                            key={agent.id}
+                            to="/agents"
+                            onClick={closeSearch}
+                            className="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-[#EAE7DF] dark:hover:bg-[#292D39]"
+                          >
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[10px] font-bold text-[#6D56D2]">
+                              {getInitials(agent.name)}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-xs font-semibold text-[#171923] dark:text-white">
+                                {agent.name}
+                              </span>
+                              <span className="mt-1 block text-[10px] text-[#777D89]">
+                                {getAgentDescription(agent)}
+                              </span>
+                            </span>
+                            <ArrowUpRight size={14} className="text-[#777D89]" />
+                          </Link>
+                        ))
+                      ) : (
+                        <p className="px-3 py-2 text-[10px] text-[#777D89]">
+                          No matching agents.
+                        </p>
+                      )}
+
+                      <p className="px-2 pb-2 pt-4 text-[9px] font-bold uppercase tracking-[0.16em] text-[#777D89]">
+                        Recent activity
+                      </p>
+                      {searchResults.activities.length > 0 ? (
+                        searchResults.activities.map((event) => (
+                          <Link
+                            key={event.id}
+                            to="/activity"
+                            onClick={closeSearch}
+                            className="block rounded-xl px-3 py-3 hover:bg-[#EAE7DF] dark:hover:bg-[#292D39]"
+                          >
+                            <p className="truncate text-xs font-semibold text-[#171923] dark:text-white">
+                              {event.message}
+                            </p>
+                            <p className="mt-1 text-[10px] text-[#777D89]">
+                              {event.type}
+                            </p>
+                          </Link>
+                        ))
+                      ) : (
+                        <p className="px-3 py-2 text-[10px] text-[#777D89]">
+                          No matching activity.
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                <div className="border-t border-[#DDDAD1] px-4 py-3 dark:border-[#363A49]">
+                  <p className="text-[9px] text-[#777D89]">
+                    Search across your workspace
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+
+          {notificationOpen && (
+            <>
+              <button
+                type="button"
+                aria-label="Close notifications"
+                onClick={() => setNotificationOpen(false)}
+                className="fixed inset-0 z-40 cursor-default"
+              />
+              <div className="absolute right-5 top-[68px] z-50 w-[min(360px,calc(100vw-40px))] overflow-hidden rounded-2xl border border-[#DDDAD1] bg-[#F5F3ED] shadow-[0_24px_80px_rgba(20,20,30,0.18)] dark:border-[#363A49] dark:bg-[#1B1E28]">
+                <div className="flex items-center justify-between border-b border-[#DDDAD1] px-5 py-4 dark:border-[#363A49]">
+                  <div>
+                    <p className="text-xs font-semibold text-[#171923] dark:text-white">
+                      Notifications
+                    </p>
+                    <p className="mt-1 text-[10px] text-[#777D89]">
+                      Workspace attention indicators
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#E47745]/10 px-2.5 py-1 text-[9px] font-bold text-[#C85E30] dark:text-[#FFAA7F]">
+                    {attentionCount} active
+                  </span>
+                </div>
+
+                <div className="p-3">
+                  {loading && !dashboard ? (
+                    <p className="px-3 py-6 text-center text-[11px] text-[#777D89]">
+                      Loading notification data...
+                    </p>
+                  ) : attentionCount === 0 ? (
+                    <div className="px-3 py-7 text-center">
+                      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#6D56D2]/10 text-[#6D56D2]">
+                        <Check size={20} />
+                      </div>
+                      <p className="mt-3 text-xs font-semibold text-[#171923] dark:text-white">
+                        All clear
+                      </p>
+                      <p className="mt-1 text-[10px] leading-5 text-[#777D89]">
+                        No blocked payments or failed or incomplete recent
+                        evaluations are currently reported.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {blockedPayments > 0 && (
+                        <Link
+                          to="/activity"
+                          onClick={() => setNotificationOpen(false)}
+                          className="flex gap-3 rounded-xl p-3 transition-colors hover:bg-[#EAE7DF] dark:hover:bg-[#292D39]"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E47745]/10 text-[#E47745]">
+                            <ShieldAlert size={17} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-semibold text-[#171923] dark:text-white">
+                              Blocked payments
+                            </span>
+                            <span className="mt-1 block text-[10px] leading-4 text-[#777D89]">
+                              {blockedPayments} blocked payment
+                              {blockedPayments === 1 ? '' : 's'} reported.
+                            </span>
+                          </span>
+                          <ArrowUpRight size={14} className="shrink-0 text-[#777D89]" />
+                        </Link>
+                      )}
+
+                      {failedRuns > 0 && (
+                        <Link
+                          to="/evaluations"
+                          onClick={() => setNotificationOpen(false)}
+                          className="flex gap-3 rounded-xl p-3 transition-colors hover:bg-[#EAE7DF] dark:hover:bg-[#292D39]"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E47745]/10 text-[#E47745]">
+                            <ShieldAlert size={17} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-semibold text-[#171923] dark:text-white">
+                              Failed evaluations
+                            </span>
+                            <span className="mt-1 block text-[10px] leading-4 text-[#777D89]">
+                              {failedRuns} failed recent evaluation
+                              {failedRuns === 1 ? '' : 's'}.
+                            </span>
+                          </span>
+                          <ArrowUpRight size={14} className="shrink-0 text-[#777D89]" />
+                        </Link>
+                      )}
+
+                      {incompleteRuns > 0 && (
+                        <Link
+                          to="/evaluations"
+                          onClick={() => setNotificationOpen(false)}
+                          className="flex gap-3 rounded-xl p-3 transition-colors hover:bg-[#EAE7DF] dark:hover:bg-[#292D39]"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E47745]/10 text-[#E47745]">
+                            <Activity size={17} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-semibold text-[#171923] dark:text-white">
+                              Incomplete evaluations
+                            </span>
+                            <span className="mt-1 block text-[10px] leading-4 text-[#777D89]">
+                              {incompleteRuns} incomplete evaluation
+                              {incompleteRuns === 1 ? '' : 's'}.
+                            </span>
+                          </span>
+                          <ArrowUpRight size={14} className="shrink-0 text-[#777D89]" />
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="border-t border-[#DDDAD1] px-4 py-3 dark:border-[#363A49]">
+                  <Link
+                    to="/evaluations"
+                    onClick={() => setNotificationOpen(false)}
+                    className="flex items-center justify-center gap-2 text-[10px] font-semibold text-[#6D56D2] hover:text-[#4E39B0] dark:text-[#A18CFF]"
+                  >
+                    Review evaluations
+                    <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </div>
+            </>
+          )}
         </header>
 
         <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
@@ -626,42 +967,7 @@ function DashboardPage() {
               <button
                 type="button"
                 disabled={refreshing}
-                onClick={async () => {
-                  setRefreshing(true)
-                  setError(null)
-
-                  const results = await Promise.allSettled([
-                    getDashboard(),
-                    getAgents(),
-                    getActivity(6),
-                  ])
-
-                  const [dashboardResult, agentsResult, activityResult] = results
-
-                  if (dashboardResult.status === 'fulfilled') {
-                    setDashboard(dashboardResult.value)
-                  }
-
-                  if (agentsResult.status === 'fulfilled') {
-                    setAgents(agentsResult.value)
-                  }
-
-                  if (activityResult.status === 'fulfilled') {
-                    setActivities(activityResult.value)
-                  }
-
-                  if (results.every((result) => result.status === 'rejected')) {
-                    setError(
-                      'The workspace API could not be reached. Check your API connection and try again.',
-                    )
-                  } else if (results.some((result) => result.status === 'rejected')) {
-                    setError(
-                      'Some workspace information could not be loaded. Available data is still shown.',
-                    )
-                  }
-
-                  setRefreshing(false)
-                }}
+                onClick={refreshDashboard}
                 className="shrink-0 rounded-full border border-[#E47745]/30 px-4 py-2 text-[10px] font-semibold text-[#C85E30] transition-colors hover:bg-[#E47745]/10 disabled:opacity-50 dark:text-[#FFAA7F]"
               >
                 {refreshing ? 'Refreshing...' : 'Retry connection'}
@@ -763,11 +1069,59 @@ function DashboardPage() {
                 </div>
               </div>
 
-              <div className="relative flex min-h-[280px] items-center justify-center border-t border-white/10 p-7 lg:border-l lg:border-t-0">
+              {/* Stellar + AgentPit visual */}
+              <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden border-t border-white/10 p-7 lg:border-l lg:border-t-0">
                 <div className="relative flex aspect-square w-full max-w-[300px] items-center justify-center">
-                  <div className="absolute inset-[5%] rounded-full border border-white/[0.08]" />
-                  <div className="absolute inset-[17%] rounded-full border border-dashed border-white/[0.13]" />
-                  <div className="absolute inset-[29%] rounded-full border border-white/[0.12]" />
+                  {/* Animated blurred Stellar glow */}
+                  <motion.div
+                    animate={{
+                      scale: [0.92, 1.12, 0.92],
+                      opacity: [0.45, 0.8, 0.45],
+                    }}
+                    transition={{
+                      duration: 6,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                    className="pointer-events-none absolute inset-[4%] z-0 flex items-center justify-center"
+                  >
+                    <img
+                      src={stellarLogo}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-full w-full object-contain opacity-80 blur-[24px]"
+                      draggable={false}
+                    />
+                  </motion.div>
+
+                  {/* Visible Stellar logo */}
+                  <motion.div
+                    animate={{
+                      scale: [1, 1.035, 1],
+                      opacity: [0.82, 1, 0.82],
+                    }}
+                    transition={{
+                      duration: 6,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                    className="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center"
+                  >
+                    <img
+                      src={stellarLogo}
+                      alt="Stellar"
+                      className="h-[66%] w-[66%] object-contain opacity-90 drop-shadow-[0_0_22px_rgba(154,131,255,0.55)]"
+                      draggable={false}
+                    />
+                  </motion.div>
+
+                  {/* Soft background light */}
+                  <div className="pointer-events-none absolute inset-[12%] z-[1] rounded-full bg-[#6D56D2]/20 blur-[55px]" />
+
+                  {/* Orbital rings */}
+                  <div className="absolute inset-[5%] z-[2] rounded-full border border-white/[0.08]" />
+                  <div className="absolute inset-[17%] z-[2] rounded-full border border-dashed border-white/[0.13]" />
+                  <div className="absolute inset-[29%] z-[2] rounded-full border border-white/[0.12]" />
 
                   <motion.div
                     animate={{ rotate: 360 }}
@@ -776,44 +1130,36 @@ function DashboardPage() {
                       repeat: Infinity,
                       ease: 'linear',
                     }}
-                    className="absolute inset-[17%] rounded-full border border-transparent border-t-[#9A83FF]/70"
+                    className="absolute inset-[17%] z-[3] rounded-full border border-transparent border-t-[#9A83FF]/70"
                   />
 
-                  <div className="relative z-10 flex h-28 w-28 items-center justify-center rounded-[30px] border border-white/15 bg-white/[0.07] p-3 shadow-[0_20px_80px_rgba(0,0,0,0.25)] backdrop-blur-xl">
-                    <img
-                      src={agentPitLogo}
-                      alt="AgentPit"
-                      className="max-h-full max-w-full object-contain"
-                      draggable={false}
-                    />
-                  </div>
-
-                  <div className="absolute left-[4%] top-[24%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#9A83FF]">
+                  {/* AgentPit stays in the foreground */}
+                  <div className="absolute left-[4%] top-[24%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#9A83FF]">
                     <ShieldCheck size={17} />
                   </div>
 
-                  <div className="absolute right-[4%] top-[24%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#E47745]">
+                  <div className="absolute right-[4%] top-[24%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#E47745]">
                     <Activity size={17} />
                   </div>
 
-                  <div className="absolute bottom-[7%] left-[23%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#9A83FF]">
+                  <div className="absolute bottom-[7%] left-[23%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#9A83FF]">
                     <FlaskConical size={17} />
                   </div>
 
-                  <div className="absolute bottom-[7%] right-[23%] flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#E47745]">
+                  <div className="absolute bottom-[7%] right-[23%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#30323D] text-[#E47745]">
                     <SlidersHorizontal size={17} />
                   </div>
 
-                  <span className="absolute left-0 top-[9%] text-[8px] font-bold tracking-[0.15em] text-white/65">
+                  <span className="absolute left-0 top-[9%] z-20 text-[8px] font-bold tracking-[0.15em] text-white/65">
                     POLICY
                   </span>
-                  <span className="absolute right-0 top-[9%] text-[8px] font-bold tracking-[0.15em] text-white/65">
+                  <span className="absolute right-0 top-[9%] z-20 text-[8px] font-bold tracking-[0.15em] text-white/65">
                     DETECT
                   </span>
-                  <span className="absolute bottom-0 left-[2%] text-[8px] font-bold tracking-[0.15em] text-white/65">
+                  <span className="absolute bottom-0 left-[2%] z-20 text-[8px] font-bold tracking-[0.15em] text-white/65">
                     SIMULATE
                   </span>
-                  <span className="absolute bottom-0 right-[1%] text-[8px] font-bold tracking-[0.15em] text-white/65">
+                  <span className="absolute bottom-0 right-[1%] z-20 text-[8px] font-bold tracking-[0.15em] text-white/65">
                     EVALUATE
                   </span>
                 </div>
@@ -891,10 +1237,7 @@ function DashboardPage() {
 
                 {!loading && activities.length === 0 && (
                   <div className="py-8 text-center">
-                    <Activity
-                      size={22}
-                      className="mx-auto text-[#777D89]"
-                    />
+                    <Activity size={22} className="mx-auto text-[#777D89]" />
                     <p className="mt-3 text-xs font-semibold text-[#171923] dark:text-white">
                       No activity yet
                     </p>
@@ -1019,10 +1362,7 @@ function DashboardPage() {
 
                   {!loading && agents.length === 0 && (
                     <div className="py-8 text-center">
-                      <Bot
-                        size={22}
-                        className="mx-auto text-[#777D89]"
-                      />
+                      <Bot size={22} className="mx-auto text-[#777D89]" />
                       <p className="mt-3 text-xs font-semibold text-[#171923] dark:text-white">
                         No registered agents
                       </p>
@@ -1137,9 +1477,8 @@ function DashboardPage() {
 
             <div className="flex items-center gap-2">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  error && !dashboard ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
-                }`}
+                className={`h-1.5 w-1.5 rounded-full ${error && !dashboard ? 'bg-[#E47745]' : 'bg-[#6D56D2]'
+                  }`}
               />
               <span className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#555B68] dark:text-[#C0C4D0]">
                 {loading

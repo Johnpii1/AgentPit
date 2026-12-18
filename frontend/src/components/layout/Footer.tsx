@@ -1,4 +1,5 @@
 
+import { useEffect, useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import stellarLogo from '../../assets/images/stellar1.png'
@@ -17,11 +18,160 @@ const footerLinks = {
   ],
 }
 
+type Particle = {
+  x: number
+  y: number
+  baseY: number
+  speed: number
+  size: number
+  alpha: number
+  phase: number
+  amplitude: number
+  color: string
+}
+
+function FooterParticleField() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d')
+
+    if (!canvas || !context) return
+
+    let animationFrame = 0
+    let width = 0
+    let height = 0
+    let time = 0
+    let particles: Particle[] = []
+
+    const colors = [
+      '#6D56D2',
+      '#9A83FF',
+      '#B8A9FF',
+      '#E47745',
+      '#F09A68',
+      '#F5F3ED',
+      '#D6C9FF',
+    ]
+
+    const createParticles = () => {
+      const isMobile = window.innerWidth < 768
+      const count = isMobile ? 100 : 230
+
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        baseY: Math.random() * height,
+        speed: 0.12 + Math.random() * 0.35,
+        size: 0.5 + Math.random() * 1.15,
+        alpha: 0.18 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2,
+        amplitude: 3 + Math.random() * 15,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      }))
+    }
+
+    const resizeCanvas = () => {
+      const rect = canvas.getBoundingClientRect()
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+
+      width = rect.width
+      height = rect.height
+
+      canvas.width = width * pixelRatio
+      canvas.height = height * pixelRatio
+
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+
+      createParticles()
+    }
+
+    const draw = () => {
+      if (!context) return
+
+      context.clearRect(0, 0, width, height)
+
+      time += 0.006
+
+      particles.forEach((particle) => {
+        particle.x += particle.speed
+
+        // Gentle organic movement while the main motion stays horizontal.
+        particle.y =
+          particle.baseY +
+          Math.sin(time + particle.phase + particle.x * 0.002) *
+            particle.amplitude
+
+        // Wrap particles around the canvas.
+        if (particle.x > width + 5) {
+          particle.x = -5
+          particle.baseY = Math.random() * height
+        }
+
+        context.beginPath()
+        context.arc(
+          particle.x,
+          particle.y,
+          particle.size,
+          0,
+          Math.PI * 2,
+        )
+
+        context.globalAlpha = particle.alpha
+        context.fillStyle = particle.color
+        context.fill()
+
+        // Soft glow on a few brighter particles.
+        if (particle.size > 1.2) {
+          context.beginPath()
+          context.arc(
+            particle.x,
+            particle.y,
+            particle.size * 3,
+            0,
+            Math.PI * 2,
+          )
+
+          context.globalAlpha = particle.alpha * 0.12
+          context.fillStyle = particle.color
+          context.fill()
+        }
+      })
+
+      context.globalAlpha = 1
+
+      animationFrame = window.requestAnimationFrame(draw)
+    }
+
+    resizeCanvas()
+    draw()
+
+    window.addEventListener('resize', resizeCanvas)
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame)
+      window.removeEventListener('resize', resizeCanvas)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-80"
+    />
+  )
+}
+
 function Footer() {
   const year = new Date().getFullYear()
 
   return (
     <footer className="relative isolate overflow-hidden border-t border-[#E5E2D9] bg-[#F5F3ED] px-5 pt-20 text-[#20232B] transition-colors duration-300 dark:border-[#363A49] dark:bg-[#11131A] dark:text-white sm:px-8 lg:px-10">
+
+      {/* Moving particle background */}
+      <FooterParticleField />
 
       {/* Large Stellar background watermark */}
       <div className="pointer-events-none absolute -right-24 top-[-100px] -z-10 h-[650px] w-[650px] sm:-right-10 sm:top-[-150px] sm:h-[800px] sm:w-[800px] lg:right-[2%] lg:top-[-230px] lg:h-[950px] lg:w-[950px]">
@@ -40,7 +190,7 @@ function Footer() {
 
       <div className="pointer-events-none absolute -left-40 bottom-0 -z-10 h-[300px] w-[300px] rounded-full bg-[#6D56D2]/[0.05] blur-[120px] dark:bg-[#9A83FF]/[0.08]" />
 
-      <div className="relative mx-auto max-w-[1440px]">
+      <div className="relative z-10 mx-auto max-w-[1440px]">
 
         {/* Main footer content */}
         <div className="grid gap-16 border-b border-[#E5E2D9] pb-16 dark:border-[#363A49] md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">

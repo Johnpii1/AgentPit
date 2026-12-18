@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -18,6 +19,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import agentPitLogo from '../assets/images/agentpit.png'
 
 function ActivityIcon({ size = 18 }: { size?: number }) {
   return <Zap size={size} />
@@ -80,14 +82,12 @@ function Sidebar() {
   return (
     <aside className="hidden h-screen w-[248px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F5F3ED] lg:sticky lg:top-0 lg:flex dark:border-[#363A49] dark:bg-[#11131A]">
       <div className="flex h-[76px] items-center border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
-        <Link to="/" className="flex items-center gap-1">
-          <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B] dark:text-white">
-            Agent
-          </span>
-          <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2] dark:text-[#9A83FF]">
-            Pit
-          </span>
-          <span className="text-xl text-[#E47745]">.</span>
+        <Link to="/" className="flex items-center">
+          <img
+            src={agentPitLogo}
+            alt="AgentPit"
+            className="h-10 w-auto max-w-[180px] object-contain object-left"
+          />
         </Link>
       </div>
 
@@ -191,6 +191,25 @@ function SectionTitle({
   )
 }
 
+function ReviewRow({
+  label,
+  value,
+}: {
+  label: string
+  value: string
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/50 px-4 py-3 dark:border-[#363A49] dark:bg-[#252936]">
+      <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+        {label}
+      </span>
+      <span className="max-w-[60%] truncate text-right text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
+        {value}
+      </span>
+    </div>
+  )
+}
+
 function NewAgentPage() {
   const navigate = useNavigate()
 
@@ -241,7 +260,6 @@ function NewAgentPage() {
       <Sidebar />
 
       <main className="min-w-0 flex-1">
-        {/* Header */}
         <header className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-5 sm:px-8 lg:px-10 dark:border-[#363A49]">
           <div className="flex items-center gap-3">
             <Link
@@ -269,7 +287,6 @@ function NewAgentPage() {
         </header>
 
         <div className="mx-auto max-w-[1200px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-          {/* Intro */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -293,7 +310,6 @@ function NewAgentPage() {
             </p>
           </motion.div>
 
-          {/* Step navigation */}
           <div className="mt-10 rounded-2xl border border-[#E5E2D9] bg-white/60 p-4 sm:p-6 dark:border-[#363A49] dark:bg-[#1B1E28]">
             <div className="grid grid-cols-4 gap-2">
               {steps.map((item, index) => {
@@ -362,7 +378,6 @@ function NewAgentPage() {
           </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
-            {/* Main form */}
             <div className="min-w-0">
               <motion.div
                 key={step}
@@ -386,9 +401,7 @@ function NewAgentPage() {
                         </label>
                         <input
                           value={agentName}
-                          onChange={(event) =>
-                            setAgentName(event.target.value)
-                          }
+                          onChange={(event) => setAgentName(event.target.value)}
                           placeholder="e.g. Treasury Payment Agent"
                           maxLength={50}
                           className="w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none transition-all placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]"
@@ -404,9 +417,7 @@ function NewAgentPage() {
                         </label>
                         <textarea
                           value={description}
-                          onChange={(event) =>
-                            setDescription(event.target.value)
-                          }
+                          onChange={(event) => setDescription(event.target.value)}
                           rows={4}
                           maxLength={240}
                           placeholder="Describe the agent's intended responsibilities and payment workflow..."
@@ -425,9 +436,7 @@ function NewAgentPage() {
                           <div className="relative">
                             <select
                               value={agentType}
-                              onChange={(event) =>
-                                setAgentType(event.target.value)
-                              }
+                              onChange={(event) => setAgentType(event.target.value)}
                               className="w-full appearance-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:focus:border-[#9A83FF]"
                             >
                               <option>Payment automation</option>
@@ -450,9 +459,7 @@ function NewAgentPage() {
                           <div className="relative">
                             <select
                               value={network}
-                              onChange={(event) =>
-                                setNetwork(event.target.value)
-                              }
+                              onChange={(event) => setNetwork(event.target.value)}
                               className="w-full appearance-none rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:focus:border-[#9A83FF]"
                             >
                               <option>Stellar Testnet</option>
@@ -492,17 +499,13 @@ function NewAgentPage() {
                     <div className="space-y-3">
                       {permissionOptions.map((permission) => {
                         const Icon = permission.icon
-                        const selected = selectedPermissions.includes(
-                          permission.id,
-                        )
+                        const selected = selectedPermissions.includes(permission.id)
 
                         return (
                           <button
                             type="button"
                             key={permission.id}
-                            onClick={() =>
-                              togglePermission(permission.id)
-                            }
+                            onClick={() => togglePermission(permission.id)}
                             className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-all ${
                               selected
                                 ? 'border-[#6D56D2]/40 bg-[#6D56D2]/[0.045] dark:border-[#9A83FF]/40 dark:bg-[#9A83FF]/[0.08]'
@@ -579,9 +582,7 @@ function NewAgentPage() {
                               type="number"
                               min="0"
                               value={spendingLimit}
-                              onChange={(event) =>
-                                setSpendingLimit(event.target.value)
-                              }
+                              onChange={(event) => setSpendingLimit(event.target.value)}
                               className="w-full bg-transparent px-2 py-3.5 text-xs text-[#20232B] outline-none dark:text-white"
                             />
                             <span className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
@@ -605,9 +606,7 @@ function NewAgentPage() {
                               type="number"
                               min="0"
                               value={dailyLimit}
-                              onChange={(event) =>
-                                setDailyLimit(event.target.value)
-                              }
+                              onChange={(event) => setDailyLimit(event.target.value)}
                               className="w-full bg-transparent px-2 py-3.5 text-xs text-[#20232B] outline-none dark:text-white"
                             />
                             <span className="text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
@@ -639,9 +638,7 @@ function NewAgentPage() {
 
                           <button
                             type="button"
-                            onClick={() =>
-                              setRequireApproval(!requireApproval)
-                            }
+                            onClick={() => setRequireApproval(!requireApproval)}
                             className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
                               requireApproval
                                 ? 'bg-[#6D56D2] dark:bg-[#9A83FF]'
@@ -676,9 +673,7 @@ function NewAgentPage() {
 
                           <button
                             type="button"
-                            onClick={() =>
-                              setRestrictRecipients(!restrictRecipients)
-                            }
+                            onClick={() => setRestrictRecipients(!restrictRecipients)}
                             className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
                               restrictRecipients
                                 ? 'bg-[#6D56D2] dark:bg-[#9A83FF]'
@@ -707,9 +702,7 @@ function NewAgentPage() {
                           </label>
                           <input
                             value={recipientAddress}
-                            onChange={(event) =>
-                              setRecipientAddress(event.target.value)
-                            }
+                            onChange={(event) => setRecipientAddress(event.target.value)}
                             placeholder="Enter an approved destination address"
                             className="w-full rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 px-4 py-3.5 text-xs text-[#20232B] outline-none placeholder:text-[#A0A3AA] focus:border-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-white dark:placeholder:text-[#85899A] dark:focus:border-[#9A83FF]"
                           />
@@ -767,33 +760,21 @@ function NewAgentPage() {
 
                       <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
                         <div>
-                          <p className="text-[9px] text-white/40">
-                            Category
-                          </p>
-                          <p className="mt-2 text-[11px] font-semibold">
-                            {agentType}
-                          </p>
+                          <p className="text-[9px] text-white/40">Category</p>
+                          <p className="mt-2 text-[11px] font-semibold">{agentType}</p>
                         </div>
                         <div>
-                          <p className="text-[9px] text-white/40">
-                            Network
-                          </p>
-                          <p className="mt-2 text-[11px] font-semibold">
-                            {network}
-                          </p>
+                          <p className="text-[9px] text-white/40">Network</p>
+                          <p className="mt-2 text-[11px] font-semibold">{network}</p>
                         </div>
                         <div>
-                          <p className="text-[9px] text-white/40">
-                            Per transaction
-                          </p>
+                          <p className="text-[9px] text-white/40">Per transaction</p>
                           <p className="mt-2 text-[11px] font-semibold">
                             ${Number(spendingLimit || 0).toLocaleString()} USDC
                           </p>
                         </div>
                         <div>
-                          <p className="text-[9px] text-white/40">
-                            Daily maximum
-                          </p>
+                          <p className="text-[9px] text-white/40">Daily maximum</p>
                           <p className="mt-2 text-[11px] font-semibold">
                             ${Number(dailyLimit || 0).toLocaleString()} USDC
                           </p>
@@ -803,9 +784,7 @@ function NewAgentPage() {
 
                     <div className="mt-6">
                       <div className="flex items-center justify-between">
-                        <p className="text-[10px] font-semibold">
-                          Selected permissions
-                        </p>
+                        <p className="text-[10px] font-semibold">Selected permissions</p>
                         <button
                           type="button"
                           onClick={() => setStep(1)}
@@ -818,9 +797,7 @@ function NewAgentPage() {
                       <div className="mt-3 flex flex-wrap gap-2">
                         {selectedPermissions.length > 0 ? (
                           permissionOptions
-                            .filter((permission) =>
-                              selectedPermissions.includes(permission.id),
-                            )
+                            .filter((permission) => selectedPermissions.includes(permission.id))
                             .map((permission) => (
                               <span
                                 key={permission.id}
@@ -840,9 +817,7 @@ function NewAgentPage() {
 
                     <div className="mt-6">
                       <div className="flex items-center justify-between">
-                        <p className="text-[10px] font-semibold">
-                          Security boundaries
-                        </p>
+                        <p className="text-[10px] font-semibold">Security boundaries</p>
                         <button
                           type="button"
                           onClick={() => setStep(2)}
@@ -884,7 +859,6 @@ function NewAgentPage() {
                   </>
                 )}
 
-                {/* Footer navigation */}
                 <div className="mt-9 flex items-center justify-between border-t border-[#E5E2D9] pt-6 dark:border-[#363A49]">
                   <button
                     type="button"
@@ -916,7 +890,8 @@ function NewAgentPage() {
                       disabled={
                         !agentName.trim() ||
                         !description.trim() ||
-                        selectedPermissions.length === 0
+                        selectedPermissions.length === 0 ||
+                        (restrictRecipients && !recipientAddress.trim())
                       }
                       className="inline-flex items-center gap-2 rounded-full bg-[#6D56D2] px-6 py-3 text-[10px] font-semibold text-white transition-all hover:bg-[#5B45BD] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#9A83FF] dark:text-[#11131A] dark:hover:bg-[#B2A2FF]"
                     >
@@ -928,7 +903,6 @@ function NewAgentPage() {
               </motion.div>
             </div>
 
-            {/* Right information panel */}
             <aside className="space-y-4">
               <div className="rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
                 <div className="flex items-center justify-between">
@@ -1046,7 +1020,6 @@ function NewAgentPage() {
         </div>
       </main>
 
-      {/* Local success confirmation */}
       {showSuccess && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#20232B]/45 p-5 backdrop-blur-sm">
           <motion.div
@@ -1093,25 +1066,6 @@ function NewAgentPage() {
           </motion.div>
         </div>
       )}
-    </div>
-  )
-}
-
-function ReviewRow({
-  label,
-  value,
-}: {
-  label: string
-  value: string
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/50 px-4 py-3 dark:border-[#363A49] dark:bg-[#252936]">
-      <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-        {label}
-      </span>
-      <span className="max-w-[60%] truncate text-right text-[10px] font-semibold text-[#20232B] dark:text-[#E0E2E9]">
-        {value}
-      </span>
     </div>
   )
 }

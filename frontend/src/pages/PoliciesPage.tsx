@@ -25,6 +25,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import agentPitLogo from '../assets/images/agentpit.png'
 
 type PolicyStatus = 'Active' | 'Needs review' | 'Draft'
 
@@ -221,14 +222,12 @@ function Sidebar({
         }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
-          <Link to="/" className="flex items-center gap-1">
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#20232B] dark:text-white">
-              Agent
-            </span>
-            <span className="text-[25px] font-bold tracking-[-0.07em] text-[#6D56D2] dark:text-[#9A83FF]">
-              Pit
-            </span>
-            <span className="text-xl text-[#E47745]">.</span>
+          <Link to="/" className="flex items-center">
+            <img
+              src={agentPitLogo}
+              alt="AgentPit"
+              className="h-10 w-auto max-w-[180px] object-contain object-left"
+            />
           </Link>
 
           <button
