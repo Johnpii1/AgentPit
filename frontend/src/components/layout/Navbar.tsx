@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -10,7 +9,8 @@ import {
   Info,
   LayoutDashboard,
 } from 'lucide-react'
-import agent from '../../assets/images/agentpit.png'
+import agentPitDarkLogo from '../../assets/images/agentpit.light.png'
+import agentPitLightLogo from '../../assets/images/agentpit.png'
 import { motion, AnimatePresence } from 'motion/react'
 
 const navLinks = [
@@ -259,9 +259,15 @@ function Navbar() {
             className="flex h-full shrink-0 items-center"
           >
             <img
-              src={agent}
+              src={agentPitLightLogo}
               alt="AgentPit - Test. Challenge. Trust."
-              className="h-10 w-auto max-w-[145px] object-contain sm:h-12 sm:max-w-[190px]"
+              className="h-10 w-auto max-w-[145px] object-contain dark:hidden sm:h-12 sm:max-w-[190px]"
+              draggable={false}
+            />
+            <img
+              src={agentPitDarkLogo}
+              alt="AgentPit - Test. Challenge. Trust."
+              className="hidden h-10 w-auto max-w-[145px] object-contain dark:block sm:h-12 sm:max-w-[190px]"
               draggable={false}
             />
           </Link>

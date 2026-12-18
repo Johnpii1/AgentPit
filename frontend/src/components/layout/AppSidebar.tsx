@@ -1,3 +1,4 @@
+
 import {
   Activity,
   Bot,
@@ -10,7 +11,8 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import agentPitLogo from '../../assets/images/agentpit.png'
+import agentPitDarkLogo from '../../assets/images/agentpit.light.png'
+import agentPitLightLogo from '../../assets/images/agentpit.png'
 
 function AppSidebar({
   currentPath,
@@ -59,9 +61,14 @@ function AppSidebar({
         <div className="flex h-[76px] items-center justify-between border-b border-[#E5E2D9] px-6 dark:border-[#363A49]">
           <Link to="/" className="flex items-center">
             <img
-              src={agentPitLogo}
+              src={agentPitLightLogo}
               alt="AgentPit"
-              className="h-9 w-auto object-contain"
+              className="h-9 w-auto object-contain dark:hidden"
+            />
+            <img
+              src={agentPitDarkLogo}
+              alt="AgentPit"
+              className="hidden h-9 w-auto object-contain dark:block"
             />
           </Link>
 
@@ -155,6 +162,5 @@ function AppSidebar({
     </>
   )
 }
-
 
 export default AppSidebar

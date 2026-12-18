@@ -25,7 +25,8 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import agentPitLogo from '../assets/images/agentpit.png'
+import agentPitDarkLogo from '../assets/images/agentpit.light.png'
+import agentPitLightLogo from '../assets/images/agentpit.png'
 import stellarLogo from '../assets/images/stellar1.png'
 import {
   getActivity,
@@ -212,17 +213,24 @@ function Sidebar({
       >
         <div className="flex h-[76px] items-center justify-between border-b border-[#DDDAD1] px-6 dark:border-[#303442]">
           <Link
-            to="/"
-            aria-label="AgentPit home"
-            className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
-          >
-            <img
-              src={agentPitLogo}
-              alt="AgentPit"
-              className="h-auto w-[150px] max-h-[48px] object-contain"
-              draggable={false}
-            />
-          </Link>
+  to="/"
+  aria-label="AgentPit home"
+  className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
+>
+  <img
+    src={agentPitLightLogo}
+    alt="AgentPit"
+    className="h-auto w-[150px] max-h-[48px] object-contain dark:hidden"
+    draggable={false}
+  />
+
+  <img
+    src={agentPitDarkLogo}
+    alt="AgentPit"
+    className="hidden h-auto w-[150px] max-h-[48px] object-contain dark:block"
+    draggable={false}
+  />
+</Link>
 
           <button
             type="button"
@@ -1464,12 +1472,25 @@ function DashboardPage() {
 
           <footer className="mt-14 flex flex-col justify-between gap-3 border-t border-[#DDDAD1] py-6 dark:border-[#303442] sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <img
-                src={agentPitLogo}
-                alt="AgentPit"
-                className="h-auto w-[105px] max-h-[30px] object-contain"
-                draggable={false}
-              />
+            <Link
+  to="/"
+  aria-label="AgentPit home"
+  className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
+>
+  <img
+    src={agentPitLightLogo}
+    alt="AgentPit"
+    className="h-auto w-[150px] max-h-[48px] object-contain dark:hidden"
+    draggable={false}
+  />
+
+  <img
+    src={agentPitDarkLogo}
+    alt="AgentPit"
+    className="hidden h-auto w-[150px] max-h-[48px] object-contain dark:block"
+    draggable={false}
+  />
+</Link>
               <span className="text-[10px] text-[#555B68] dark:text-[#C0C4D0]">
                 Autonomous payment testing
               </span>
