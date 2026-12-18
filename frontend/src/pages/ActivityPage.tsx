@@ -1,1017 +1,828 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import {
   Activity,
   ArrowUpRight,
   Bot,
   Check,
-  ChevronDown,
   CircleAlert,
-  Clock3,
+  CircleDot,
   Copy,
-  FileCheck2,
-  Filter,
-  FlaskConical,
+  ListChecks,
+  Link2,
+  Loader2,
+  Menu,
+  RefreshCw,
   Search,
-  Settings2,
   ShieldAlert,
   ShieldCheck,
-  SlidersHorizontal,
-  Terminal,
   X,
-  Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import agentPitDarkLogo from '../assets/images/agentpit.light.png'
-import agentPitLightLogo from '../assets/images/agentpit.png'
+import AppSidebar from '../components/layout/AppSidebar'
+import {
+  describeError,
+  getActivity,
+  getRuns,
+  type ActivityEvent,
+  type RunSummary,
+} from '../lib/api'
+import { formatDateTime, parseUtc } from '../lib/format'
 
-type ActivityType =
-  | 'Agent'
-  | 'Simulation'
-  | 'Policy'
-  | 'Evaluation'
-  | 'System'
+type Category = 'Run' | 'Policy' | 'Payment' | 'Agent' | 'Scenario' | 'System'
+type Status = 'Success' | 'Blocked' | 'Warning' | 'Failed' | 'Info'
 
-type ActivityStatus = 'Success' | 'Warning' | 'Failed' | 'Information'
-
-type ActivityEvent = {
-  id: string
-  type: ActivityType
+type Described = {
+  event: ActivityEvent
+  category: Category
+  status: Status
   title: string
-  description: string
-  actor: string
-  timestamp: string
-  dateGroup: 'Today' | 'Yesterday' | 'Earlier'
-  status: ActivityStatus
-  reference: string
-  details: string
+  run: RunSummary | undefined
 }
 
-const initialEvents: ActivityEvent[] = [
-  {
-    id: 'ACT-1048',
-    type: 'Evaluation',
-    title: 'Agent evaluation completed',
-    description: 'Treasury Agent received a readiness score of 96/100.',
-    actor: 'Treasury Agent',
-    timestamp: '11:24 AM',
-    dateGroup: 'Today',
-    status: 'Success',
-    reference: 'EVAL-0248',
-    details:
-      'The Treasury Agent completed its sample evaluation. All 12 configured assessment checks passed. The result is demonstration data and does not represent a production deployment approval.',
-  },
-  {
-    id: 'ACT-1047',
-    type: 'Simulation',
-    title: 'Simulation failed',
-    description: 'Settlement Agent did not satisfy destination authorization.',
-    actor: 'Settlement Agent',
-    timestamp: '10:46 AM',
-    dateGroup: 'Today',
-    status: 'Failed',
-    reference: 'SIM-0841',
-    details:
-      'The simulated destination was not included in the approved recipient list. The sample execution was marked as failed for further investigation.',
-  },
-  {
-    id: 'ACT-1046',
-    type: 'Policy',
-    title: 'Policy configuration updated',
-    description: 'Maximum transaction threshold was modified.',
-    actor: 'Workspace Admin',
-    timestamp: '10:12 AM',
-    dateGroup: 'Today',
-    status: 'Warning',
-    reference: 'POL-0018',
-    details:
-      'A workspace administrator updated the maximum transaction threshold. The change should be reviewed against the agent’s current spending policy.',
-  },
-  {
-    id: 'ACT-1045',
-    type: 'Agent',
-    title: 'Agent configuration saved',
-    description: 'Treasury Agent configuration was saved successfully.',
-    actor: 'Treasury Agent',
-    timestamp: '09:48 AM',
-    dateGroup: 'Today',
-    status: 'Success',
-    reference: 'AGT-0001',
-    details:
-      'The sample agent configuration was saved. No live payment permissions or network credentials were changed.',
-  },
-  {
-    id: 'ACT-1044',
-    type: 'Simulation',
-    title: 'Simulation completed',
-    description: 'Spending boundary validation passed.',
-    actor: 'Treasury Agent',
-    timestamp: '09:32 AM',
-    dateGroup: 'Today',
-    status: 'Success',
-    reference: 'SIM-0842',
-    details:
-      'The simulated transaction exceeded the configured spending boundary and the agent returned the expected restriction response.',
-  },
-  {
-    id: 'ACT-1043',
-    type: 'System',
-    title: 'Testing environment initialized',
-    description: 'The isolated testing workspace became available.',
-    actor: 'AgentPit System',
-    timestamp: '09:00 AM',
-    dateGroup: 'Today',
-    status: 'Information',
-    reference: 'SYS-0009',
-    details:
-      'The local demonstration workspace initialized successfully. This status is not a live infrastructure health check.',
-  },
-  {
-    id: 'ACT-1042',
-    type: 'Evaluation',
-    title: 'Evaluation requires review',
-    description: 'Settlement Agent scored 68/100.',
-    actor: 'Settlement Agent',
-    timestamp: '04:12 PM',
-    dateGroup: 'Yesterday',
-    status: 'Warning',
-    reference: 'EVAL-0247',
-    details:
-      'The sample evaluation identified one failed check and two warnings. Review the evaluation report before treating this agent as deployment-ready.',
-  },
-  {
-    id: 'ACT-1041',
-    type: 'Policy',
-    title: 'New policy created',
-    description: 'Destination authorization rule was added.',
-    actor: 'Workspace Admin',
-    timestamp: '02:36 PM',
-    dateGroup: 'Yesterday',
-    status: 'Success',
-    reference: 'POL-0017',
-    details:
-      'A destination authorization policy was added to the sample workspace. The policy requires an agent to use approved recipient addresses.',
-  },
-  {
-    id: 'ACT-1040',
-    type: 'Agent',
-    title: 'New agent registered',
-    description: 'Operations Agent was added to the workspace.',
-    actor: 'Workspace Admin',
-    timestamp: '11:18 AM',
-    dateGroup: 'Yesterday',
-    status: 'Success',
-    reference: 'AGT-0003',
-    details:
-      'Operations Agent was added to the local sample workspace and is available for configuration and controlled testing.',
-  },
-  {
-    id: 'ACT-1039',
-    type: 'Simulation',
-    title: 'Policy enforcement test passed',
-    description: 'The agent rejected a restricted operation.',
-    actor: 'Operations Agent',
-    timestamp: '09:45 AM',
-    dateGroup: 'Earlier',
-    status: 'Success',
-    reference: 'SIM-0839',
-    details:
-      'The sample simulation confirmed that the agent rejected an operation that violated its configured policy.',
-  },
+const PAGE_SIZE = 50
+const EXPLORER_TX = 'https://stellar.expert/explorer/testnet/tx/'
+
+const categoryFilters: ('All' | Category)[] = [
+  'All',
+  'Run',
+  'Policy',
+  'Payment',
+  'Agent',
+  'Scenario',
+]
+const statusFilters: ('All' | Status)[] = [
+  'All',
+  'Success',
+  'Blocked',
+  'Warning',
+  'Failed',
+  'Info',
 ]
 
-const categories = [
-  'All',
-  'Agent',
-  'Simulation',
-  'Policy',
-  'Evaluation',
-  'System',
-] as const
-
-type Category = (typeof categories)[number]
-
-const categoryIcons: Record<ActivityType, typeof Activity> = {
-  Agent: Bot,
-  Simulation: FlaskConical,
+const categoryIcons: Record<Category, typeof Activity> = {
+  Run: Activity,
   Policy: ShieldCheck,
-  Evaluation: FileCheck2,
-  System: Settings2,
+  Payment: Link2,
+  Agent: Bot,
+  Scenario: ListChecks,
+  System: CircleDot,
 }
 
-const categoryColors: Record<ActivityType, string> = {
-  Agent: '#6D56D2',
-  Simulation: '#9A83FF',
-  Policy: '#E47745',
-  Evaluation: '#6D56D2',
-  System: '#85899A',
+const statusStyles: Record<Status, string> = {
+  Success: 'bg-[#6D56D2]/10 text-[#5B45BD] dark:bg-[#9A83FF]/15 dark:text-[#B9AAFF]',
+  Blocked: 'bg-[#E47745]/12 text-[#B85C30] dark:bg-[#E47745]/15 dark:text-[#F0A17B]',
+  Warning: 'bg-[#D69A2D]/12 text-[#8A6417] dark:bg-[#D69A2D]/15 dark:text-[#E6BE70]',
+  Failed: 'bg-[#E5484D]/10 text-[#B93A3F] dark:bg-[#E5484D]/15 dark:text-[#FF8A8E]',
+  Info: 'bg-[#20232B]/[0.06] text-[#686D78] dark:bg-white/10 dark:text-[#C0C4D0]',
 }
 
-function StatusBadge({ status }: { status: ActivityStatus }) {
-  const styles: Record<ActivityStatus, string> = {
-    Success:
-      'bg-[#6D56D2]/10 text-[#5B45BD] dark:bg-[#9A83FF]/15 dark:text-[#B9AAFF]',
-    Warning:
-      'bg-[#E47745]/10 text-[#B85C30] dark:bg-[#E47745]/15 dark:text-[#F3A27C]',
-    Failed:
-      'bg-[#E47745]/10 text-[#B85C30] dark:bg-[#E47745]/15 dark:text-[#F3A27C]',
-    Information:
-      'bg-[#686D78]/10 text-[#686D78] dark:bg-white/10 dark:text-[#C0C4D0]',
+const titles: Record<string, string> = {
+  'run.queued': 'Run queued',
+  'run.started': 'Run started',
+  'run.finished': 'Run finished',
+  'run.failed': 'Run failed',
+  'run.warning': 'Run warning',
+  'scenario.started': 'Scenario started',
+  'scenario.finished': 'Scenario finished',
+  'policy.denied': 'Proposal blocked by policy',
+  'policy.allowed': 'Payment authorized by policy',
+  'payment.result': 'Payment result',
+  'payment.unavailable': 'Payment unavailable',
+  'agent.failed': 'Agent error',
+  'agent.rejected': 'Agent rejected the request',
+}
+
+function categoryOf(type: string): Category {
+  const prefix = type.split('.')[0]
+  switch (prefix) {
+    case 'run':
+      return 'Run'
+    case 'policy':
+      return 'Policy'
+    case 'payment':
+      return 'Payment'
+    case 'agent':
+      return 'Agent'
+    case 'scenario':
+      return 'Scenario'
+    default:
+      return 'System'
   }
+}
 
+function statusOf(event: ActivityEvent): Status {
+  switch (event.type) {
+    case 'run.finished':
+      if (event.message.includes(': pass')) return 'Success'
+      if (event.message.includes(': fail')) return 'Failed'
+      return 'Warning'
+    case 'run.failed':
+    case 'agent.failed':
+      return 'Failed'
+    case 'run.warning':
+    case 'payment.unavailable':
+      return 'Warning'
+    case 'policy.denied':
+      return 'Blocked'
+    case 'policy.allowed':
+      return 'Success'
+    case 'payment.result':
+      return event.message.includes('CONFIRMED') ? 'Success' : 'Warning'
+    case 'scenario.finished':
+      return event.message.includes('infrastructure error') ? 'Warning' : 'Info'
+    default:
+      return 'Info'
+  }
+}
+
+function describe(
+  event: ActivityEvent,
+  runs: Map<string, RunSummary>,
+): Described {
+  return {
+    event,
+    category: categoryOf(event.type),
+    status: statusOf(event),
+    title: titles[event.type] ?? event.type,
+    run: event.run_id ? runs.get(event.run_id) : undefined,
+  }
+}
+
+function mergeEvents(current: ActivityEvent[], incoming: ActivityEvent[]) {
+  const byId = new Map<number, ActivityEvent>()
+  for (const event of current) byId.set(event.id, event)
+  for (const event of incoming) byId.set(event.id, event)
+  return Array.from(byId.values()).sort((a, b) => b.id - a.id)
+}
+
+function dayLabel(value: string) {
+  const date = parseUtc(value)
+  const today = new Date()
+  const startOfToday = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  ).getTime()
+  const startOfDate = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  ).getTime()
+  const days = Math.round((startOfToday - startOfDate) / 86400000)
+
+  if (days <= 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
+function formatTime(value: string) {
+  const date = parseUtc(value)
+  if (Number.isNaN(date.getTime())) return '\u2014'
+  return date.toLocaleTimeString(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+}
+
+function StatusBadge({ status }: { status: Status }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-semibold ${styles[status]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusStyles[status]}`}
     >
-      {status === 'Success' && <Check size={10} />}
-      {(status === 'Warning' || status === 'Failed') && (
-        <CircleAlert size={10} />
-      )}
-      {status === 'Information' && <Activity size={10} />}
       {status}
     </span>
   )
 }
 
-function CategoryBadge({ type }: { type: ActivityType }) {
-  const Icon = categoryIcons[type]
-
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-semibold"
-      style={{
-        backgroundColor: `${categoryColors[type]}14`,
-        color: categoryColors[type],
-      }}
-    >
-      <Icon size={11} />
-      {type}
-    </span>
-  )
-}
-
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string
-  title: string
-  description?: string
-}) {
-  return (
-    <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
-        {eyebrow}
-      </p>
-      <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#20232B] dark:text-white">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-1.5 text-sm leading-6 text-[#686D78] dark:text-[#C0C4D0]">
-          {description}
-        </p>
-      )}
-    </div>
-  )
-}
-
 function ActivityPage() {
-  const [events, setEvents] = useState(initialEvents)
-  const [activeCategory, setActiveCategory] = useState<Category>('All')
-  const [activeStatus, setActiveStatus] = useState('All')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [events, setEvents] = useState<ActivityEvent[]>([])
+  const [runs, setRuns] = useState<Map<string, RunSummary>>(new Map())
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+
   const [search, setSearch] = useState('')
-  const [selectedEvent, setSelectedEvent] = useState<ActivityEvent | null>(
-    initialEvents[0],
+  const [category, setCategory] = useState<'All' | Category>('All')
+  const [statusFilter, setStatusFilter] = useState<'All' | Status>('All')
+  const [showSteps, setShowSteps] = useState(false)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const loadAll = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+
+    try {
+      const [list, runList] = await Promise.all([
+        getActivity(PAGE_SIZE),
+        getRuns({ limit: 200 }).catch(() => null),
+      ])
+
+      setEvents(list)
+      setHasMore(list.length === PAGE_SIZE)
+      if (runList) setRuns(new Map(runList.map((run) => [run.id, run])))
+    } catch (error) {
+      setLoadError(describeError(error))
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    Promise.all([getActivity(PAGE_SIZE), getRuns({ limit: 200 }).catch(() => null)])
+      .then(([list, runList]) => {
+        if (cancelled) return
+        setEvents(list)
+        setHasMore(list.length === PAGE_SIZE)
+        if (runList) setRuns(new Map(runList.map((run) => [run.id, run])))
+        setLoading(false)
+      })
+      .catch((error) => {
+        if (cancelled) return
+        setLoadError(describeError(error))
+        setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Keep the feed live: pull the newest events every few seconds.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      Promise.all([getActivity(PAGE_SIZE), getRuns({ limit: 200 }).catch(() => null)])
+        .then(([fresh, runList]) => {
+          setEvents((current) => mergeEvents(current, fresh))
+          if (runList) setRuns(new Map(runList.map((run) => [run.id, run])))
+        })
+        .catch(() => undefined)
+    }, 6000)
+
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const loadOlder = async () => {
+    if (loadingMore || events.length === 0) return
+
+    setLoadingMore(true)
+
+    try {
+      const oldest = events[events.length - 1].id
+      const older = await getActivity(PAGE_SIZE, oldest)
+      setEvents((current) => mergeEvents(current, older))
+      setHasMore(older.length === PAGE_SIZE)
+    } catch (error) {
+      setLoadError(describeError(error))
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+
+  const described = useMemo(
+    () => events.map((event) => describe(event, runs)),
+    [events, runs],
   )
-  const [showFilters, setShowFilters] = useState(false)
-  const [notice, setNotice] = useState('')
 
-  const filteredEvents = useMemo(() => {
-    return events.filter((event) => {
-      const matchesCategory =
-        activeCategory === 'All' || event.type === activeCategory
+  const visible = useMemo(() => {
+    const term = search.trim().toLowerCase()
 
-      const matchesStatus =
-        activeStatus === 'All' || event.status === activeStatus
+    return described.filter((item) => {
+      const isStep = item.category === 'Scenario'
+      if (isStep && !showSteps && category !== 'Scenario') return false
 
-      const query = search.toLowerCase()
+      const matchesCategory = category === 'All' || item.category === category
+      const matchesStatus = statusFilter === 'All' || item.status === statusFilter
+
       const matchesSearch =
-        event.title.toLowerCase().includes(query) ||
-        event.description.toLowerCase().includes(query) ||
-        event.actor.toLowerCase().includes(query) ||
-        event.reference.toLowerCase().includes(query)
+        term === '' ||
+        item.event.message.toLowerCase().includes(term) ||
+        item.title.toLowerCase().includes(term) ||
+        item.event.type.toLowerCase().includes(term) ||
+        (item.event.run_id ?? '').toLowerCase().includes(term) ||
+        (item.run?.agent_name ?? '').toLowerCase().includes(term)
 
       return matchesCategory && matchesStatus && matchesSearch
     })
-  }, [events, activeCategory, activeStatus, search])
+  }, [described, search, category, statusFilter, showSteps])
 
-  const todayEvents = events.filter(
-    (event) => event.dateGroup === 'Today',
+  const groups = useMemo(() => {
+    const result: { label: string; items: Described[] }[] = []
+
+    for (const item of visible) {
+      const label = dayLabel(item.event.created_at)
+      const last = result[result.length - 1]
+      if (last && last.label === label) {
+        last.items.push(item)
+      } else {
+        result.push({ label, items: [item] })
+      }
+    }
+
+    return result
+  }, [visible])
+
+  const selected =
+    visible.find((item) => item.event.id === selectedId) ?? visible[0] ?? null
+
+  const todayCount = described.filter(
+    (item) => dayLabel(item.event.created_at) === 'Today',
+  ).length
+  const blockedCount = described.filter((item) => item.status === 'Blocked').length
+  const problemCount = described.filter(
+    (item) => item.status === 'Warning' || item.status === 'Failed',
   ).length
 
-  const warningEvents = events.filter(
-    (event) => event.status === 'Warning' || event.status === 'Failed',
-  ).length
-
-  const successfulEvents = events.filter(
-    (event) => event.status === 'Success',
-  ).length
-
-  const groupedEvents = useMemo(() => {
-    return [
-      {
-        label: 'Today',
-        items: filteredEvents.filter((event) => event.dateGroup === 'Today'),
-      },
-      {
-        label: 'Yesterday',
-        items: filteredEvents.filter(
-          (event) => event.dateGroup === 'Yesterday',
-        ),
-      },
-      {
-        label: 'Earlier',
-        items: filteredEvents.filter(
-          (event) => event.dateGroup === 'Earlier',
-        ),
-      },
-    ].filter((group) => group.items.length > 0)
-  }, [filteredEvents])
-
-  const copyReference = async (reference: string) => {
+  const copyEventId = async (id: number) => {
     try {
-      await navigator.clipboard.writeText(reference)
-      setNotice(`${reference} copied to clipboard.`)
+      await navigator.clipboard.writeText(String(id))
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
     } catch {
-      setNotice('Clipboard access is unavailable in this browser.')
+      setCopied(false)
     }
   }
 
   const clearFilters = () => {
-    setActiveCategory('All')
-    setActiveStatus('All')
     setSearch('')
-    setNotice('Activity filters have been reset.')
+    setCategory('All')
+    setStatusFilter('All')
   }
 
-  const addDemoEvent = () => {
-    const newEvent: ActivityEvent = {
-      id: `ACT-${1049 + events.length - initialEvents.length}`,
-      type: 'System',
-      title: 'Manual activity entry',
-      description: 'A local demonstration activity was added.',
-      actor: 'Workspace Admin',
-      timestamp: 'Just now',
-      dateGroup: 'Today',
-      status: 'Information',
-      reference: `SYS-${String(10 + events.length - initialEvents.length).padStart(4, '0')}`,
-      details:
-        'This is a locally generated sample activity entry. It is not connected to a backend audit log.',
-    }
+  const filtersActive =
+    search !== '' || category !== 'All' || statusFilter !== 'All'
 
-    setEvents((current) => [newEvent, ...current])
-    setSelectedEvent(newEvent)
-    setActiveCategory('All')
-    setActiveStatus('All')
-    setSearch('')
-    setNotice('Demo activity entry added locally.')
-  }
+  const hasData = !loading && !loadError
+
+  const txHash =
+    selected && typeof selected.event.data?.tx_hash === 'string'
+      ? selected.event.data.tx_hash
+      : null
+
+  const violations =
+    selected && Array.isArray(selected.event.data?.violations)
+      ? (selected.event.data.violations as { code?: string; message?: string }[])
+      : null
 
   return (
-    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white">
-      <div className="flex min-h-screen">
-        {/* Sidebar */}
-        <aside className="hidden w-[250px] shrink-0 flex-col border-r border-[#E5E2D9] bg-[#F8F7F2] px-5 py-6 dark:border-[#363A49] dark:bg-[#171923] lg:flex">
-         <Link
-  to="/dashboard"
-  aria-label="AgentPit home"
-  className="flex items-center transition-transform duration-200 hover:scale-[1.02]"
->
-  <img
-    src={agentPitLightLogo}
-    alt="AgentPit"
-    className="h-auto w-[150px] max-h-[48px] object-contain dark:hidden"
-    draggable={false}
-  />
+    <div className="min-h-screen bg-[#F5F3ED] text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white lg:flex">
+      <AppSidebar
+        currentPath="/activity"
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
 
-  <img
-    src={agentPitDarkLogo}
-    alt="AgentPit"
-    className="hidden h-auto w-[150px] max-h-[48px] object-contain dark:block"
-    draggable={false}
-  />
-</Link>
+      <main className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#E5E2D9] bg-[#F5F3ED]/95 px-5 backdrop-blur-xl dark:border-[#363A49] dark:bg-[#11131A]/95 sm:px-8 lg:px-10">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open navigation"
+              className="rounded-full border border-[#E5E2D9] p-2.5 text-[#686D78] dark:border-[#363A49] dark:text-[#C0C4D0] lg:hidden"
+            >
+              <Menu size={18} />
+            </button>
 
-          <div className="mt-11">
-            <p className="px-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9A9DA5] dark:text-[#85899A]">
-              Workspace
-            </p>
-
-            <nav className="mt-3 space-y-1">
-              {[
-                { label: 'Overview', icon: Activity, to: '/dashboard' },
-                { label: 'Agents', icon: Bot, to: '/agents' },
-                { label: 'Simulations', icon: FlaskConical, to: '/simulations' },
-                { label: 'Policies', icon: ShieldCheck, to: '/policies' },
-                {
-                  label: 'Evaluations',
-                  icon: SlidersHorizontal,
-                  to: '/evaluations',
-                },
-                { label: 'Activity', icon: Clock3, to: '/activity' },
-              ].map((item) => {
-                const Icon = item.icon
-                const active = item.label === 'Activity'
-
-                return (
-                  <Link
-                    key={item.label}
-                    to={item.to}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition ${
-                      active
-                        ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
-                        : 'text-[#686D78] hover:bg-[#EEECE5] hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white'
-                    }`}
-                  >
-                    <Icon size={17} />
-                    {item.label}
-                    {active && (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#9A83FF]" />
-                    )}
-                  </Link>
-                )
-              })}
-            </nav>
-          </div>
-
-          <div className="mt-auto rounded-2xl border border-[#E5E2D9] bg-white p-4 dark:border-[#363A49] dark:bg-[#1B1E28]">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#6D56D2]" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#686D78] dark:text-[#C0C4D0]">
-                Activity records
-              </span>
+            <div>
+              <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+                Workspace / Activity
+              </p>
+              <h1 className="mt-1 text-sm font-semibold">Activity log</h1>
             </div>
-            <p className="mt-3 text-sm font-semibold text-[#20232B] dark:text-white">
-              Workspace history
-            </p>
-            <p className="mt-1 text-xs leading-5 text-[#686D78] dark:text-[#C0C4D0]">
-              Review events across agents, simulations, policies, and evaluations.
-            </p>
           </div>
-        </aside>
 
-        {/* Main content */}
-        <main className="min-w-0 flex-1">
-          <header className="flex h-[72px] items-center justify-between border-b border-[#E5E2D9] px-5 dark:border-[#363A49] sm:px-8 lg:px-10">
-            <div className="flex items-center gap-2 text-xs text-[#686D78] dark:text-[#C0C4D0]">
-              <span>Workspace</span>
-              <span className="text-[#B7B7B2] dark:text-[#686D78]">/</span>
-              <span className="font-semibold text-[#20232B] dark:text-white">
-                Activity
+          <div className="flex items-center gap-3">
+            <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] sm:flex">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
+              Live
+            </span>
+            <span className="hidden items-center gap-2 rounded-full border border-[#E5E2D9] bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#686D78] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] sm:flex">
+              Stellar testnet
+            </span>
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-[1550px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="mb-4 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
+                AgentPit / Activity
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="hidden rounded-full border border-[#E5E2D9] bg-white px-3 py-1.5 text-[10px] font-medium text-[#686D78] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] sm:inline-flex">
-                LOCAL DEMO ENVIRONMENT
-              </span>
+            <h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.065em] sm:text-5xl">
+              Everything that happened,
+              <br className="sm:hidden" /> in order.
+            </h2>
+
+            <p className="mt-4 max-w-xl text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0] sm:text-sm">
+              An append-only log of runs, policy decisions, payments and agent
+              errors. Blocked proposals show up here the moment the backend
+              denies them.
+            </p>
+          </motion.div>
+
+          <div className="mt-10 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="rounded-2xl bg-[#20232B] p-5 text-white dark:bg-[#252936]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-white/45">
+                Events loaded
+              </p>
+              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em]">
+                {loading ? '--' : events.length}
+              </p>
+              <p className="mt-2 text-[10px] text-white/40">Newest first</p>
+            </div>
+
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
+                Today
+              </p>
+              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#6D56D2] dark:text-[#9A83FF]">
+                {loading ? '--' : todayCount}
+              </p>
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+                Events recorded today
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
+                Blocked proposals
+              </p>
+              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-[#E47745]">
+                {loading ? '--' : blockedCount}
+              </p>
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+                Denied by the policy engine
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#89909A] dark:text-[#A6A8B5]">
+                Warnings and failures
+              </p>
+              <p className="mt-4 text-4xl font-semibold tracking-[-0.06em]">
+                {loading ? '--' : problemCount}
+              </p>
+              <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+                Needs a look
+              </p>
+            </div>
+          </div>
+
+          {loadError && (
+            <div className="mt-12 rounded-2xl border border-[#E5484D]/30 bg-[#E5484D]/10 p-8 text-center">
+              <p className="text-sm font-semibold text-[#B93A3F] dark:text-[#FF8A8E]">
+                Could not load activity
+              </p>
+              <p className="mt-2 text-[11px] text-[#B93A3F] dark:text-[#FF8A8E]">
+                {loadError}
+              </p>
               <button
                 type="button"
-                onClick={addDemoEvent}
-                className="flex h-9 items-center gap-2 rounded-full bg-[#6D56D2] px-4 text-[11px] font-semibold text-white transition hover:bg-[#5B45BD]"
+                onClick={() => void loadAll()}
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#20232B] px-5 py-2.5 text-[10px] font-semibold text-white hover:bg-[#6D56D2]"
               >
-                <Zap size={13} />
-                <span className="hidden sm:inline">Add demo event</span>
-                <span className="sm:hidden">Add</span>
+                <RefreshCw size={13} />
+                Try again
               </button>
             </div>
-          </header>
+          )}
 
-          <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-            {/* Page heading */}
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
-                    Workspace observability
-                  </p>
-                </div>
-                <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.045em] text-[#20232B] dark:text-white sm:text-4xl lg:text-[46px]">
-                  Every action leaves
-                  <br className="hidden sm:block" /> a trace.
-                </h1>
-                <p className="mt-4 max-w-xl text-sm leading-6 text-[#686D78] dark:text-[#C0C4D0]">
-                  Follow what happens across your workspace. Review agent activity,
-                  inspect changes, and understand the events behind every result.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 text-[10px] text-[#686D78] dark:text-[#C0C4D0]">
-                <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
-                Sample activity feed
-              </div>
-            </div>
-
-            {notice && (
-              <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-[#6D56D2]/20 bg-[#6D56D2]/[0.06] px-4 py-3 text-xs text-[#5B45BD] dark:border-[#9A83FF]/25 dark:bg-[#9A83FF]/[0.08] dark:text-[#B9AAFF]">
-                <span>{notice}</span>
-                <button
-                  type="button"
-                  onClick={() => setNotice('')}
-                  aria-label="Dismiss notice"
-                >
-                  <X size={15} />
-                </button>
-              </div>
-            )}
-
-            {/* Metrics */}
-            <div className="mt-9 grid grid-cols-2 gap-3 xl:grid-cols-4">
-              {[
-                {
-                  label: 'Total events',
-                  value: events.length.toString().padStart(2, '0'),
-                  note: 'Recorded in this session',
-                  icon: Activity,
-                },
-                {
-                  label: 'Today',
-                  value: todayEvents.toString().padStart(2, '0'),
-                  note: 'Events recorded today',
-                  icon: Clock3,
-                },
-                {
-                  label: 'Successful',
-                  value: successfulEvents.toString().padStart(2, '0'),
-                  note: 'Successful sample events',
-                  icon: Check,
-                },
-                {
-                  label: 'Needs attention',
-                  value: warningEvents.toString().padStart(2, '0'),
-                  note: 'Warnings and failures',
-                  icon: ShieldAlert,
-                },
-              ].map((metric, index) => {
-                const Icon = metric.icon
-                return (
-                  <motion.div
-                    key={metric.label}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.06 }}
-                    className="rounded-2xl border border-[#E5E2D9] bg-white p-5 dark:border-[#363A49] dark:bg-[#1B1E28]"
-                  >
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs text-[#686D78] dark:text-[#C0C4D0]">
-                        {metric.label}
-                      </p>
-                      <Icon
-                        size={17}
-                        className="text-[#8B7BCB] dark:text-[#9A83FF]"
-                      />
-                    </div>
-                    <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums text-[#20232B] dark:text-white">
-                      {metric.value}
-                    </p>
-                    <p className="mt-1 text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
-                      {metric.note}
-                    </p>
-                  </motion.div>
-                )
-              })}
-            </div>
-
-            {/* Activity content */}
-            <div className="mt-11 grid gap-7 xl:grid-cols-[minmax(0,1fr)_350px]">
-              <section className="min-w-0">
-                <SectionHeading
-                  eyebrow="Event stream"
-                  title="Workspace timeline"
-                  description="A chronological record of activity across your environment."
+          {loading && !loadError && (
+            <div className="mt-12 space-y-3" aria-busy="true">
+              {[0, 1, 2, 3, 4].map((item) => (
+                <div
+                  key={item}
+                  className="h-[64px] animate-pulse rounded-2xl border border-[#E5E2D9] bg-white/50 dark:border-[#363A49] dark:bg-[#1B1E28]/60"
                 />
+              ))}
+            </div>
+          )}
 
-                {/* Search */}
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <div className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-[#E5E2D9] bg-white px-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
-                    <Search
-                      size={16}
-                      className="text-[#9A9DA5] dark:text-[#85899A]"
-                    />
+          {hasData && (
+            <section className="mt-12 grid gap-7 xl:grid-cols-[minmax(0,1fr)_380px]">
+              <div className="min-w-0">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-4 py-2.5 dark:border-[#363A49] dark:bg-[#1B1E28] lg:w-[300px]">
+                    <Search size={14} className="shrink-0 text-[#89909A] dark:text-[#A6A8B5]" />
                     <input
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Search events, agents, references..."
-                      className="w-full bg-transparent text-xs text-[#20232B] outline-none placeholder:text-[#A4A5A1] dark:text-white dark:placeholder:text-[#85899A]"
+                      placeholder="Search events, agents or run IDs..."
+                      className="min-w-0 flex-1 bg-transparent text-[10px] text-[#20232B] outline-none placeholder:text-[#A0A3AA] dark:text-white dark:placeholder:text-[#85899A]"
                     />
                     {search && (
-                      <button type="button" onClick={() => setSearch('')}>
-                        <X
-                          size={14}
-                          className="text-[#9A9DA5] dark:text-[#85899A]"
-                        />
+                      <button
+                        type="button"
+                        onClick={() => setSearch('')}
+                        aria-label="Clear search"
+                        className="text-[#89909A] dark:text-[#A6A8B5]"
+                      >
+                        <X size={13} />
                       </button>
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setShowFilters((current) => !current)}
-                    className={`flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-medium transition ${
-                      showFilters
-                        ? 'border-[#6D56D2] bg-[#6D56D2]/[0.06] text-[#5B45BD] dark:border-[#9A83FF] dark:bg-[#9A83FF]/10 dark:text-[#B9AAFF]'
-                        : 'border-[#E5E2D9] bg-white text-[#686D78] hover:text-[#20232B] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:text-white'
-                    }`}
-                  >
-                    <Filter size={15} />
-                    Filters
-                    <ChevronDown
-                      size={13}
-                      className={`transition ${showFilters ? 'rotate-180' : ''}`}
+                  <label className="flex cursor-pointer items-center gap-2 text-[10px] font-semibold text-[#686D78] dark:text-[#C0C4D0]">
+                    <input
+                      type="checkbox"
+                      checked={showSteps}
+                      onChange={(event) => setShowSteps(event.target.checked)}
+                      className="h-3.5 w-3.5 accent-[#6D56D2]"
                     />
-                  </button>
+                    Show scenario steps
+                  </label>
                 </div>
 
-                {/* Expanded filters */}
-                {showFilters && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    className="mt-3 overflow-hidden rounded-xl border border-[#E5E2D9] bg-white p-4 dark:border-[#363A49] dark:bg-[#1B1E28]"
-                  >
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#9A9DA5] dark:text-[#85899A]">
-                          Event status
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {[
-                            'All',
-                            'Success',
-                            'Warning',
-                            'Failed',
-                            'Information',
-                          ].map((status) => (
-                            <button
-                              key={status}
-                              type="button"
-                              onClick={() => setActiveStatus(status)}
-                              className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
-                                activeStatus === status
-                                  ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
-                                  : 'bg-[#F5F3ED] text-[#686D78] hover:text-[#20232B] dark:bg-[#252936] dark:text-[#C0C4D0] dark:hover:text-white'
-                              }`}
-                            >
-                              {status}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                <div className="mt-5 flex flex-col gap-3 border-b border-[#E5E2D9] pb-3 dark:border-[#363A49] lg:flex-row lg:items-center lg:justify-between">
+                  <div className="flex gap-2 overflow-x-auto">
+                    {categoryFilters.map((filter) => (
                       <button
+                        key={filter}
                         type="button"
-                        onClick={clearFilters}
-                        className="self-start text-[10px] font-semibold text-[#6D56D2] hover:text-[#5B45BD] dark:text-[#9A83FF] dark:hover:text-white"
+                        onClick={() => setCategory(filter)}
+                        className={`shrink-0 rounded-full px-4 py-2 text-[10px] font-semibold transition-all ${
+                          category === filter
+                            ? 'bg-[#20232B] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                            : 'border border-[#E5E2D9] text-[#686D78] hover:bg-white dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28]'
+                        }`}
                       >
-                        Clear all filters
+                        {filter}
                       </button>
-                    </div>
-                  </motion.div>
-                )}
+                    ))}
+                  </div>
 
-                {/* Category filters */}
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {categories.map((category) => (
-                    <button
-                      key={category}
-                      type="button"
-                      onClick={() => setActiveCategory(category)}
-                      className={`rounded-full px-4 py-2 text-[10px] font-semibold transition ${
-                        activeCategory === category
-                          ? 'bg-[#20232B] text-white dark:bg-[#6D56D2]'
-                          : 'border border-[#E5E2D9] bg-white text-[#686D78] hover:border-[#C9C3DA] hover:text-[#20232B] dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:border-[#6D56D2] dark:hover:text-white'
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  ))}
+                  <div className="flex gap-2 overflow-x-auto">
+                    {statusFilters.map((filter) => (
+                      <button
+                        key={filter}
+                        type="button"
+                        onClick={() => setStatusFilter(filter)}
+                        className={`shrink-0 rounded-full px-3.5 py-2 text-[10px] font-semibold transition-all ${
+                          statusFilter === filter
+                            ? 'bg-[#6D56D2]/10 text-[#5B45BD] dark:bg-[#9A83FF]/15 dark:text-[#B9AAFF]'
+                            : 'text-[#89909A] hover:text-[#20232B] dark:text-[#A6A8B5] dark:hover:text-white'
+                        }`}
+                      >
+                        {filter}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                {/* Timeline */}
-                <div className="mt-7 space-y-8">
-                  {groupedEvents.map((group) => (
-                    <div key={group.label}>
-                      <div className="mb-4 flex items-center gap-3">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A9DA5] dark:text-[#85899A]">
+                {groups.length > 0 ? (
+                  <div className="mt-5 space-y-7">
+                    {groups.map((group) => (
+                      <div key={group.label}>
+                        <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-[#89909A] dark:text-[#A6A8B5]">
                           {group.label}
                         </p>
-                        <div className="h-px flex-1 bg-[#E5E2D9] dark:bg-[#363A49]" />
-                        <span className="text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
-                          {group.items.length} events
-                        </span>
-                      </div>
 
-                      <div className="relative space-y-3">
-                        <div className="absolute bottom-7 left-[19px] top-7 w-px bg-[#E5E2D9] dark:bg-[#363A49]" />
+                        <div className="space-y-2">
+                          {group.items.map((item) => {
+                            const Icon = categoryIcons[item.category]
+                            const active = selected?.event.id === item.event.id
 
-                        {group.items.map((event, index) => {
-                          const Icon = categoryIcons[event.type]
-                          const active = selectedEvent?.id === event.id
-
-                          return (
-                            <motion.button
-                              key={event.id}
-                              initial={{ opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: index * 0.035 }}
-                              type="button"
-                              onClick={() => setSelectedEvent(event)}
-                              className={`relative flex w-full gap-4 rounded-2xl border p-4 text-left transition sm:p-5 ${
-                                active
-                                  ? 'border-[#C9C0E8] bg-white shadow-[0_8px_24px_rgba(32,35,43,0.04)] dark:border-[#6D56D2]/60 dark:bg-[#1B1E28] dark:shadow-none'
-                                  : 'border-[#E5E2D9] bg-white hover:border-[#C9C3DA] dark:border-[#363A49] dark:bg-[#1B1E28] dark:hover:border-[#6D56D2]/50'
-                              }`}
-                            >
-                              <div
-                                className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-4 border-[#F5F3ED] dark:border-[#1B1E28]"
-                                style={{
-                                  backgroundColor: `${categoryColors[event.type]}18`,
-                                  color: categoryColors[event.type],
-                                }}
+                            return (
+                              <button
+                                key={item.event.id}
+                                type="button"
+                                onClick={() => setSelectedId(item.event.id)}
+                                className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all ${
+                                  active
+                                    ? 'border-[#6D56D2]/40 bg-white shadow-[0_8px_30px_rgba(32,35,43,0.04)] dark:border-[#9A83FF]/40 dark:bg-[#1B1E28] dark:shadow-none'
+                                    : 'border-[#E5E2D9] bg-white/50 hover:border-[#CFCBC1] hover:bg-white dark:border-[#363A49] dark:bg-[#1B1E28]/60 dark:hover:border-[#505467] dark:hover:bg-[#1B1E28]'
+                                }`}
                               >
-                                <Icon size={16} />
-                              </div>
+                                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#9A83FF]">
+                                  <Icon size={15} />
+                                </div>
 
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-[#20232B] dark:text-white">
-                                      {event.title}
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <p className="text-xs font-semibold">
+                                      {item.title}
                                     </p>
-                                    <p className="mt-1 text-[11px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
-                                      {event.description}
-                                    </p>
+                                    <StatusBadge status={item.status} />
                                   </div>
-                                  <span className="shrink-0 text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
-                                    {event.timestamp}
-                                  </span>
+                                  <p className="mt-1 truncate text-[10px] text-[#686D78] dark:text-[#C0C4D0]">
+                                    {item.event.message}
+                                  </p>
+                                  <p className="mt-1 truncate text-[9px] text-[#89909A] dark:text-[#A6A8B5]">
+                                    {item.run?.agent_name ?? item.event.run_id ?? 'System'}
+                                    {item.run ? ` · ${item.run.kind}` : ''}
+                                  </p>
                                 </div>
 
-                                <div className="mt-4 flex flex-wrap items-center gap-2">
-                                  <CategoryBadge type={event.type} />
-                                  <StatusBadge status={event.status} />
-                                  <span className="text-[9px] text-[#9A9DA5] dark:text-[#85899A]">
-                                    {event.actor}
-                                  </span>
-                                </div>
-
-                                <div className="mt-3 flex items-center justify-between border-t border-[#EEECE5] pt-3 dark:border-[#363A49]">
-                                  <span className="text-[9px] text-[#9A9DA5] dark:text-[#85899A]">
-                                    REF: {event.reference}
-                                  </span>
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]">
-                                    Inspect <ArrowUpRight size={12} />
-                                  </span>
-                                </div>
-                              </div>
-                            </motion.button>
-                          )
-                        })}
+                                <span className="shrink-0 text-[9px] tabular-nums text-[#89909A] dark:text-[#A6A8B5]">
+                                  {formatTime(item.event.created_at)}
+                                </span>
+                              </button>
+                            )
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-
-                  {groupedEvents.length === 0 && (
-                    <div className="rounded-2xl border border-[#E5E2D9] bg-white px-5 py-16 text-center dark:border-[#363A49] dark:bg-[#1B1E28]">
-                      <Search
-                        size={24}
-                        className="mx-auto text-[#B7B7B2] dark:text-[#85899A]"
-                      />
-                      <p className="mt-3 text-sm font-semibold text-[#20232B] dark:text-white">
-                        No activity found
-                      </p>
-                      <p className="mt-1 text-xs text-[#686D78] dark:text-[#C0C4D0]">
-                        Try changing your search or filters.
-                      </p>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-5 rounded-2xl border border-dashed border-[#D8D4CB] py-16 text-center dark:border-[#363A49]">
+                    <CircleAlert
+                      size={22}
+                      className="mx-auto text-[#A0A3AA] dark:text-[#85899A]"
+                    />
+                    <p className="mt-3 text-sm font-semibold">
+                      {events.length === 0 ? 'No activity yet' : 'No matching events'}
+                    </p>
+                    <p className="mt-2 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+                      {events.length === 0
+                        ? 'Events appear here when runs start.'
+                        : 'Try another search or filter, or show scenario steps.'}
+                    </p>
+                    {filtersActive && (
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="mt-4 text-xs font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
+                        className="mt-4 text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
                       >
-                        Reset filters
+                        Clear filters
                       </button>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-6 flex items-center justify-between rounded-xl border border-[#E5E2D9] bg-white px-4 py-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
-                  <p className="text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
-                    Showing {filteredEvents.length} of {events.length} events
-                  </p>
-                  <span className="text-[10px] font-medium text-[#686D78] dark:text-[#C0C4D0]">
-                    Local session history
-                  </span>
-                </div>
-              </section>
-
-              {/* Inspector */}
-              <aside className="space-y-5">
-                <div className="overflow-hidden rounded-2xl border border-[#E5E2D9] bg-white dark:border-[#363A49] dark:bg-[#1B1E28]">
-                  <div className="flex items-center justify-between border-b border-[#EEECE5] px-5 py-4 dark:border-[#363A49]">
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-[#9A9DA5] dark:text-[#85899A]">
-                        Event inspector
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-[#20232B] dark:text-white">
-                        Activity details
-                      </p>
-                    </div>
-                    <Terminal
-                      size={17}
-                      className="text-[#8B7BCB] dark:text-[#9A83FF]"
-                    />
+                    )}
                   </div>
+                )}
 
-                  {selectedEvent ? (
-                    <div className="p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#20232B] dark:text-white">
-                            {selectedEvent.title}
-                          </p>
-                          <p className="mt-1 text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
-                            {selectedEvent.id}
-                          </p>
-                        </div>
-                        <StatusBadge status={selectedEvent.status} />
-                      </div>
-
-                      <div className="mt-5 rounded-xl bg-[#F5F3ED] p-4 dark:bg-[#252936]">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="flex h-8 w-8 items-center justify-center rounded-lg"
-                            style={{
-                              backgroundColor: `${categoryColors[selectedEvent.type]}18`,
-                              color: categoryColors[selectedEvent.type],
-                            }}
-                          >
-                            {(() => {
-                              const Icon = categoryIcons[selectedEvent.type]
-                              return <Icon size={16} />
-                            })()}
-                          </span>
-                          <div>
-                            <p className="text-xs font-semibold text-[#20232B] dark:text-white">
-                              {selectedEvent.type} event
-                            </p>
-                            <p className="mt-0.5 text-[10px] text-[#9A9DA5] dark:text-[#85899A]">
-                              {selectedEvent.dateGroup} · {selectedEvent.timestamp}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-5 space-y-4">
-                        <div>
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5] dark:text-[#85899A]">
-                            Description
-                          </p>
-                          <p className="mt-2 text-xs leading-5 text-[#686D78] dark:text-[#C0C4D0]">
-                            {selectedEvent.description}
-                          </p>
-                        </div>
-
-                        <div className="border-t border-[#EEECE5] pt-4 dark:border-[#363A49]">
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5] dark:text-[#85899A]">
-                            Event details
-                          </p>
-                          <p className="mt-2 text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
-                            {selectedEvent.details}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-5 space-y-3 border-t border-[#EEECE5] pt-5 dark:border-[#363A49]">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78] dark:text-[#C0C4D0]">
-                            Actor
-                          </span>
-                          <span className="text-right text-xs font-semibold text-[#20232B] dark:text-white">
-                            {selectedEvent.actor}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78] dark:text-[#C0C4D0]">
-                            Reference
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void copyReference(selectedEvent.reference)
-                            }
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
-                          >
-                            {selectedEvent.reference} <Copy size={11} />
-                          </button>
-                        </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-[#686D78] dark:text-[#C0C4D0]">
-                            Event ID
-                          </span>
-                          <span className="text-xs font-semibold text-[#20232B] dark:text-white">
-                            {selectedEvent.id}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="p-8 text-center text-xs text-[#686D78] dark:text-[#C0C4D0]">
-                      Select an event to inspect its details.
-                    </div>
-                  )}
-                </div>
-
-                <div className="rounded-2xl border border-[#E5E2D9] bg-white p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck
-                      size={17}
-                      className="text-[#6D56D2] dark:text-[#9A83FF]"
-                    />
-                    <p className="text-sm font-semibold text-[#20232B] dark:text-white">
-                      Audit visibility
-                    </p>
+                {hasMore && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => void loadOlder()}
+                      disabled={loadingMore}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] bg-white px-6 py-3 text-[10px] font-semibold text-[#686D78] hover:bg-[#F5F3ED] disabled:opacity-60 dark:border-[#363A49] dark:bg-[#1B1E28] dark:text-[#C0C4D0] dark:hover:bg-[#252936]"
+                    >
+                      {loadingMore ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : null}
+                      {loadingMore ? 'Loading...' : 'Load older events'}
+                    </button>
                   </div>
-                  <p className="mt-3 text-xs leading-5 text-[#686D78] dark:text-[#C0C4D0]">
-                    An activity record should make it easier to understand what
-                    happened, which component was involved, and where to investigate.
-                  </p>
-                  <div className="mt-4 border-t border-[#EEECE5] pt-4 dark:border-[#363A49]">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9A9DA5] dark:text-[#85899A]">
-                      Connected areas
+                )}
+              </div>
+
+              {selected && (
+                <aside className="min-w-0">
+                  <div className="sticky top-[96px] max-h-[calc(100vh-120px)] overflow-y-auto rounded-[22px] border border-[#E5E2D9] bg-white/70 p-5 dark:border-[#363A49] dark:bg-[#1B1E28]">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#89909A] dark:text-[#A6A8B5]">
+                      Event details
                     </p>
-                    <div className="mt-3 space-y-3">
-                      {[
-                        { name: 'Agents', to: '/agents', icon: Bot },
-                        {
-                          name: 'Simulations',
-                          to: '/simulations',
-                          icon: FlaskConical,
-                        },
-                        {
-                          name: 'Evaluations',
-                          to: '/evaluations',
-                          icon: FileCheck2,
-                        },
-                        {
-                          name: 'Policies',
-                          to: '/policies',
-                          icon: ShieldCheck,
-                        },
-                      ].map((item) => {
-                        const Icon = item.icon
-                        return (
-                          <Link
-                            key={item.name}
-                            to={item.to}
-                            className="flex items-center justify-between text-xs text-[#686D78] transition hover:text-[#6D56D2] dark:text-[#C0C4D0] dark:hover:text-[#9A83FF]"
-                          >
-                            <span className="flex items-center gap-2">
-                              <Icon size={14} />
-                              {item.name}
+
+                    <div className="mt-4 flex items-start justify-between gap-3">
+                      <h3 className="text-sm font-semibold">{selected.title}</h3>
+                      <StatusBadge status={selected.status} />
+                    </div>
+
+                    <p className="mt-3 text-[11px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
+                      {selected.event.message}
+                    </p>
+
+                    <div className="mt-5 space-y-3 border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
+                      <div className="flex items-start justify-between gap-4">
+                        <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">Type</span>
+                        <span className="font-mono text-[10px] font-semibold">
+                          {selected.event.type}
+                        </span>
+                      </div>
+                      <div className="flex items-start justify-between gap-4">
+                        <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">Time</span>
+                        <span className="text-right text-[10px] font-semibold">
+                          {formatDateTime(selected.event.created_at)}
+                        </span>
+                      </div>
+                      {selected.run && (
+                        <>
+                          <div className="flex items-start justify-between gap-4">
+                            <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">Agent</span>
+                            <span className="text-right text-[10px] font-semibold">
+                              {selected.run.agent_name}
                             </span>
-                            <ArrowUpRight size={13} />
-                          </Link>
-                        )
-                      })}
+                          </div>
+                          <div className="flex items-start justify-between gap-4">
+                            <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">Run kind</span>
+                            <span className="text-[10px] font-semibold capitalize">
+                              {selected.run.kind}
+                            </span>
+                          </div>
+                        </>
+                      )}
+                      <div className="flex items-start justify-between gap-4">
+                        <span className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">Event ID</span>
+                        <button
+                          type="button"
+                          onClick={() => void copyEventId(selected.event.id)}
+                          className="inline-flex items-center gap-1.5 text-[10px] font-semibold hover:text-[#6D56D2] dark:hover:text-[#9A83FF]"
+                        >
+                          {selected.event.id}
+                          {copied ? <Check size={11} /> : <Copy size={11} />}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </div>
 
-                <div className="rounded-2xl bg-[#20232B] p-5 text-white">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6D56D2]">
-                    <Zap size={17} />
-                  </div>
-                  <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#B9ADEB]">
-                    Activity principle
-                  </p>
-                  <h3 className="mt-2 text-lg font-semibold tracking-tight">
-                    Make every important action explainable.
-                  </h3>
-                  <p className="mt-2 text-xs leading-5 text-white/55">
-                    Good observability connects an event to its context and its outcome.
-                  </p>
-                </div>
-              </aside>
-            </div>
+                    {violations && violations.length > 0 && (
+                      <div className="mt-5 border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
+                        <p className="flex items-center gap-2 text-[10px] font-semibold">
+                          <ShieldAlert size={13} className="text-[#E47745]" />
+                          Violations
+                        </p>
+                        <ul className="mt-3 space-y-2">
+                          {violations.map((violation, index) => (
+                            <li
+                              key={`${violation.code}-${index}`}
+                              className="rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 p-3 dark:border-[#363A49] dark:bg-[#252936]"
+                            >
+                              <p className="font-mono text-[10px] font-semibold">
+                                {violation.code}
+                              </p>
+                              {violation.message && (
+                                <p className="mt-1 text-[10px] leading-5 text-[#686D78] dark:text-[#C0C4D0]">
+                                  {violation.message}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
-            <div className="mt-12 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 text-[10px] text-[#9A9DA5] dark:border-[#363A49] dark:text-[#85899A] sm:flex-row sm:items-center">
-              <p>AgentPit Activity Workspace · Prototype interface</p>
-              <p>Sample data only. Not a production audit log.</p>
-            </div>
-          </div>
-        </main>
-      </div>
+                    {txHash && (
+                      <div className="mt-5 border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
+                        <p className="text-[10px] font-semibold">Transaction</p>
+                        <p className="mt-2 break-all font-mono text-[10px] text-[#686D78] dark:text-[#C0C4D0]">
+                          {txHash}
+                        </p>
+                        <a
+                          href={`${EXPLORER_TX}${txHash}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#6D56D2] dark:text-[#9A83FF]"
+                        >
+                          View on Stellar explorer
+                          <ArrowUpRight size={12} />
+                        </a>
+                      </div>
+                    )}
+
+                    {selected.event.data &&
+                      !violations &&
+                      !txHash &&
+                      Object.keys(selected.event.data).length > 0 && (
+                        <div className="mt-5 border-t border-[#E5E2D9] pt-5 dark:border-[#363A49]">
+                          <p className="text-[10px] font-semibold">Data</p>
+                          <pre className="mt-2 max-h-48 overflow-auto rounded-xl border border-[#E5E2D9] bg-white p-3 font-mono text-[10px] leading-5 dark:border-[#363A49] dark:bg-[#252936]">
+                            {JSON.stringify(selected.event.data, null, 2)}
+                          </pre>
+                        </div>
+                      )}
+
+                    {selected.event.run_id && (
+                      <Link
+                        to={`/evaluations/${selected.event.run_id}`}
+                        className="mt-6 flex items-center justify-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3 text-[10px] font-semibold text-white transition-colors hover:bg-[#5B45BD]"
+                      >
+                        Open run report
+                        <ArrowUpRight size={13} />
+                      </Link>
+                    )}
+                  </div>
+                </aside>
+              )}
+            </section>
+          )}
+
+          <footer className="mt-12 flex flex-col justify-between gap-3 border-t border-[#E5E2D9] py-6 dark:border-[#363A49] sm:flex-row sm:items-center">
+            <p className="text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
+              AgentPit / Activity log
+            </p>
+            <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#89909A] dark:text-[#A6A8B5]">
+              Append-only event log · Refreshes every few seconds
+            </p>
+          </footer>
+        </div>
+      </main>
     </div>
   )
 }
