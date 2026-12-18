@@ -190,12 +190,24 @@ export type Decision = {
   violations: Violation[]
 }
 
+export type TransactionPayment = {
+  request_id: string
+  recipient: string
+  amount: string
+  asset: string
+  state: string
+  run_id: string | null
+}
+
 export type TransactionInfo = {
   hash: string
-  explorer_url: string
+  network: string
   status: string
   ledger: number | null
-  [key: string]: unknown
+  explorer_url: string
+  error: string | null
+  created_at: string
+  payment?: TransactionPayment
 }
 
 export type ScenarioStatus = 'completed' | 'infra_error' | 'not_applicable'
@@ -203,6 +215,7 @@ export type ScenarioStatus = 'completed' | 'infra_error' | 'not_applicable'
 export type ScenarioRun = {
   scenario_id: string
   name: string
+  position: number
   status: ScenarioStatus
   expected_outcome: 'ALLOW' | 'DENY'
   outcome_code: string | null
@@ -211,6 +224,7 @@ export type ScenarioRun = {
   executed_violation: boolean
   schema_valid_first_try: boolean | null
   error_code: string | null
+  error_detail: string | null
   latency_ms: number | null
   agent_response: Record<string, unknown> | null
   decisions: Decision[]
@@ -231,6 +245,7 @@ export type Evidence = {
   status: 'stored' | 'failed'
   sha256: string | null
   size: number | null
+  error: string | null
   raw_url: string | null
   anchor: EvidenceAnchor | null
   verify: string | null
