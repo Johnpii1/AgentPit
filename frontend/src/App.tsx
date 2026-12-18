@@ -8,6 +8,7 @@ import NewAgentPage from './pages/NewAgentPage'
 import PoliciesPage from './pages/PoliciesPage'
 import SimulationsPage from './pages/SimulationsPage'
 import EvaluationPage from './pages/EvaluationPage'
+import EvaluationReportPage from './pages/EvaluationReportPage'
 import ActivityPage from './pages/ActivityPage'
 import HelpPage from './pages/HelpPage'
 import SettingsPage from './pages/SettingsPage'
@@ -23,6 +24,7 @@ function App() {
       <Route path="/policies" element={<PoliciesPage />} />
       <Route path="/simulations" element={<SimulationsPage />} />
       <Route path="/evaluations" element={<EvaluationPage />} />
+      <Route path="/evaluations/:runId" element={<EvaluationReportPage />} />
       <Route path="/activity" element={<ActivityPage />} />
       <Route path="/help" element={<HelpPage />} />
       <Route path="/settings" element={<SettingsPage />} />
