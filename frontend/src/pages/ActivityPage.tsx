@@ -552,7 +552,7 @@ function ActivityPage() {
                 </div>
 
                 <div className="mt-5 flex flex-col gap-3 border-b border-[#E5E2D9] pb-3 dark:border-[#363A49] lg:flex-row lg:items-center lg:justify-between">
-                  <div className="flex gap-2 overflow-x-auto">
+                  <div className="flex flex-wrap gap-2">
                     {categoryFilters.map((filter) => (
                       <button
                         key={filter}
@@ -569,7 +569,7 @@ function ActivityPage() {
                     ))}
                   </div>
 
-                  <div className="flex gap-2 overflow-x-auto">
+                  <div className="flex flex-wrap gap-2">
                     {statusFilters.map((filter) => (
                       <button
                         key={filter}
