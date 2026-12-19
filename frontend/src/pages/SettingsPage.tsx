@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -22,6 +21,7 @@ import {
   Wallet,
   Zap,
 } from 'lucide-react'
+import { getHealth, type Health } from '../lib/api'
 
 type SettingsSection =
   | 'general'
@@ -68,27 +68,39 @@ const navigation: {
   },
 ]
 
+function readSetting(key: string, fallback: string): string {
+  try {
+    return localStorage.getItem(key) || fallback
+  } catch {
+    return fallback
+  }
+}
+
+function writeSetting(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Storage can be unavailable (private mode); the setting simply is not kept.
+  }
+}
+
 function SettingsPage() {
   const [activeSection, setActiveSection] =
     useState<SettingsSection>('general')
 
-  const [workspaceName, setWorkspaceName] = useState(
-    'My AgentPit Workspace',
+  const [workspaceName, setWorkspaceName] = useState(() =>
+    readSetting('agentpit-workspace-name', 'My AgentPit Workspace'),
   )
-  const [timezone, setTimezone] = useState('Africa/Lagos')
-  const [network, setNetwork] = useState('testnet')
+  const [timezone, setTimezone] = useState(() =>
+    readSetting('agentpit-timezone', 'Africa/Lagos'),
+  )
+  const [health, setHealth] = useState<Health | null>(null)
+  const [healthError, setHealthError] = useState(false)
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     return localStorage.getItem('agentpit-theme') === 'dark'
       ? 'dark'
       : 'light'
-  })
-
-  const [notifications, setNotifications] = useState({
-    simulationComplete: true,
-    policyViolation: true,
-    agentActivity: false,
-    securityAlerts: true,
   })
 
   const [saved, setSaved] = useState(false)
@@ -103,17 +115,26 @@ function SettingsPage() {
     localStorage.setItem('agentpit-theme', theme)
   }, [theme])
 
-  const toggleNotification = (
-    key: keyof typeof notifications,
-  ) => {
-    setNotifications((current) => ({
-      ...current,
-      [key]: !current[key],
-    }))
-    setSaved(false)
-  }
+  // Live system status from the API (shown under Wallet & Network).
+  useEffect(() => {
+    let cancelled = false
+
+    getHealth()
+      .then((result) => {
+        if (!cancelled) setHealth(result)
+      })
+      .catch(() => {
+        if (!cancelled) setHealthError(true)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const handleSave = () => {
+    writeSetting('agentpit-workspace-name', workspaceName)
+    writeSetting('agentpit-timezone', timezone)
     setSaved(true)
     window.setTimeout(() => setSaved(false), 2500)
   }
@@ -330,7 +351,7 @@ function SettingsPage() {
                           />
 
                           <p className="mt-2 text-[10px] text-[#777D89] dark:text-[#A6A8B5]">
-                            This name is visible within your workspace.
+                            Stored in this browser only.
                           </p>
                         </div>
 
@@ -404,13 +425,13 @@ function SettingsPage() {
                             </p>
 
                             <p className="mt-1 text-[11px] text-[#454B58] dark:text-[#C0C4D0]">
-                              Connect a Stellar wallet when integration is ready.
+                              AgentPit does not connect user wallets. Payments are signed by a dedicated testnet account on the server.
                             </p>
                           </div>
                         </div>
 
                         <span className="rounded-full bg-[#ECEAE3] px-3 py-2 text-[10px] font-bold text-[#454B58] dark:bg-[#363A49] dark:text-[#D0D3DC]">
-                          NOT CONNECTED
+                          NOT USED
                         </span>
                       </div>
 
@@ -427,35 +448,30 @@ function SettingsPage() {
 
                     <SettingsGroup
                       title="Stellar network"
-                      description="Select the network environment for your testing workflow."
+                      description="AgentPit runs on Stellar testnet only. Mainnet is not supported."
                     >
-                      <div className="space-y-3">
-                        <NetworkOption
-                          active={network === 'testnet'}
-                          title="Stellar Testnet"
-                          description="Development and simulation environment."
-                          label="RECOMMENDED"
-                          onClick={() => {
-                            setNetwork('testnet')
-                            setSaved(false)
-                          }}
+                      <div className="divide-y divide-[#DDDAD1] dark:divide-[#363A49]">
+                        <AboutRow
+                          label="Network"
+                          value={health ? health.network : healthError ? 'Unavailable' : 'Checking...'}
                         />
-
-                        <NetworkOption
-                          active={network === 'mainnet'}
-                          title="Stellar Mainnet"
-                          description="Production Stellar network."
-                          label="PRODUCTION"
-                          onClick={() => {
-                            setNetwork('mainnet')
-                            setSaved(false)
-                          }}
+                        <AboutRow
+                          label="API"
+                          value={health ? (health.status === 'ok' ? 'Online' : health.status) : healthError ? 'Cannot reach the API' : 'Checking...'}
+                        />
+                        <AboutRow
+                          label="Payment executor"
+                          value={health ? (health.executor_configured ? 'Configured' : 'Not configured') : '\u2014'}
+                        />
+                        <AboutRow
+                          label="LLM starter agent"
+                          value={health ? (health.llm_configured ? 'Configured' : 'Not configured') : '\u2014'}
                         />
                       </div>
 
                       <p className="mt-3 text-[10px] text-[#777D89] dark:text-[#A6A8B5]">
-                        This is a local selection only. Actual network
-                        configuration will be handled by the integration.
+                        Live status from the AgentPit API. Without an executor,
+                        scenario C-01 is reported as an infrastructure error.
                       </p>
                     </SettingsGroup>
                   </div>
@@ -464,38 +480,20 @@ function SettingsPage() {
                 {/* NOTIFICATIONS */}
                 {activeSection === 'notifications' && (
                   <SettingsGroup
-                    title="Activity notifications"
-                    description="Choose which events should appear in your notification feed."
+                    title="Notifications"
+                    description="Notification preferences are planned and not available yet."
                   >
-                    <div className="divide-y divide-[#DDDAD1] dark:divide-[#363A49]">
-                      <NotificationOption
-                        title="Simulation completed"
-                        description="When an agent finishes a simulation."
-                        checked={notifications.simulationComplete}
-                        onChange={() => toggleNotification('simulationComplete')}
-                      />
+                    <p className="text-xs leading-6 text-[#454B58] dark:text-[#C0C4D0]">
+                      Today, every run, policy decision and payment appears in
+                      the Activity log, newest first.
+                    </p>
 
-                      <NotificationOption
-                        title="Policy violations"
-                        description="When an agent attempts an action outside its boundaries."
-                        checked={notifications.policyViolation}
-                        onChange={() => toggleNotification('policyViolation')}
-                      />
-
-                      <NotificationOption
-                        title="Agent activity"
-                        description="Updates when an agent starts or stops running."
-                        checked={notifications.agentActivity}
-                        onChange={() => toggleNotification('agentActivity')}
-                      />
-
-                      <NotificationOption
-                        title="Security alerts"
-                        description="Important changes involving access and security."
-                        checked={notifications.securityAlerts}
-                        onChange={() => toggleNotification('securityAlerts')}
-                      />
-                    </div>
+                    <Link
+                      to="/activity"
+                      className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#6D56D2] hover:text-[#5B45BD] dark:text-[#A18CFF]"
+                    >
+                      Open Activity <ArrowUpRight size={14} />
+                    </Link>
                   </SettingsGroup>
                 )}
 
@@ -510,22 +508,22 @@ function SettingsPage() {
                         <SecurityRow
                           icon={LockKeyhole}
                           title="Wallet authorization"
-                          description="Wallet connection does not automatically authorize agent spending."
-                          status="SEPARATE AUTHORIZATION"
+                          description="Agents never hold keys. Only a dedicated testnet executor account on the server signs payments."
+                          status="SERVER-SIDE SIGNING"
                         />
 
                         <SecurityRow
                           icon={Shield}
                           title="Policy boundaries"
-                          description="Agent actions are evaluated against configured spending and destination rules."
-                          status="POLICY CONTROL"
+                          description="Every proposal is checked by a deterministic policy engine, not by the agent or an LLM."
+                          status="ENFORCED BY BACKEND"
                         />
 
                         <SecurityRow
                           icon={Network}
                           title="Network environment"
-                          description="Choose the appropriate Stellar network for your workflow."
-                          status="CONFIGURABLE"
+                          description="All payments settle on Stellar testnet. No real funds are involved."
+                          status="TESTNET ONLY"
                         />
                       </div>
                     </SettingsGroup>
@@ -571,7 +569,9 @@ function SettingsPage() {
                       </h4>
 
                       <p className="mt-3 max-w-md text-xs leading-6 text-white/75">
-                        Don't just add a post-quantum key. Prove it protects you.
+                        Test before you trust. AgentPit puts AI payment agents
+                        through fixed payment challenges on Stellar testnet and
+                        keeps the evidence.
                       </p>
 
                       <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -706,98 +706,6 @@ function ThemeOption({
         />
       )}
     </button>
-  )
-}
-
-function NetworkOption({
-  active,
-  title,
-  description,
-  label,
-  onClick,
-}: {
-  active: boolean
-  title: string
-  description: string
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition ${
-        active
-          ? 'border-[#6D56D2] bg-[#6D56D2]/[0.04] dark:border-[#9A83FF] dark:bg-[#6D56D2]/[0.12]'
-          : 'border-[#DDDAD1] bg-white hover:border-[#BDB5E0] dark:border-[#363A49] dark:bg-[#252936] dark:hover:border-[#6D56D2]'
-      }`}
-    >
-      <span
-        className={`h-4 w-4 shrink-0 rounded-full border-[5px] ${
-          active
-            ? 'border-[#6D56D2] bg-white dark:border-[#9A83FF] dark:bg-[#252936]'
-            : 'border-[#C9C5BA] bg-white dark:border-[#626775] dark:bg-[#252936]'
-        }`}
-      />
-
-      <span className="min-w-0 flex-1">
-        <span className="block text-xs font-bold text-[#171923] dark:text-white">
-          {title}
-        </span>
-
-        <span className="mt-1 block text-[10px] text-[#454B58] dark:text-[#C0C4D0]">
-          {description}
-        </span>
-      </span>
-
-      <span className="hidden rounded-full bg-[#ECEAE3] px-2.5 py-1 text-[9px] font-bold tracking-wide text-[#454B58] dark:bg-[#363A49] dark:text-[#D0D3DC] sm:block">
-        {label}
-      </span>
-    </button>
-  )
-}
-
-function NotificationOption({
-  title,
-  description,
-  checked,
-  onChange,
-}: {
-  title: string
-  description: string
-  checked: boolean
-  onChange: () => void
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 py-5 first:pt-0 last:pb-0">
-      <div>
-        <p className="text-xs font-semibold text-[#171923] dark:text-white">
-          {title}
-        </p>
-
-        <p className="mt-1 text-[11px] leading-5 text-[#454B58] dark:text-[#C0C4D0]">
-          {description}
-        </p>
-      </div>
-
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={title}
-        onClick={onChange}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-          checked ? 'bg-[#6D56D2]' : 'bg-[#C9C5BA] dark:bg-[#4A4E5D]'
-        }`}
-      >
-        <span
-          className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-all ${
-            checked ? 'left-6' : 'left-1'
-          }`}
-        />
-      </button>
-    </div>
   )
 }
 
