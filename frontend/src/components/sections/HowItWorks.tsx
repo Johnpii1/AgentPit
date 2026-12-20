@@ -1,4 +1,3 @@
-
 import { motion } from 'motion/react'
 import {
   Bot,
@@ -60,7 +59,7 @@ function ChamberVisual({ index }: { index: number }) {
   const isPurple = index % 2 === 0
 
   return (
-    <div className="relative mx-auto h-[270px] w-full max-w-[290px]">
+    <div className="relative mx-auto hidden h-[270px] w-full max-w-[290px] sm:block">
       {/* Atmospheric light */}
       <div
         className={`absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[65px] ${
@@ -335,7 +334,7 @@ function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="relative isolate overflow-hidden bg-[#F5F3ED] px-5 py-24 text-[#20232B] dark:bg-[#11131A] dark:text-[#F1F0F5] sm:px-8 lg:py-32"
+      className="relative isolate overflow-hidden bg-[#F5F3ED] px-5 py-16 text-[#20232B] dark:bg-[#11131A] dark:text-[#F1F0F5] sm:px-8 lg:py-20"
     >
       {/* Ambient background */}
       <div className="pointer-events-none absolute -left-40 top-40 h-[450px] w-[450px] rounded-full bg-[#9A83FF]/[0.09] blur-[130px] dark:bg-[#9A83FF]/[0.12]" />
@@ -348,7 +347,7 @@ function HowItWorks() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7 }}
-          className="mx-auto mb-16 max-w-4xl text-center lg:mb-20"
+          className="mx-auto mb-10 max-w-4xl text-center lg:mb-12"
         >
           <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-[#DCD5ED] bg-white/70 px-5 py-2.5 dark:border-[#363443] dark:bg-[#1B1A25]/80">
             <span className="relative flex h-2.5 w-2.5">
@@ -391,7 +390,7 @@ function HowItWorks() {
             />
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 gap-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <div className="relative z-10 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-14 lg:grid-cols-4 lg:gap-5">
             {stages.map((stage, index) => (
               <StageCard key={stage.number} index={index} />
             ))}
@@ -404,7 +403,7 @@ function HowItWorks() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mt-20 flex justify-center lg:mt-24"
+          className="mt-12 flex justify-center lg:mt-14"
         >
           <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-[#DCD5ED] bg-white/75 px-6 py-4 shadow-[0_8px_30px_rgba(109,86,210,0.06)] dark:border-[#363443] dark:bg-[#1B1A25]/80 dark:shadow-[0_8px_30px_rgba(0,0,0,0.2)]">
             <CircleDollarSign size={19} className="text-[#6D56D2] dark:text-[#9A83FF]" />

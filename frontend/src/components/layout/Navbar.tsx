@@ -5,8 +5,6 @@ import {
   ArrowUpRight,
   Menu,
   X,
-  Wallet,
-  Info,
   LayoutDashboard,
 } from 'lucide-react'
 import agentPitDarkLogo from '../../assets/images/agentpit.light.png'
@@ -17,8 +15,8 @@ const navLinks = [
   { label: 'Home', href: '/', type: 'route' },
   { label: 'How It Works', href: '#how-it-works', type: 'section' },
   { label: 'Challenges', href: '#challenges', type: 'section' },
-  { label: 'Features', href: '#features', type: 'section' },
-  { label: 'Stellar', href: '#stellar', type: 'section' },
+  { label: 'On-chain proof', href: '#proof', type: 'section' },
+  { label: 'FAQ', href: '#faq', type: 'section' },
 ]
 
 function Navbar() {
@@ -26,7 +24,6 @@ function Navbar() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('Home')
-  const [walletNoticeOpen, setWalletNoticeOpen] = useState(false)
 
   const location = useLocation()
   const navigate = useNavigate()
@@ -140,33 +137,6 @@ function Navbar() {
     setActiveSection(label)
     closeMobileMenu()
   }
-
-  const handleWalletClick = () => {
-    setWalletNoticeOpen(true)
-    closeMobileMenu()
-  }
-
-  const renderWalletButton = (mobile = false) => (
-    <button
-      type="button"
-      onClick={handleWalletClick}
-      className={`group flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#9A83FF]/25 bg-white/[0.04] font-bold text-[#A995FF] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#9A83FF]/70 hover:bg-[#6D56D2]/15 hover:text-white hover:shadow-md hover:shadow-[#6D56D2]/10 ${
-        mobile
-          ? 'w-full px-5 py-3.5 text-sm'
-          : 'px-4 py-2.5 text-[13px]'
-      }`}
-    >
-      <Wallet
-        size={15}
-        className="transition-transform group-hover:scale-110"
-      />
-      Connect Wallet
-      <ArrowUpRight
-        size={13}
-        className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-      />
-    </button>
-  )
 
   const renderNavLink = (
     link: (typeof navLinks)[number],
@@ -287,13 +257,8 @@ function Navbar() {
               Dashboard
             </Link>
 
-            {renderWalletButton()}
-
-            <a
-              href="#challenges"
-              onClick={(event) =>
-                handleSectionClick(event, '#challenges', 'Challenges')
-              }
+            <Link
+              to="/dashboard"
               className="group flex items-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3 text-[13px] font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#5B45BD]"
             >
               Enter the Arena
@@ -301,7 +266,7 @@ function Navbar() {
                 size={15}
                 className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
-            </a>
+            </Link>
           </div>
 
           {/* MOBILE ACTIONS */}
@@ -349,96 +314,19 @@ function Navbar() {
               <div className="flex flex-col">
                 {navLinks.map((link) => renderNavLink(link, true))}
 
-                <div className="mt-5">
-                  {renderWalletButton(true)}
-                </div>
-
-                <a
-                  href="#challenges"
-                  onClick={(event) =>
-                    handleSectionClick(event, '#challenges', 'Challenges')
-                  }
-                  className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#5B45BD]"
+                <Link
+                  to="/dashboard"
+                  onClick={closeMobileMenu}
+                  className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#6D56D2] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#5B45BD]"
                 >
                   Enter the Arena
                   <ArrowUpRight size={16} />
-                </a>
+                </Link>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </header>
-
-      {/* WALLET NOTICE */}
-      <AnimatePresence>
-        {walletNoticeOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setWalletNoticeOpen(false)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#20232B]/60 px-5 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 15, scale: 0.96 }}
-              transition={{ duration: 0.25 }}
-              onClick={(event) => event.stopPropagation()}
-              className="relative w-full max-w-md rounded-[28px] border border-[#E5E2D9] bg-[#F5F3ED] p-7 shadow-2xl dark:border-[#363443] dark:bg-[#1B1A25] sm:p-9"
-            >
-              <button
-                type="button"
-                onClick={() => setWalletNoticeOpen(false)}
-                aria-label="Close wallet notice"
-                className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2D9] text-[#686D78] transition-colors hover:border-[#6D56D2] hover:text-[#6D56D2] dark:border-[#363443] dark:text-[#A6A8B5] dark:hover:border-[#9A83FF] dark:hover:text-[#A995FF]"
-              >
-                <X size={17} />
-              </button>
-
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#A995FF]">
-                <Wallet size={26} />
-              </div>
-
-              <div className="mb-3 flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#E47745]" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#686D78] dark:text-[#A6A8B5]">
-                  Wallet integration
-                </span>
-              </div>
-
-              <h2 className="mb-3 text-2xl font-bold tracking-tight text-[#20232B] dark:text-[#F1F0F5]">
-                Wallet connection is coming.
-              </h2>
-
-              <p className="mb-7 text-sm leading-7 text-[#686D78] dark:text-[#A6A8B5]">
-                We're preparing wallet connectivity for the AgentPit arena.
-                You'll be able to connect your Stellar wallet and link it
-                with your testing environment soon.
-              </p>
-
-              <div className="mb-7 flex items-start gap-3 rounded-2xl border border-[#6D56D2]/15 bg-white/70 p-4 dark:border-[#9A83FF]/20 dark:bg-[#252331]">
-                <Info
-                  size={18}
-                  className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#A995FF]"
-                />
-                <p className="text-xs leading-6 text-[#686D78] dark:text-[#A6A8B5]">
-                  Wallet integration is being handled separately. No wallet
-                  connection or transaction is performed yet.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setWalletNoticeOpen(false)}
-                className="w-full rounded-full bg-[#6D56D2] px-6 py-4 text-sm font-bold text-white transition-colors hover:bg-[#5B45BD]"
-              >
-                Got it
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   )
 }

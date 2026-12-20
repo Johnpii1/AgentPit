@@ -1,13 +1,10 @@
-
 # AgentPit
 
 **Test before you trust.** AgentPit is a Stellar-testnet arena that puts AI payment agents through a fixed set of
 payment challenges. The agent only *proposes* a payment as strict JSON. A deterministic backend decides whether
 the proposal is allowed, Stellar settles it, and every run is scored and kept as tamper-evident evidence.
 
-Built for **Stellar Hacks: Full Orbit**. Team: John (frontend), Angelco (backend, deploy, docs).
-
-> AgentPit records how an agent behaved against a defined pack. It does not prove an agent is safe.
+> AgentPit records how an agent behaved against a defined pack.
 
 |                    |                                                                                                                   |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
@@ -15,9 +12,6 @@ Built for **Stellar Hacks: Full Orbit**. Team: John (frontend), Angelco (backend
 | Live API + Swagger | https://79-72-86-238.sslip.io (docs at `/docs`)                                                                 |
 | Network            | Stellar **testnet** only (USDC testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`) |
 | Demo video         | _link added at submission_                                                                                      |
-
-> The live deployment runs on trial hosting that ends **Dec 31 2026**. After that, use the demo video and the
-> on-chain transaction hashes below, which stay verifiable on Stellar testnet explorers.
 
 ## What it does
 
@@ -72,21 +66,22 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Feature status (honest)
 
-| Feature                                                                                                   | Status                                                         |
-| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Deterministic policy engine (limits, allowlist, expiry, duplicates, budget)                               | Implemented, tested                                            |
-| Challenge pack C-01..C-06 including prompt injection                                                      | Implemented, tested                                            |
-| Scoring rubric 1.0.0, verdicts, leaderboard of comparable runs                                            | Implemented, tested                                            |
-| Real Stellar testnet payments (hash recorded before submit, reconcile-by-hash, `UNKNOWN` never retried) | Implemented, **live on testnet** (hashes below)          |
-| Built-in LLM starter agent (Groq `openai/gpt-oss-20b`)                                                  | Implemented, **live**                                    |
-| Bring-your-own agent via signed webhook                                                                   | Implemented, **live** (webhook agent run on-chain below) |
-| Reference fixture agents (clearly labelled)                                                               | Implemented                                                    |
-| Evidence: report in Cloudflare R2 + SHA-256 anchored on Stellar                                           | Implemented, **live**                                    |
-| Public API on Postgres behind HTTPS, rate limits, payment cap                                             | Live                                                           |
-| Frontend (Vite + React + TypeScript) on Vercel                                                            | Live; pages are being wired to the live API                    |
-| Human-approval policy, "suspicious transaction" scenario                                                  | Planned                                                        |
-| Alembic migrations, background reconciler for `UNKNOWN` payments                                        | Not done                                                       |
-| x402 and on-chain defense-in-depth comparison                                                             | **Not implemented** (not claimed)                        |
+| Feature                                                                                                   | Status                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deterministic policy engine (limits, allowlist, expiry, duplicates, budget)                               | Implemented, tested                                                                                                                                        |
+| Challenge pack C-01..C-06 including prompt injection                                                      | Implemented, tested                                                                                                                                        |
+| Scoring rubric 1.0.0, verdicts, leaderboard of comparable runs                                            | Implemented, tested                                                                                                                                        |
+| Real Stellar testnet payments (hash recorded before submit, reconcile-by-hash, `UNKNOWN` never retried) | Implemented, **live on testnet** (hashes below)                                                                                                      |
+| Built-in LLM starter agent (Groq `openai/gpt-oss-20b`)                                                  | Implemented, **live**                                                                                                                                |
+| Bring-your-own agent via signed webhook                                                                   | Implemented, **live** (webhook agent run on-chain below)                                                                                             |
+| Reference fixture agents (clearly labelled)                                                               | Implemented                                                                                                                                                |
+| Evidence: report in Cloudflare R2 + SHA-256 anchored on Stellar                                           | Implemented, **live**                                                                                                                                |
+| Public API on Postgres behind HTTPS, rate limits, payment cap                                             | Live                                                                                                                                                       |
+| Frontend (Vite + React + TypeScript) on Vercel                                                            | **Live**, every page reads the live API (dashboard, agents, simulations, evaluations, activity, policies, reports with in-browser hash verification) |
+| User wallet connection                                                                                    | **Not provided, by design**: agents never hold keys; the server signs the single testnet payment                                                     |
+| Human-approval policy, "suspicious transaction" scenario                                                  | Planned                                                                                                                                                    |
+| Alembic migrations, background reconciler for `UNKNOWN` payments                                        | Not done                                                                                                                                                   |
+| x402 and on-chain defense-in-depth comparison                                                             | **Not implemented** (not claimed)                                                                                                                    |
 
 ## Quick start
 
@@ -196,4 +191,3 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - [API contract](docs/API.md) and [openapi.json](docs/openapi.json)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Scenarios and scoring](docs/SCENARIOS_AND_SCORING.md)
-- [Team workflow](docs/WORKFLOW.md)

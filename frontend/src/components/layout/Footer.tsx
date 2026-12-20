@@ -1,4 +1,3 @@
-
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -10,12 +9,12 @@ const footerLinks = {
   Platform: [
     { label: 'How It Works', href: '#how-it-works' },
     { label: 'Challenges', href: '#challenges' },
-    { label: 'Features', href: '#features' },
-    { label: 'Stellar', href: '#stellar' },
+    { label: 'On-chain proof', href: '#proof' },
+    { label: 'FAQ', href: '#faq' },
   ],
   Resources: [
-    { label: 'Documentation', href: '#documentation' },
-    { label: 'Get Started', href: '#challenges' },
+    { label: 'Documentation', href: 'https://github.com/Johnpii1/AgentPit#readme' },
+    { label: 'Get Started', href: '/dashboard' },
   ],
 }
 
@@ -167,7 +166,7 @@ function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="relative isolate overflow-hidden border-t border-[#E5E2D9] bg-[#F5F3ED] px-5 pt-20 text-[#20232B] transition-colors duration-300 dark:border-[#363A49] dark:bg-[#11131A] dark:text-white sm:px-8 lg:px-10">
+    <footer className="relative isolate overflow-hidden border-t border-[#E5E2D9] bg-[#F5F3ED] px-5 pt-14 text-[#20232B] transition-colors duration-300 dark:border-[#363A49] dark:bg-[#11131A] dark:text-white sm:px-8 lg:px-10">
 
       {/* Moving particle background */}
       <FooterParticleField />
@@ -192,7 +191,7 @@ function Footer() {
       <div className="relative z-10 mx-auto max-w-[1440px]">
 
         {/* Main footer content */}
-        <div className="grid gap-16 border-b border-[#E5E2D9] pb-16 dark:border-[#363A49] md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="grid gap-10 border-b border-[#E5E2D9] pb-10 dark:border-[#363A49] md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
 
           {/* Brand */}
           <div className="max-w-[430px]">
@@ -274,21 +273,37 @@ function Footer() {
             </h3>
 
             <ul className="space-y-4">
-              {footerLinks.Resources.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="group inline-flex items-center gap-2 text-sm text-[#686D78] transition-colors hover:text-[#6D56D2] dark:text-[#C0C4D0] dark:hover:text-[#9A83FF]"
-                  >
-                    {link.label}
+            {footerLinks.Resources.map((link) => {
+                const cls =
+                  'group inline-flex items-center gap-2 text-sm text-[#686D78] transition-colors hover:text-[#6D56D2] dark:text-[#C0C4D0] dark:hover:text-[#9A83FF]'
+                const arrow = (
+                  <ArrowUpRight
+                    size={13}
+                    className="opacity-0 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                  />
+                )
 
-                    <ArrowUpRight
-                      size={13}
-                      className="opacity-0 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
-                    />
-                  </a>
-                </li>
-              ))}
+                return (
+                  <li key={link.label}>
+                    {link.href.startsWith('/') ? (
+                      <Link to={link.href} className={cls}>
+                        {link.label}
+                        {arrow}
+                      </Link>
+                    ) : (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={cls}
+                      >
+                        {link.label}
+                        {arrow}
+                      </a>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </div>
         </div>

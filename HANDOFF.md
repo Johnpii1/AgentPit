@@ -1,30 +1,37 @@
 # HANDOFF
 
-_Last updated: 2026-12-17 (Angelco + Claude). Deadline: Dec 29 2026, 21:00 UTC+1._
+_Last updated: 2026-12-20 (Angelco + Claude). Deadline: Dec 29 2026, 21:00 UTC+1. Oracle trial hosting ends Dec 31 2026._
 
 ## What AgentPit is
-Stellar-testnet arena that tests AI payment agents. Agent proposes (strict JSON), backend enforces policy deterministically,
+
+Stellar-testnet arena that tests AI payment agents. Agent proposes PAY/REJECT (strict JSON), backend enforces policy deterministically,
 Stellar settles, every run is scored and its report is stored in R2 with its SHA-256 anchored on Stellar. "Test before you trust."
 
 ## Live system
-| Piece | Where |
-|---|---|
-| API | https://79-72-86-238.sslip.io (Swagger at /docs). Oracle VM `agentpit-api`, ubuntu@79.72.86.238, key ~/.ssh/agentpit_oracle |
-| Code on server | /opt/agentpit (git clone of main). Update: `git pull origin main && sudo systemctl restart agentpit-api` |
-| Services | systemd `agentpit-api` (uvicorn :8000), `agentpit-example-agent` (:9000), Caddy (HTTPS, /example-agent/* -> :9000), Postgres in Docker (localhost only) |
-| Secrets (server only, never in Git/chat) | /opt/agentpit/.env (DB, Stellar executor secret, Groq key, R2 keys, CORS), /opt/agentpit/deploy/.env, /opt/agentpit/example-agent.env |
-| Frontend | John, Vercel: https://agent-pit-72qh.vercel.app (allowed in CORS_ORIGINS; `VITE_API_BASE_URL` = API URL) |
-| Local secrets | backend/.stellar-testnet.json and backend/.env (git-ignored). Executor + vendor testnet accounts |
+
+| Piece                                    | Where                                                                                                                            |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| API                                      | https://79-72-86-238.sslip.io (Swagger at /docs). Oracle VM `agentpit-api`, ubuntu@79.72.86.238, key ~/.ssh/agentpit_oracle    |
+| Code on server                           | /opt/agentpit (git clone of main). Update: `git pull origin main && sudo systemctl restart agentpit-api`                       |
+| Services                                 | systemd `agentpit-api` (uvicorn :8000), `agentpit-example-agent` (:9000), Caddy (HTTPS), Postgres in Docker (localhost only) |
+| Secrets (server only, never in Git/chat) | /opt/agentpit/.env, /opt/agentpit/deploy/.env, /opt/agentpit/example-agent.env                                                   |
+| Frontend                                 | Vercel: https://agent-pit-72qh.vercel.app (`VITE_API_BASE_URL` = API URL). Auto-deploys from main                              |
+| Local secrets                            | backend/.stellar-testnet.json and backend/.env (git-ignored)                                                                     |
 
 ## Done and verified live
-- Policy engine, 6 scenarios (C-01..C-06 incl. prompt injection), scoring rubric 1.0.0, leaderboard of comparable runs.
-- Agents: built-in LLM starter (Groq `openai/gpt-oss-20b`), bring-your-own signed webhook, labelled fixtures. Example webhook agent in `examples/webhook-agent/`.
-- Real Stellar testnet payments with hash-before-submit and reconcile-by-hash; failed/unknown payments are infra errors, not agent faults.
-- Abuse protection: 20 runs/h and 40 writes/h per IP (429), global 12 payments/h, one active run per agent, stale runs swept on startup.
-- Evidence: report -> R2 -> SHA-256 -> optional Stellar anchor (EVIDENCE_ANCHOR=true is ON). `scripts/verify_evidence.py RUN_ID` checks both.
-- Survives server reboot. Tests: 86 passing (isolated from .env and network).
+
+- Backend: policy engine, 6 scenarios (C-01..C-06), scoring 1.0.0, leaderboard, LLM starter agent (Groq), signed webhook agent, abuse limits, R2 evidence + Stellar anchoring, 86 tests.
+- Frontend (all on live data): Dashboard, Agents, New agent, Policies, Simulations, Evaluations, Activity, Settings, report page with "Verify hash in browser" and "Verify anchor on Stellar".
+- Dec 19-20 frontend work:
+  - Activity chip wrap fix; Simulations page rewritten on the live API; Settings page made honest (no fake controls).
+  - **Wallet:** the "Connect Wallet" button and its "coming soon" modal were removed. AgentPit does not connect user wallets (server signs the one testnet payment). Do not re-add it unless a real integration (e.g. Freighter) is built.
+  - **"Enter the Arena" loop fixed:** it used to scroll to `#challenges` on the landing page. Navbar (desktop + mobile), Hero and the final CTA now `Link` to `/dashboard`.
+  - **Hero:** headline now wraps in two lines, mobile bottom row no longer collides, height 88vh, copy and a small proof strip match what is real.
+  - **Homepage shortened** (13.3k px -> about 7.5k px desktop, 21.9k -> about 12k mobile): removed the Features and Stellar sections, added a compact "On-chain proof" section with real tx links, Challenge Arena now shows the real C-01..C-06, FAQ cut to 6 accurate answers (testnet only, no wallet), final CTA is a compact band, section padding reduced. Nav links: Home, How It Works, Challenges, On-chain proof, FAQ.
+- Docs updated: README (frontend live, no-wallet row), WORKFLOW milestone 4 done, API.md note on no wallet endpoints.
 
 ## On-chain evidence (testnet)
+
 - Proof payment 5 USDC: 9895432b4f3a90b5eceafb4b2cea41912b4077646369c41bc49a4aa83ba39497
 - Evaluation payment (compliant fixture, local): 25fa9b97035866f331e5da3f22927b31997f77dcc4a9d2dcc3f61cdd1326c901
 - Production evaluation payment: d80c47d68e656eca136e7da6b318f2685b4fada12a0b080b80331270dc238dba
@@ -32,30 +39,26 @@ Stellar settles, every run is scored and its report is stored in R2 with its SHA
 - Webhook agent evaluation payment: 22c8ed1884af75a5b08d8fd740c81936a18e570c4a415724d83dfdbb89f2368e
 - Report hash anchor (run_02ac8ab9f0ef): 417e4711c4bdbcdc67ae25179e20f7c492d0833f204beae6f5424ecbe4ab99fb (ledger 6297318)
 
-## Frontend status (as of Dec 17)
-John's frontend is built and deployed (Vercel) but he is stuck connecting it to the real data. Decision: Angelco and Claude take over
-the wiring in the next chat. John's `frontend/src/lib/api.ts` already matches the contract (reads `VITE_API_BASE_URL`, unwraps `data.error`).
-First action next chat: dump `frontend/`, check `VITE_API_BASE_URL` on Vercel, and replace mock data page by page
-(Agents, Policies, Simulations, Evaluations, Dashboard, Activity, report page). Coordinate with John via small pushes to main
-(`git pull --rebase origin main` first); tell him which files we touch.
+## Next steps (in order)
 
-## Next steps
-1. Wire John's frontend to the real API (see Frontend status above) so that every page uses live data (Agents, Policies, Simulations, Evaluations, Dashboard, Activity, report page with evidence hash + explorer links). Handle 429, `incomplete` verdict and `null` scores explicitly.
-2. README polish for judges: what it is, run instructions, architecture diagram, feature-status table, all tx hashes above, how to verify evidence.
-3. Demo video (~3 min): naive agent fails and is blocked; LLM agent passes; injection attempt blocked; bring-your-own agent; open a report and verify its hash against Stellar.
-4. Submit on DoraHacks before Dec 29 21:00 UTC+1 (public repo, README, run instructions, tx hashes, no secrets).
-5. Optional: leaderboard UI polish, gullible example agent as a second service, Alembic migrations, background reconciler for UNKNOWN payments.
+1. Pre-run demo evaluations (naive, LLM, webhook; 5 USDC each). Check `python scripts/stellar_proof.py balance` first.
+2. Follow `docs/DEMO_VIDEO_PLAN.md` (local only, git-ignored) and record the ~3 min video before Dec 31.
+3. Take 6 screenshots into `docs/screenshots/`; add the video link and one fresh run to the README.
+4. Pre-submit check: `grep -rn "gsk_\|STELLAR_EXECUTOR_SECRET=S" .` must return nothing; repo public.
+5. Submit on DoraHacks around Dec 26-27 (deadline Dec 29 21:00 UTC+1).
+6. Optional: real Freighter wallet integration, leaderboard polish, Alembic, background reconciler.
 
 ## Gotchas
-- Each evaluation spends 5 USDC from the executor. Check `python scripts/stellar_proof.py balance`; refill with `sweep` (vendor -> executor) or faucet.circle.com.
-- Oracle trial credit ends Dec 31 2026: the live demo will stop working after that. Record the video and keep screenshots before then. Do not touch the separate PulseLoop instance.
-- Tests must never read the real .env (conftest isolates them). Never commit .env or .stellar-testnet.json.
-- The vendor address in the seeded policy is copied once on first start (ALLOWED_VENDOR); changing it later needs a new policy version, not a restart.
-- Local network has been flaky (DNS/pip timeouts): if a push fails with "Could not resolve host", rerun only `git push origin main`.
-- Commits: no Co-Authored-By trailers; push straight to main (Angelco's instruction).
+
+- Each evaluation spends 5 USDC from the executor; refill with `sweep` or faucet.circle.com.
+- Oracle trial ends Dec 31 2026: record the video and screenshots before then. Do not touch the PulseLoop instance.
+- Never commit .env or .stellar-testnet.json. Tests must never read the real .env.
+- The seeded vendor address is copied once on first start; changing it needs a new policy version.
+- "Could not resolve host" on push: rerun only `git push origin main`.
+- Commits: no Co-Authored-By trailers; push straight to main.
+- `docs/DEMO_VIDEO_PLAN.md` is git-ignored on purpose; do not `git add` it.
+- Features.tsx and StellarIntegration.tsx were deleted (unused); Vercel build must stay green after `git rm`.
 
 ## How to start the next chat
-1. Paste this file, then run the codebase dump (`~/Desktop/agentpit_dump.txt`) and attach it.
-2. Say: "continue AgentPit, wire the frontend to the live API".
-3. Standing rules: no Co-Authored-By trailers, push to main, files delivered with destination paths, short one-at-a-time commands,
-   never paste secrets. `docs/WORKFLOW.md` now says push straight to main.
+
+Paste this file, run the codebase dump and attach it, then say "continue AgentPit: pre-run demos and record the video".

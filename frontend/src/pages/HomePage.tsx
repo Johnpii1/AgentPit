@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ChevronUp } from 'lucide-react'
@@ -8,8 +7,7 @@ import Hero from '../components/sections/Hero'
 import HowItWorks from '../components/sections/HowItWorks'
 import Problem from '../components/sections/Problem'
 import Challenges from '../components/sections/ChallengeArena'
-import Features from '../components/sections/Features'
-import Stellar from '../components/sections/StellarIntegration'
+import OnChainProof from '../components/sections/OnChainProof'
 import FAQ from '../components/sections/FAQ'
 import Finalata from '../components/sections/FinalCTA'
 import Footer from '../components/layout/Footer'
@@ -53,8 +51,7 @@ function HomePage() {
         <Problem />
         <HowItWorks />
         <Challenges />
-        <Features />
-        <Stellar />
+        <OnChainProof />
         <FAQ />
         <Finalata />
       </main>

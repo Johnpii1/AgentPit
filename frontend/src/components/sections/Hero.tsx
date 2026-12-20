@@ -1,7 +1,7 @@
-
 import { useEffect, useRef } from 'react'
 import type { MutableRefObject, PointerEvent } from 'react'
 import { motion } from 'motion/react'
+import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import stellarLogo from '../../assets/images/stellar1.png'
 
@@ -332,7 +332,7 @@ function Hero() {
     <section
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative isolate flex min-h-screen flex-col justify-center overflow-hidden bg-[#F5F3ED] px-6 pb-24 pt-32 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-10 lg:px-16"
+      className="relative isolate flex min-h-[88vh] flex-col justify-center overflow-hidden bg-[#F5F3ED] px-6 pb-28 pt-32 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-10 lg:px-16"
     >
       {/* Stellar identity in the background */}
       <motion.div
@@ -372,7 +372,7 @@ function Hero() {
 
       {/* Main hero content */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px]">
-        <div className="max-w-[820px]">
+        <div className="max-w-[1000px]">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -397,7 +397,7 @@ function Hero() {
               delay: 0.08,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="max-w-[820px] text-[clamp(3.5rem,7.6vw,7rem)] font-semibold leading-[0.97] tracking-[-0.075em] text-[#20232B] dark:text-white"
+            className="max-w-[1000px] text-[clamp(2.75rem,6.2vw,5.75rem)] font-semibold leading-[1.0] tracking-[-0.075em] text-[#20232B] dark:text-white"
           >
             Before AI moves money,
             <span className="block text-[#6D56D2] dark:text-[#9A83FF]">
@@ -411,10 +411,24 @@ function Hero() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="mt-8 max-w-[535px] text-[15px] leading-[1.9] text-[#686D78] dark:text-[#C0C4D0] sm:text-[17px]"
           >
-            Put autonomous payment decisions through their toughest tests.
-            Validate agent behaviour, enforce policies and simulate
-            transactions before real money moves.
+            Run your payment agent through six scenarios on Stellar testnet.
+            A deterministic policy engine enforces the rules, and every run
+            ends in a scored report anchored on-chain.
           </motion.p>
+
+          <motion.ul
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.45 }}
+            className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#686D78] dark:text-[#C0C4D0]"
+          >
+            {['Live on Stellar testnet', '6 scenarios', 'SHA-256 anchored evidence'].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E47745]" />
+                {item}
+              </li>
+            ))}
+          </motion.ul>
 
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -422,18 +436,18 @@ function Hero() {
             transition={{ duration: 0.8, delay: 0.32 }}
             className="mt-11 flex flex-wrap items-center gap-x-8 gap-y-5"
           >
-            <motion.a
-              href="#challenges"
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.97 }}
-              className="group inline-flex cursor-pointer items-center gap-3 rounded-full bg-[#6D56D2] px-7 py-4 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(109,86,210,0.16)] transition-colors duration-300 hover:bg-[#5B45BD]"
-            >
-              Enter the Arena
-              <ArrowUpRight
-                size={17}
-                className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-              />
-            </motion.a>
+            <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>
+              <Link
+                to="/dashboard"
+                className="group inline-flex cursor-pointer items-center gap-3 rounded-full bg-[#6D56D2] px-7 py-4 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(109,86,210,0.16)] transition-colors duration-300 hover:bg-[#5B45BD]"
+              >
+                Enter the Arena
+                <ArrowUpRight
+                  size={17}
+                  className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                />
+              </Link>
+            </motion.div>
 
             <motion.a
               href="#how-it-works"
@@ -455,9 +469,9 @@ function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.9, duration: 0.8 }}
-        className="absolute bottom-9 left-6 right-6 z-10 mx-auto flex max-w-[1440px] items-center justify-between sm:left-10 sm:right-10 lg:left-16 lg:right-16"
+        className="absolute bottom-7 left-6 right-6 z-10 mx-auto flex max-w-[1440px] items-center justify-between max-sm:justify-center sm:left-10 sm:right-10 lg:left-16 lg:right-16"
       >
-        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#89908B] dark:text-[#858B9B]">
+        <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[#89908B] dark:text-[#858B9B] sm:inline">
           Autonomous payments. Tested.
         </span>
 

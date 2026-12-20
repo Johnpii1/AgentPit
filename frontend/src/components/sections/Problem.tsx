@@ -260,7 +260,7 @@ export default function Problem() {
   return (
     <section
       id="problem"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-24 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 lg:px-12 lg:py-32"
+      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-16 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 lg:px-12 lg:py-20"
     >
       <div className="pointer-events-none absolute -right-40 top-24 h-[400px] w-[400px] rounded-full bg-[#E47745]/[0.05] blur-[120px] dark:bg-[#E47745]/[0.07]" />
 

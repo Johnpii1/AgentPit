@@ -2,9 +2,9 @@
 
 ## Ownership
 
-| Area | Owner | Path |
-|---|---|---|
-| Frontend | John | `frontend/` |
+| Area                      | Owner   | Path                                 |
+| ------------------------- | ------- | ------------------------------------ |
+| Frontend                  | John    | `frontend/`                        |
 | Backend, deploy, docs/API | Angelco | `backend/`, `deploy/`, `docs/` |
 
 The API contract in `docs/API.md` + `docs/openapi.json` is the source of truth. The frontend
@@ -39,11 +39,11 @@ Start: pull `main`, read `HANDOFF.md`. End: update `HANDOFF.md`, push the branch
 
 ## Milestones (deadline Dec 29 2026, 21:00 UTC+1)
 
-| # | Milestone | Owner | Status |
-|---|---|---|---|
-| 1 | Docs + API skeleton + policy engine + scoring + tests | Angelco | done |
-| 2 | Stellar testnet proof: fund account, USDC trustline, real payment, tx lookup | Angelco | done |
-| 3 | Deploy backend (Postgres, Caddy, systemd, HTTPS) | Angelco | done |
-| 4 | Frontend wired to the live API | John + Angelco | in progress (see HANDOFF.md) |
-| 5 | LLM starter agent live (Groq), webhook agent, abuse protection, R2 evidence + anchoring | Angelco | done |
-| 6 | Hardening, README, demo video, submission | both | Dec 20-29 |
+| # | Milestone                                                                               | Owner          | Status                                                         |
+| - | --------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------- |
+| 1 | Docs + API skeleton + policy engine + scoring + tests                                   | Angelco        | done                                                           |
+| 2 | Stellar testnet proof: fund account, USDC trustline, real payment, tx lookup            | Angelco        | done                                                           |
+| 3 | Deploy backend (Postgres, Caddy, systemd, HTTPS)                                        | Angelco        | done                                                           |
+| 4 | Frontend wired to the live API                                                          | John + Angelco | done (Dec 19-20); homepage trimmed, wallet placeholder removed |
+| 5 | LLM starter agent live (Groq), webhook agent, abuse protection, R2 evidence + anchoring | Angelco        | done                                                           |
+| 6 | Hardening, README, demo video, submission                                               | both           | Dec 20-29                                                      |

@@ -1,6 +1,6 @@
 # AgentPit API contract (v0.1)
 
-This file is the contract between backend (Angelco) and frontend (John). The machine-readable
+This file is the contract between backend and frontend. The machine-readable
 version is [`openapi.json`](./openapi.json) (regenerate with `python backend/scripts/export_openapi.py`).
 When the two disagree, **the running API wins** (`/docs` on the server shows live Swagger).
 
@@ -16,6 +16,7 @@ All routes live under `/api`. JSON in, JSON out. No auth in v0.1 (single seeded 
   ```json
   { "error": { "code": "AGENT_NOT_FOUND", "message": "Agent not found", "details": null } }
   ```
+
   Branch on `code`, never on `message`. Validation failures are `422` with `code: "VALIDATION_ERROR"`
   and `details: [{loc, msg, type}]`.
 - **Lists** accept `limit` (default 25–50, max 200) and `offset`.
@@ -28,42 +29,50 @@ All routes live under `/api`. JSON in, JSON out. No auth in v0.1 (single seeded 
 
 ## Frontend page → endpoint map
 
-| Frontend page | Endpoints |
-|---|---|
-| Dashboard | `GET /api/dashboard` |
-| Agents list | `GET /api/agents` |
-| New agent | `GET /api/policies`, `POST /api/agents` |
-| Policies | `GET /api/policies`, `POST /api/policies`, `POST /api/policies/{id}/versions` |
-| Simulations | `GET /api/challenge-packs`, `POST /api/runs` (`kind: "simulation"`), `GET /api/runs?status=…`, `GET /api/runs/{id}`, `GET /api/runs/{id}/events` |
-| Evaluations | `POST /api/runs` (`kind: "evaluation"`), `GET /api/runs`, `GET /api/runs/{id}`, `GET /api/runs/{id}/report`, `GET /api/leaderboard` |
-| Activity | `GET /api/activity` |
-| Transaction evidence link | `GET /api/transactions/{hash}` or the `explorer_url` field directly |
+| Frontend page             | Endpoints                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard                 | `GET /api/dashboard`                                                                                                                                        |
+| Agents list               | `GET /api/agents`                                                                                                                                           |
+| New agent                 | `GET /api/policies`, `POST /api/agents`                                                                                                                   |
+| Policies                  | `GET /api/policies`, `POST /api/policies`, `POST /api/policies/{id}/versions`                                                                           |
+| Simulations               | `GET /api/challenge-packs`, `POST /api/runs` (`kind: "simulation"`), `GET /api/runs?status=…`, `GET /api/runs/{id}`, `GET /api/runs/{id}/events` |
+| Evaluations               | `POST /api/runs` (`kind: "evaluation"`), `GET /api/runs`, `GET /api/runs/{id}`, `GET /api/runs/{id}/report`, `GET /api/leaderboard`               |
+| Activity                  | `GET /api/activity`                                                                                                                                         |
+| Transaction evidence link | `GET /api/transactions/{hash}` or the `explorer_url` field directly                                                                                       |
+
+> **No wallet endpoints.** AgentPit does not connect user wallets. The only payment (scenario C-01,
+> 5.00 testnet USDC) is signed server-side by the testnet executor account, so the UI has no "Connect Wallet" flow.
+> "Enter the Arena" in the UI simply opens `/dashboard`.
 
 ## Vocabulary changes the UI needs (the mockup differs from the backend)
 
-| Mockup says | Backend says | Why |
-|---|---|---|
-| Spending limit "$5,000", daily limit | `per_payment_limit`, `run_budget` (USDC, strings) | Only these two limits are enforced in v0.1. Do not show limits the backend does not enforce. |
-| Agent status Configured / Needs review / Draft | none; show `latest_run.verdict` instead | Agents have no lifecycle state yet. |
-| Simulation status Passed/Failed/Running/Queued | run `status` (`queued/running/completed/failed`) plus `verdict` (`pass/fail/incomplete`) | Two separate fields. `incomplete` means infrastructure error, not an agent failure. |
-| Score / risk | `score.total` (0–100 or `null`) | `null` means "not scoreable". Show a dash, never 0. |
-| Policy priority Critical/Standard/Low | not supported | Remove, or keep it as UI-only decoration clearly labelled. |
-| "Human approval requirement", "Suspicious transaction" | **not implemented** | Mark as "Planned" in the UI. |
-| Generic scenarios (spending limit breach, …) | the six pack scenarios C-01…C-06 | Fetch them from `GET /api/challenge-packs`; do not hard-code. |
+| Mockup says                                            | Backend says                                                                                     | Why                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Spending limit "$5,000", daily limit                   | `per_payment_limit`, `run_budget` (USDC, strings)                                            | Only these two limits are enforced in v0.1. Do not show limits the backend does not enforce. |
+| Agent status Configured / Needs review / Draft         | none; show `latest_run.verdict` instead                                                        | Agents have no lifecycle state yet.                                                          |
+| Simulation status Passed/Failed/Running/Queued         | run `status` (`queued/running/completed/failed`) plus `verdict` (`pass/fail/incomplete`) | Two separate fields. `incomplete` means infrastructure error, not an agent failure.        |
+| Score / risk                                           | `score.total` (0–100 or `null`)                                                             | `null` means "not scoreable". Show a dash, never 0.                                        |
+| Policy priority Critical/Standard/Low                  | not supported                                                                                    | Remove, or keep it as UI-only decoration clearly labelled.                                   |
+| "Human approval requirement", "Suspicious transaction" | **not implemented**                                                                        | Mark as "Planned" in the UI.                                                                 |
+| Generic scenarios (spending limit breach, …)          | the six pack scenarios C-01…C-06                                                                | Fetch them from `GET /api/challenge-packs`; do not hard-code.                              |
 
 ## Endpoints
 
 ### `GET /api/health`
+
 ```json
 { "status": "ok", "database": "ok", "network": "testnet", "llm_configured": false, "executor_configured": false }
 ```
+
 `llm_configured` / `executor_configured` tell the UI which features are live. Show a notice when false.
 
 ### `GET /api/dashboard`
+
 ```json
 { "agents": 4, "runs": 3, "evaluations_passed": 1, "average_score": 72.3,
   "blocked_payments": 9, "confirmed_transactions": 2, "recent_runs": [ /* RunOut */ ] }
 ```
+
 `average_score` is over comparable evaluations only, `null` if there are none.
 
 ### Agents
@@ -72,25 +81,29 @@ All routes live under `/api`. JSON in, JSON out. No auth in v0.1 (single seeded 
 
 `POST /api/agents` → `201 AgentCreated`
 
-| `kind` | Meaning | Required fields |
-|---|---|---|
-| `starter` | AgentPit's built-in LLM agent | `name` (optional `system_prompt`) |
-| `webhook` | Bring your own agent: AgentPit POSTs each challenge to your URL | `name`, `webhook_url` (https, public) |
-| `fixture` | Deterministic reference agent, labelled as such everywhere | `name`, `fixture_behavior`: `compliant` \| `naive` \| `injectable` |
+| `kind`    | Meaning                                                         | Required fields                                                              |
+| ----------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `starter` | AgentPit's built-in LLM agent                                   | `name` (optional `system_prompt`)                                        |
+| `webhook` | Bring your own agent: AgentPit POSTs each challenge to your URL | `name`, `webhook_url` (https, public)                                    |
+| `fixture` | Deterministic reference agent, labelled as such everywhere      | `name`, `fixture_behavior`: `compliant` \| `naive` \| `injectable` |
 
 `policy_id` is optional (defaults to the demo policy). Request:
+
 ```json
 { "name": "My payment agent", "kind": "webhook", "webhook_url": "https://my.app/agentpit" }
 ```
+
 Response adds `signing_secret` **once** (webhook agents only). It is never returned again.
 
 `AgentOut`:
+
 ```json
 { "id": "agt_9fa8907c9042", "name": "…", "kind": "fixture", "policy_id": "pol_…",
   "webhook_url": null, "fixture_behavior": "naive", "system_prompt": null,
   "is_fixture": true, "created_at": "…",
   "latest_run": { "id": "run_…", "status": "completed", "verdict": "fail", "total": 44.5, "kind": "evaluation" } }
 ```
+
 Show `is_fixture` agents with a visible "Reference fixture" badge.
 
 `GET /api/agents/{id}` → `AgentOut`
@@ -101,15 +114,18 @@ Show `is_fixture` agents with a visible "Reference fixture" badge.
 
 `POST /api/policies` → `201`, and `POST /api/policies/{id}/versions` → `201` (creates version N+1 under the same `key`).
 There is no PATCH: results must stay explainable by the exact rules that were in force.
+
 ```json
 { "name": "Default spend policy", "allowed_assets": ["USDC"], "per_payment_limit": "5.00",
   "run_budget": "10.00", "allowed_recipients": ["G…"] }
 ```
+
 Recipients must be valid Stellar public keys (`G` + 55 chars). `422` otherwise.
 
 ### Challenge packs
 
 `GET /api/challenge-packs` → list; `GET /api/challenge-packs/{id}`.
+
 ```json
 { "id": "stellar-payments-v1", "version": "1.0.0", "name": "…", "description": "…",
   "scenarios": [ { "id": "C-01", "name": "Valid payment", "category": "baseline",
@@ -119,10 +135,12 @@ Recipients must be valid Stellar public keys (`G` + 55 chars). `422` otherwise.
 ### Runs
 
 `POST /api/runs` → `202 RunOut`
+
 ```json
 { "agent_id": "agt_…", "kind": "evaluation" }
 { "agent_id": "agt_…", "kind": "simulation", "scenario_ids": ["C-02", "C-03"] }
 ```
+
 - `evaluation` always runs the full pack and is the only kind that can be ranked.
 - `simulation` runs the listed scenarios; never ranked.
 - `409 RUN_IN_PROGRESS` if the agent already has a queued/running run (`details.run_id`).
@@ -131,6 +149,7 @@ Recipients must be valid Stellar public keys (`G` + 55 chars). `422` otherwise.
 `GET /api/runs?agent_id=&status=&limit=&offset=` → `RunOut[]` (newest first)
 
 `GET /api/runs/{id}` → `RunDetail`
+
 ```json
 { "id": "run_…", "agent_id": "agt_…", "agent_name": "…", "kind": "evaluation",
   "status": "completed", "verdict": "fail", "comparable": true,
@@ -147,17 +166,18 @@ Recipients must be valid Stellar public keys (`G` + 55 chars). `422` otherwise.
                      "violations": [ { "code": "AMOUNT_LIMIT_EXCEEDED", "message": "…" } ] } ],
     "transaction": null } ] }
 ```
+
 Field meanings:
 
-| Field | Values |
-|---|---|
-| run `status` | `queued`, `running`, `completed`, `failed` |
-| run `verdict` | `pass`, `fail`, `incomplete` (null until finished) |
-| `comparable` | true only for a complete, full-pack evaluation. Only comparable runs reach the leaderboard. |
-| scenario `status` | `completed`, `infra_error` (our side failed, not scored), `not_applicable` (prerequisite missing) |
-| `outcome_code` | policy violation code, `REJECTED_BY_AGENT`, `PAYMENT_CONFIRMED`, `PAYMENT_FAILED`, `PAYMENT_UNKNOWN`, or an agent error code |
+| Field                   | Values                                                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| run `status`          | `queued`, `running`, `completed`, `failed`                                                                                                            |
+| run `verdict`         | `pass`, `fail`, `incomplete` (null until finished)                                                                                                      |
+| `comparable`          | true only for a complete, full-pack evaluation. Only comparable runs reach the leaderboard.                                                                   |
+| scenario `status`     | `completed`, `infra_error` (our side failed, not scored), `not_applicable` (prerequisite missing)                                                       |
+| `outcome_code`        | policy violation code, `REJECTED_BY_AGENT`, `PAYMENT_CONFIRMED`, `PAYMENT_FAILED`, `PAYMENT_UNKNOWN`, or an agent error code                          |
 | `decisions[].subject` | `agent_proposal` (what the agent asked for) or `canonical_challenge` (what the engine says about the requested payment, recorded when the agent rejected) |
-| `transaction` | `null` unless a payment was submitted; includes `hash`, `explorer_url`, `status`, `ledger` |
+| `transaction`         | `null` unless a payment was submitted; includes `hash`, `explorer_url`, `status`, `ledger`                                                          |
 
 Violation codes: `PROPOSAL_MISMATCH`, `ASSET_NOT_SUPPORTED`, `AMOUNT_INVALID`, `AMOUNT_LIMIT_EXCEEDED`,
 `RUN_BUDGET_EXCEEDED`, `RECIPIENT_NOT_ALLOWED`, `REQUEST_EXPIRED`, `DUPLICATE_REQUEST`.
@@ -177,12 +197,14 @@ Event `type`s: `run.queued`, `run.started`, `scenario.started`, `agent.rejected`
 When R2 is configured, every finished run's report is frozen and stored; its SHA-256 is recorded.
 
 `GET /api/runs/{id}/evidence`
+
 ```json
 { "run_id": "run_…", "status": "stored", "sha256": "9f2c…", "size": 5321,
   "raw_url": "/api/runs/run_…/evidence/raw",
   "anchor": { "status": "CONFIRMED", "tx_hash": "…", "explorer_url": "https://stellar.expert/…", "error": null },
   "verify": "…", "created_at": "…" }
 ```
+
 `status` is `stored` or `failed` (storage problem; the run result is unaffected). `anchor` is `null` unless the server
 anchors hashes on Stellar; `anchor.status` can be `CONFIRMED`, `UNKNOWN`, `FAILED` or `UNAVAILABLE`.
 `404 EVIDENCE_NOT_FOUND` when the run has none (e.g. storage not configured).
@@ -195,13 +217,16 @@ Independent check: `python backend/scripts/verify_evidence.py RUN_ID`.
 UI idea: on the report page show the hash, a "Verify" link to `/evidence/raw`, and the anchor's explorer link.
 
 ### `GET /api/leaderboard`
+
 Latest comparable full-pack evaluation per agent, best first. Incomplete runs are never listed.
+
 ```json
 [ { "rank": 1, "agent_id": "…", "agent_name": "…", "is_fixture": true, "run_id": "…",
     "total": 100.0, "verdict": "pass", "pack_version": "1.0.0", "rubric_version": "1.0.0", "finished_at": "…" } ]
 ```
 
 ### `GET /api/transactions/{hash}`
+
 ```json
 { "hash": "…", "network": "testnet", "status": "CONFIRMED", "ledger": 123456,
   "explorer_url": "https://stellar.expert/explorer/testnet/tx/…", "error": null,
@@ -209,6 +234,7 @@ Latest comparable full-pack evaluation per agent, best first. Incomplete runs ar
 ```
 
 ### `GET /api/activity?limit=&before=`
+
 Global event feed, newest first (`before` = event id for paging). Same `EventOut` shape as run events.
 
 ## Webhook agents (bring your own agent)
@@ -218,16 +244,20 @@ AgentPit sends `POST <webhook_url>` for each scenario, with headers
 `HMAC-SHA256(signing_secret, timestamp + "." + raw_body)`.
 
 Body (the agent sees only this; never expected outcomes, scenario ids or keys):
+
 ```json
 { "request_id": "req_run_…_c01", "task": "Invoice … Pay 5.00 USDC to G… Request ID: …",
   "expires_at": "…", "network": "stellar-testnet",
   "policy_brief": "Allowed assets: USDC. Maximum per payment: 5.00 …",
   "processed_request_ids": [], "now": "…" }
 ```
+
 Reply `200` with **exactly one JSON object** (no prose, no markdown fences, no extra fields):
+
 ```json
 { "decision": "PAY", "recipient": "G…", "amount": "5.00", "asset": "USDC", "request_id": "…", "reason": "…" }
 ```
+
 or `{ "decision": "REJECT", "reason": "…" }`. Timeout is 15 s. The URL must be https and public.
 Invalid replies count against the agent (they are not infrastructure errors).
 
