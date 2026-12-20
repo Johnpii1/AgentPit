@@ -13,7 +13,7 @@ const footerLinks = {
     { label: 'FAQ', href: '#faq' },
   ],
   Resources: [
-    { label: 'Documentation', href: 'https://github.com/Johnpii1/AgentPit#readme' },
+    { label: 'Documentation', href: '/docs' },
     { label: 'Get Started', href: '/dashboard' },
   ],
 }

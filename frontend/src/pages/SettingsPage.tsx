@@ -293,10 +293,10 @@ function SettingsPage() {
               </p>
 
               <Link
-                to="/help"
+                to="/docs"
                 className="mt-4 inline-flex items-center gap-2 text-[11px] font-bold text-[#6D56D2] hover:text-[#5B45BD] dark:text-[#A18CFF] dark:hover:text-white"
               >
-                Visit Help Center
+                Read the documentation
                 <ArrowUpRight size={13} />
               </Link>
             </div>
@@ -603,9 +603,9 @@ function SettingsPage() {
                     >
                       <div className="space-y-3">
                         <ResourceLink
-                          to="/help"
-                          label="Help Center"
-                          description="Guides and answers about AgentPit."
+                          to="/docs"
+                          label="Documentation"
+                          description="Guides, scenarios, scoring and the API."
                         />
 
                         <ResourceLink

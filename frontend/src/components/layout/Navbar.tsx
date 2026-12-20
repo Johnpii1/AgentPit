@@ -5,7 +5,7 @@ import {
   ArrowUpRight,
   Menu,
   X,
-  LayoutDashboard,
+  BookOpen,
 } from 'lucide-react'
 import agentPitDarkLogo from '../../assets/images/agentpit.light.png'
 import agentPitLightLogo from '../../assets/images/agentpit.png'
@@ -250,11 +250,11 @@ function Navbar() {
           {/* DESKTOP ACTIONS */}
           <div className="hidden items-center gap-3 lg:flex xl:gap-4">
             <Link
-              to="/dashboard"
+              to="/docs"
               className="flex items-center gap-2 text-[13px] font-semibold text-[#454B58] transition-colors hover:text-[#6D56D2] dark:text-white/90 dark:hover:text-[#A995FF]"
             >
-              <LayoutDashboard size={16} />
-              Dashboard
+              <BookOpen size={16} />
+              Docs
             </Link>
 
             <Link
@@ -272,13 +272,13 @@ function Navbar() {
           {/* MOBILE ACTIONS */}
           <div className="flex items-center gap-3 lg:hidden">
             <Link
-              to="/dashboard"
+              to="/docs"
               onClick={closeMobileMenu}
-              aria-label="Open Dashboard"
-              title="Dashboard"
+              aria-label="Open documentation"
+              title="Docs"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E2D9] bg-white/70 text-[#6D56D2] transition-all hover:border-[#9A83FF] hover:bg-[#6D56D2]/10 dark:border-white/15 dark:bg-white/[0.05] dark:text-[#A995FF] dark:hover:border-[#9A83FF] dark:hover:bg-[#6D56D2]/15"
             >
-              <LayoutDashboard size={19} />
+              <BookOpen size={19} />
             </Link>
 
             <button

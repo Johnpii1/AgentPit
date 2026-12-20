@@ -45,15 +45,13 @@ function FinalCTA() {
                 className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
             </Link>
-            <a
-              href="https://github.com/Johnpii1/AgentPit#readme"
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              to="/docs"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-7 py-4 text-sm font-semibold text-white/80 transition-colors hover:border-white/40 hover:text-white"
             >
               <BookOpen size={16} />
               Read the docs
-            </a>
+            </Link>
           </div>
         </div>
       </motion.div>

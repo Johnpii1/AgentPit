@@ -9,3 +9,4 @@ dist/
 *.log
 .stellar-testnet.json
 DEMO_VIDEO_PLAN.md
+HANDOFF.md

@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
@@ -312,12 +311,12 @@ function Sidebar({
           </Link>
 
           <Link
-            to="/help"
+            to="/docs"
             onClick={onClose}
             className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs font-medium text-[#454B58] transition-colors hover:bg-[#EAE7DF] hover:text-[#171923] dark:text-[#D0D3DC] dark:hover:bg-[#292D39] dark:hover:text-white"
           >
             <CircleHelp size={16} />
-            Help & support
+            Documentation
             <ArrowUpRight size={13} className="ml-auto" />
           </Link>
 

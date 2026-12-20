@@ -373,14 +373,14 @@ function Sidebar({
             Settings
           </Link>
 
-          <a
-            href="mailto:support@agentpit.dev"
+          <Link
+            to="/docs"
             className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-[#686D78] hover:bg-white hover:text-[#20232B] dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28] dark:hover:text-white"
           >
             <CircleDot size={16} />
-            Help & support
+            Documentation
             <ArrowUpRight size={13} className="ml-auto" />
-          </a>
+          </Link>
 
           <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4 dark:border-[#363A49]">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#252936]">

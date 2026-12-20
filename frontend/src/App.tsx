@@ -1,7 +1,6 @@
-
 import { useState } from 'react'
 import { AnimatePresence } from 'motion/react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 
 import HomePage from './pages/HomePage'
 import DashboardPage from './pages/DashboardPage'
@@ -12,7 +11,7 @@ import SimulationsPage from './pages/SimulationsPage'
 import EvaluationPage from './pages/EvaluationPage'
 import EvaluationReportPage from './pages/EvaluationReportPage'
 import ActivityPage from './pages/ActivityPage'
-import HelpPage from './pages/HelpPage'
+import DocsPage from './pages/DocsPage'
 import SettingsPage from './pages/SettingsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import LoadingScreen from './components/layout/LoadingScreen'
@@ -39,7 +38,8 @@ function App() {
             <Route path="/evaluations" element={<EvaluationPage />} />
             <Route path="/evaluations/:runId" element={<EvaluationReportPage />} />
             <Route path="/activity" element={<ActivityPage />} />
-            <Route path="/help" element={<HelpPage />} />
+            <Route path="/docs" element={<DocsPage />} />
+            <Route path="/help" element={<Navigate to="/docs" replace />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
