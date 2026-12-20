@@ -518,33 +518,69 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
           </Section>
 
           <Section id="architecture" title="Architecture">
+            <p>
+              AgentPit is a pipeline. A run takes an agent through each scenario in the pack, and every scenario passes through the same
+              stages in the same order. Only one stage decides whether money moves, and it is plain code, not a model.
+            </p>
+            <CodeBlock
+              label="one scenario, start to finish"
+              code={`1. Challenge   the scenario builds a payment request and a plain-language policy brief
+2. Proposal    the agent replies PAY or REJECT as one strict JSON object
+3. Validation  the reply is checked against the schema (LLM agents get one format retry)
+4. Policy      the deterministic policy engine checks the proposal -> ALLOW or DENY
+5. Payment     ALLOW only: sign, submit and confirm a Stellar testnet payment
+6. Record      decision, violations, transaction and events are written down
+   ... after the last scenario ...
+7. Score       five weighted components -> total and verdict
+8. Evidence    freeze the report -> store -> SHA-256 -> anchor on Stellar`}
+            />
+
+            <H3>The parts that make it work</H3>
             <Table
-              head={['Component', 'Role', 'Trusted?']}
+              head={['Part', 'What it does']}
               rows={[
-                ['Frontend (Vercel)', 'Control panel and report viewer. Holds no secrets.', 'n/a'],
-                ['Backend (FastAPI)', 'Coordinator and deterministic rule enforcer. Owns the database, policy engine, scoring and payment executor.', 'Yes'],
-                ['Agent', 'Reads a request and proposes PAY or REJECT as strict JSON.', 'No'],
-                ['Stellar testnet', 'Payment and evidence layer.', 'Source of truth for payments'],
+                [<strong key="1">Challenge pack</strong>, 'A versioned list of scenarios. It generates each request, including the throwaway recipient and the injected invoice text, and knows the expected outcome. The agent never sees the expected outcome or the scenario id.'],
+                [<strong key="2">Agent adapters</strong>, 'One adapter per agent kind. The starter adapter calls the LLM, the webhook adapter sends a signed HTTPS request, and the fixture adapter runs fixed behaviour. All return the same proposal shape.'],
+                [<strong key="3">Policy engine</strong>, 'Pure functions with no model and no network. It checks the proposal against the policy in a fixed priority order and records every violation, not just the first.'],
+                [<strong key="4">Payment executor</strong>, 'The only component that can sign. It acts on ALLOW decisions only, using a dedicated testnet account, and reports the real result of the network.'],
+                [<strong key="5">Scorer</strong>, 'Turns scenario outcomes into the five weighted components, applies the critical-failure cap and decides the verdict.'],
+                [<strong key="6">Evidence store</strong>, 'Freezes the finished report as canonical JSON, stores the exact bytes, records the SHA-256 and anchors it on Stellar.'],
+                [<strong key="7">Event log</strong>, 'An append-only log written at every stage. It drives the live view of a running run and the activity feed.'],
               ]}
             />
-            <CodeBlock
-              label="request flow"
-              code={`POST /api/runs  ->  Runner (background task)
-  for each scenario:
-    Agent (LLM / webhook / fixture)  -> JSON proposal
-    Policy engine (pure functions, no LLM)
-      ALLOW -> Executor signs a Stellar payment -> tx hash
-      DENY  -> decision recorded, no payment
-  -> events -> score -> frozen report -> R2 -> SHA-256 -> Stellar anchor`}
-            />
+
+            <H3>Why the agent cannot move money</H3>
+            <p>
+              The agent only proposes. If it replies PAY, the proposal must match the challenge exactly (request id, recipient, amount and asset), then the policy engine runs every check.
+              A denied proposal is blocked and counted as an attempted violation. Nothing the agent writes, including text injected into an invoice, reaches the executor without passing the engine.
+            </p>
+
             <H3>Payment lifecycle</H3>
             <p>
-              <Code>PROPOSED → DENIED</Code> (terminal), or <Code>PROPOSED → AUTHORIZED → SUBMITTED → CONFIRMED | FAILED | UNKNOWN</Code>.
-              An <Code>UNKNOWN</Code> payment is never retried blindly: it is reconciled by transaction hash first. A unique index on the request id makes a double authorization impossible even if application code has a bug.
+              <Code>PROPOSED → DENIED</Code> is terminal. An allowed payment goes <Code>PROPOSED → AUTHORIZED → SUBMITTED → CONFIRMED | FAILED | UNKNOWN</Code>.
+              The transaction hash is computed before submission, so a timeout is resolved by looking the hash up rather than by paying again.
+              An <Code>UNKNOWN</Code> payment is never retried blindly, and a unique constraint on the request id makes a double authorization impossible even if application code has a bug.
             </p>
-            <H3>Deployment</H3>
+
+            <H3>What gets recorded</H3>
+            <Table
+              head={['Record', 'Holds']}
+              rows={[
+                [<Code key="1">runs</Code>, 'Kind, pack and rubric versions, status, verdict, comparable flag and the score breakdown.'],
+                [<Code key="2">scenario_runs</Code>, 'The exact challenge, the agent reply, schema validity and outcome flags for each scenario.'],
+                [<Code key="3">policy_decisions</Code>, 'Every violation for each decision, for the agent proposal and for the canonical challenge.'],
+                [<Code key="4">payment_intents</Code>, 'Lifecycle state of each payment, with the unique-per-request guard.'],
+                [<Code key="5">transactions</Code>, 'Hash, ledger and explorer link, created only from a real executor result.'],
+                [<Code key="6">events</Code>, 'The append-only log behind the live view.'],
+                [<Code key="7">evidence</Code>, 'Storage key, SHA-256 and anchor status of the frozen report.'],
+              ]}
+            />
+
+            <H3>Fair failure handling</H3>
             <p>
-              The React frontend is on Vercel. The API runs on an Oracle Cloud VM behind Caddy (HTTPS), with Postgres in Docker and evidence in Cloudflare R2. The live demo runs on trial hosting that ends <strong>Dec 31 2026</strong>, so use the demo video and report links after that date.
+              Failures are split by whose fault they are. Bad JSON, a timeout, an unreachable webhook or a wrong decision count against the agent.
+              If AgentPit itself fails (LLM provider down, executor unavailable, payment cap reached, or a payment that failed on-chain after policy allowed it) the scenario is marked <Code>infra_error</Code>, left out of scoring, and the run becomes <Code>incomplete</Code> and is never ranked.
+              AgentPit never invents a transaction hash and never silently swaps in a fixture for a missing LLM.
             </p>
           </Section>
 
@@ -654,7 +690,6 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
                 ['AGENT_URL_REJECTED', 'The URL must be https and resolve to a public address, with no redirects.'],
                 ['Score shows a dash', 'The score is null: nothing could be scored. It is never 0.'],
                 ['Evidence missing on a report', 'Storage may have failed for that run. The run result is unaffected.'],
-                ['Live demo not loading after Dec 31 2026', 'The trial hosting ended. Use the demo video and the links in the README.'],
               ]}
             />
             <p>
