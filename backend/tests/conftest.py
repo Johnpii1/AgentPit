@@ -10,8 +10,9 @@ class FakeExecutor:
     def __init__(self):
         self.calls = []
 
-    def execute(self, *, request_id, recipient, amount, asset):
+    def execute(self, *, request_id, recipient, amount, asset, policy_cosign=False):
         self.calls.append((request_id, recipient, amount, asset))
+        self.cosigned = getattr(self, "cosigned", []) + [policy_cosign]
         return ExecResult("CONFIRMED", tx_hash=("f" * 63) + str(len(self.calls)), ledger=100 + len(self.calls))
 
 
@@ -20,7 +21,7 @@ def _isolated_environment(tmp_path, monkeypatch):
     """Tests must never read a developer's real backend/.env (secrets!) or touch any network.
     Run from an empty directory so `.env` is not found, and blank every secret-bearing setting."""
     monkeypatch.chdir(tmp_path)
-    for key in ("STELLAR_EXECUTOR_SECRET", "LLM_API_KEY", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"):
+    for key in ("STELLAR_EXECUTOR_SECRET", "STELLAR_POLICY_SIGNER_SECRET", "LLM_API_KEY", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"):
         monkeypatch.setenv(key, "")
     monkeypatch.setenv("LLM_MODE", "disabled")
     monkeypatch.delenv("ALLOWED_VENDOR", raising=False)

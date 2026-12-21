@@ -605,6 +605,17 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
               <li><strong>Secrets stay on the server.</strong> Nothing sensitive is in Git or in any frontend variable.</li>
               <li><strong>Abuse limits.</strong> Per-IP rate limits, a global hourly payment cap and one active run per agent.</li>
             </ul>
+            <H3>On-chain backstop (optional)</H3>
+            <p>
+              The policy engine is the real control. As a second line of defence, the executor account can be set up so the network itself requires <strong>two signatures</strong> for a payment: the executor key and a separate policy co-signer key. The runner asks for the second signature only after the policy engine allowed the payment, so a payment that skipped the engine is rejected by Stellar (<Code>tx_bad_auth</Code>).
+            </p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>Stellar cannot cap the amount of a payment or restrict who an account may pay. So this is a backstop, not a second policy engine.</li>
+              <li>A recipient you control can cap its USDC trustline, and a recipient without a USDC trustline cannot be paid. Both help only in some cases.</li>
+              <li>Invoice expiry and duplicate requests are not ledger concepts, so the network cannot help with them.</li>
+              <li>Both keys sit on the same server. The layer covers a bug or bypass in the application, not a compromised server.</li>
+              <li>Every finished report shows the comparison for that run, plus the recorded drill: forbidden payments sent straight to the network with their real results. <Code>GET /api/defense-in-depth</Code> returns the same data and says whether the co-signer is configured.</li>
+            </ul>
             <Callout kind="warning">
               A known limit: DNS can change between the webhook URL check and the call. This is acceptable for a testnet demo and is documented rather than hidden.
             </Callout>
@@ -612,7 +623,7 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
 
           <Section id="api" title="API reference">
             <p>
-              Base URL: <Code>{API_BASE}</Code>. All routes live under <Code>/api</Code>, JSON in and out, no auth in v0.1. Interactive Swagger is at{' '}
+              Base URL: <Code>{API_BASE}</Code>. All routes live under <Code>/api</Code>, JSON in and out. Reads are public; creating agents, policies, scenarios or runs needs a sign-in token (Authorization: Bearer). Interactive Swagger is at{' '}
               <a className="font-semibold text-[#6D56D2] hover:underline dark:text-[#9A83FF]" href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">/docs</a>.
               When this page and the running API disagree, the running API wins.
             </p>
@@ -648,6 +659,7 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
                 [<Code key="17">GET /api/activity</Code>, 'Event feed for the shared demo runs and your own, newest first.'],
                 [<Code key="18">POST /api/auth/challenge, /verify, /guest; GET /api/auth/me</Code>, 'Wallet (SEP-10) or guest sign-in. Returns a bearer token.'],
                 [<Code key="19">GET, POST /api/custom-scenarios; DELETE /api/custom-scenarios/{'{id}'}</Code>, 'Your own template-based scenarios (simulations only).'],
+                [<Code key="21">GET /api/defense-in-depth</Code>, 'Off-chain vs on-chain backstop comparison and the recorded drill.'],
                 [<Code key="20">GET /api/approvals; POST /api/approvals/{'{id}'}/approve, /deny</Code>, 'Pending human approvals on your runs, and the decision.'],
               ]}
             />
@@ -686,7 +698,8 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
                 ['Human-approval policy (approval_threshold)', 'Implemented'],
                 ['Custom scenarios from templates (simulations only)', 'Implemented'],
                 ['"Suspicious transaction" scenario', 'Planned'],
-                ['x402 agent mode and on-chain defense-in-depth comparison', 'Not implemented, not claimed'],
+                ['On-chain backstop (policy co-signer) and defense-in-depth comparison', 'Implemented. GET /api/defense-in-depth shows whether this server has the co-signer configured'],
+                ['x402 agent mode', 'Not implemented, not claimed'],
                 ['Mainnet', 'Not supported'],
                 ['Background reconciler for UNKNOWN payments, Alembic migrations', 'Not done'],
                 ['Per-user private workspaces', 'Implemented. The seeded demo workspace is shared and read-only.'],

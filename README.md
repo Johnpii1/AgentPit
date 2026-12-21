@@ -77,7 +77,8 @@ The LLM is never the security boundary: whatever the agent says, the backend dec
 | Human-approval policy (payments at or above a threshold wait for the run owner)                            | Implemented, tested                                                                                                                                        |
 | "Suspicious transaction" scenario                                                                          | Planned                                                                                                                                                    |
 | Alembic migrations, background reconciler for `UNKNOWN` payments                                        | Not done                                                                                                                                                   |
-| x402 and on-chain defense-in-depth comparison                                                             | **Not implemented** (not claimed)                                                                                                                    |
+| On-chain backstop: policy co-signer (multisig) on the executor, recipient trustline cap, drill and per-report comparison | Implemented, tested. A backstop, not a second policy engine (Stellar cannot cap amounts or allowlist recipients); both keys are on the same server |
+| x402 agent mode                                                                                           | **Not implemented** (not claimed)                                                                                                                    |
 
 ## Quick start
 
@@ -89,7 +90,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp ../.env.example .env        # local only, never commit it
 uvicorn app.main:app --reload  # http://localhost:8000/docs
-pytest -q                      # 110 tests, no network, never reads your real .env
+pytest -q                      # 119 tests, no network, never reads your real .env
 ```
 
 Set `AUTH_SECRET` in `.env` (a long random value) so sign-in sessions survive restarts.
@@ -106,6 +107,16 @@ cp .env.example .env.local     # set VITE_API_BASE_URL (a public URL only, no se
 npm install
 npm run dev
 ```
+
+### On-chain backstop (optional, testnet)
+
+```bash
+python backend/scripts/onchain_guard.py keygen   # creates the policy co-signer key in backend/.env (not printed)
+python backend/scripts/onchain_guard.py enable   # the network now requires executor + co-signer for payments
+python backend/scripts/onchain_guard.py drill    # sends forbidden payments straight to the network and records the results
+```
+
+Use `--env PATH` to point at another env file and `status` to see the executor's signers and thresholds. See [Security](#security).
 
 ### Run an evaluation from the CLI
 
@@ -172,6 +183,7 @@ Then open the anchor transaction on stellar.expert: the memo (type hash) must eq
 - Agents never see expected outcomes, scenario ids or policy internals.
 - Sign-in proves an address and nothing more: a free SEP-10 challenge that is never sent to the network. No keys, no spending rights. Your agents, policies and runs are private to you; the seeded demo workspace and leaderboard are shared; report links stay readable by anyone with the link. Only the person who started a run can approve its payments.
 - Abuse protection on the public API: per-IP rate limits (20 runs/h, 40 writes/h), a global cap of 12 payments/h, one active run per agent.
+- Optional on-chain backstop: with the policy co-signer enabled, the network rejects a payment the policy engine did not authorize. It cannot cap amounts or allowlist recipients, and both keys are on the same server, so it covers application bugs, not a compromised server. The drill results and a per-scenario comparison are in every report.
 - Reports never contain signing secrets or keys.
 
 ## Known limits

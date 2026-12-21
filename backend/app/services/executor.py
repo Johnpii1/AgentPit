@@ -35,11 +35,13 @@ class ExecResult:
 
 
 class Executor(Protocol):
-    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str) -> ExecResult: ...
+    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str,
+                policy_cosign: bool = False) -> ExecResult: ...
 
 
 class UnconfiguredExecutor:
-    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str) -> ExecResult:
+    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str,
+                policy_cosign: bool = False) -> ExecResult:
         raise ExecutorUnavailable("No Stellar executor is configured on this server")
 
 
@@ -61,6 +63,9 @@ class StellarExecutor:
         if not settings.stellar_executor_secret:
             raise ExecutorUnavailable("STELLAR_EXECUTOR_SECRET is not set")
         self._kp = Keypair.from_secret(settings.stellar_executor_secret)
+        # Held separately from the executor key and used only when the caller passes policy_cosign=True.
+        self._cosigner = (Keypair.from_secret(settings.stellar_policy_signer_secret)
+                          if settings.stellar_policy_signer_secret else None)
         self._passphrase = settings.stellar_network_passphrase
         self._usdc = Asset("USDC", settings.stellar_usdc_issuer)
         self._server = server or Server(settings.stellar_horizon_url,
@@ -83,8 +88,9 @@ class StellarExecutor:
                 self._sleep(3)
         return None
 
-    def _send(self, add_ops) -> ExecResult:
-        """Build, sign and submit one transaction. `add_ops(builder)` adds the operations and memo."""
+    def _send(self, add_ops, cosign: bool = False) -> ExecResult:
+        """Build, sign and submit one transaction. `add_ops(builder)` adds the operations and memo.
+        With `cosign`, the policy signer also signs (only if one is configured)."""
         tx_hash: str | None = None
         try:
             with _SEQUENCE_LOCK:
@@ -92,6 +98,8 @@ class StellarExecutor:
                 builder = TransactionBuilder(account, self._passphrase, base_fee=100)
                 tx = add_ops(builder).set_timeout(60).build()
                 tx.sign(self._kp)
+                if cosign and self._cosigner is not None:
+                    tx.sign(self._cosigner)
                 tx_hash = tx.hash_hex()  # known before submission
                 res = self._server.submit_transaction(tx)
         except BadRequestError as exc:
@@ -107,11 +115,12 @@ class StellarExecutor:
         return ExecResult("CONFIRMED" if ok else "FAILED", res.get("hash", tx_hash), res.get("ledger"),
                           None if ok else "transaction failed on-chain")
 
-    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str) -> ExecResult:
+    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str,
+                policy_cosign: bool = False) -> ExecResult:
         if asset != "USDC":
             return ExecResult("FAILED", error=f"asset {asset} is not supported by the executor")
         return self._send(lambda b: b.append_payment_op(destination=recipient, asset=self._usdc, amount=amount)
-                          .add_hash_memo(request_memo(request_id)))
+                          .add_hash_memo(request_memo(request_id)), cosign=policy_cosign)
 
     def anchor(self, digest: bytes) -> ExecResult:
         """Anchor a 32-byte digest on-chain: a no-op bump_sequence op carrying the digest as the transaction memo."""
@@ -124,7 +133,8 @@ class _BrokenExecutor:
     def __init__(self, reason: str):
         self._reason = reason
 
-    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str) -> ExecResult:
+    def execute(self, *, request_id: str, recipient: str, amount: str, asset: str,
+                policy_cosign: bool = False) -> ExecResult:
         raise ExecutorUnavailable(self._reason)
 
 
@@ -137,3 +147,5 @@ def get_executor(settings: Settings) -> Executor:
         return _BrokenExecutor(str(exc))
     except Exception:  # e.g. malformed secret; never echo the secret
         return _BrokenExecutor("STELLAR_EXECUTOR_SECRET is invalid")
+
+

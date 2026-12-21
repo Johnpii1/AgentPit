@@ -283,7 +283,7 @@ def _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized, s
     db.flush()
     try:
         r = executor.execute(request_id=proposal.request_id, recipient=proposal.recipient,
-                             amount=proposal.amount, asset=proposal.asset)
+                             amount=proposal.amount, asset=proposal.asset, policy_cosign=True)
     except ExecutorUnavailable as exc:
         sr.status, sr.error_code, sr.error_detail = "infra_error", "EXECUTOR_UNAVAILABLE", str(exc)
         res.status = "infra_error"

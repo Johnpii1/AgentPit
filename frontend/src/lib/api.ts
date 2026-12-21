@@ -208,6 +208,40 @@ export type CustomScenarioInput = {
   note?: string | null
 }
 
+export type DefenseRow = {
+  scenario_id: string
+  name: string
+  off_chain: string
+  coverage: 'full' | 'partial' | 'none'
+  on_chain: string
+}
+
+export type DrillTest = {
+  id: string
+  name: string
+  attempt: string
+  expected: string
+  blocked: boolean
+  settled: boolean
+  result_codes: string[]
+  on_ledger: boolean
+  tx_hash: string
+  explorer_url: string | null
+}
+
+export type DefenseInDepth = {
+  cosigner_configured: boolean
+  matrix: DefenseRow[]
+  controls: { control: string; how: string }[]
+  limits: string[]
+  drill: {
+    generated_at: string
+    amount: string
+    tests: DrillTest[]
+    note: string
+  } | null
+}
+
 export type ChallengePack = {
   id: string
   version: string
@@ -465,6 +499,10 @@ export async function createPolicyVersion(id: string, input: PolicyInput): Promi
 export async function getChallengePacks(): Promise<ChallengePack[]> {
   const data = await apiRequest<ChallengePack[] | ListResponse<ChallengePack>>('/challenge-packs')
   return normalizeList(data)
+}
+
+export async function getDefenseInDepth(): Promise<DefenseInDepth> {
+  return apiRequest<DefenseInDepth>('/defense-in-depth')
 }
 
 // custom scenarios (simulations only)

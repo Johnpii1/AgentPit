@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     stellar_network_passphrase: str = "Test SDF Network ; September 2015"
     stellar_usdc_issuer: str = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
     stellar_executor_secret: str = ""  # dedicated TESTNET account only
+    # Optional on-chain backstop: a second key that must co-sign every payment (see scripts/onchain_guard.py).
+    # The runner asks for this signature only after the policy engine allowed the payment, and the account is
+    # configured on-chain so the network rejects a payment that lacks it. Empty = single-signature account.
+    stellar_policy_signer_secret: str = ""
     stellar_explorer_base: str = "https://stellar.expert/explorer/testnet/tx/"
     # Default allowlisted vendor used by the seeded policy and scenario C-01.
     # Replace with a funded testnet account that holds a USDC trustline.

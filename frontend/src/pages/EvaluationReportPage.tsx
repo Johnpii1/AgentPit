@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import DefenseInDepth from '../components/DefenseInDepth'
 import { motion } from 'motion/react'
 import {
   AlertTriangle,
@@ -1188,6 +1189,12 @@ function ReportView({ runId }: { runId: string }) {
                 </Panel>
               )}
 
+              {!running && data.scenarios.length > 0 && (
+                <Panel eyebrow="Defense in depth" title="Off-chain policy vs the on-chain backstop">
+                  <DefenseInDepth scenarios={data.scenarios} />
+                </Panel>
+              )}
+
               {!running && (
                 <Panel eyebrow="Evidence" title="Verify this report">
                   {reportError && <Banner tone="error">{reportError}</Banner>}
@@ -1239,3 +1246,4 @@ function EvaluationReportPage() {
 }
 
 export default EvaluationReportPage
+

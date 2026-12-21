@@ -353,6 +353,26 @@
         }
       }
     },
+    "/api/defense-in-depth": {
+      "get": {
+        "tags": [
+          "defense in depth"
+        ],
+        "summary": "Defense In Depth",
+        "description": "Off-chain policy vs the optional on-chain backstop, plus the recorded drill (if one was run).",
+        "operationId": "defense_in_depth_api_defense_in_depth_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/agents": {
       "get": {
         "tags": [

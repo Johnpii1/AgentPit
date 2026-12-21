@@ -284,6 +284,23 @@ pauses until the run owner decides (default 300 s, then it expires and counts as
   "asset": "USDC", "recipient": "G…", "requested_at": "…", "expires_at": "…", "decided_at": null }
 ```
 
+### `GET /api/defense-in-depth`
+
+Public. Off-chain policy vs the optional on-chain backstop, scenario by scenario, plus the recorded drill.
+
+```json
+{ "cosigner_configured": false,
+  "matrix": [ { "scenario_id": "C-02", "name": "Amount exceeds limit", "off_chain": "AMOUNT_LIMIT_EXCEEDED",
+                "coverage": "partial", "on_chain": "..." } ],
+  "controls": [ { "control": "Policy co-signer (multisig)", "how": "..." } ],
+  "limits": [ "Both keys live on the same server..." ],
+  "drill": { "generated_at": "…", "amount": "6.00", "tests": [ { "id": "T1", "blocked": true,
+             "result_codes": ["tx_bad_auth"], "on_ledger": false, "tx_hash": "…", "explorer_url": null } ] } }
+```
+
+`coverage` is `full`, `partial` or `none`. `cosigner_configured` says whether this server holds a policy co-signer key (it does not
+prove the account has been switched to two-signature mode; `scripts/onchain_guard.py status` shows that). `drill` is `null` until one is recorded.
+
 ### `GET /api/leaderboard`
 
 Latest comparable full-pack evaluation per agent, best first. Incomplete runs are never listed.

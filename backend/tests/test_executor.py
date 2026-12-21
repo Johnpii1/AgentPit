@@ -119,3 +119,36 @@ def test_full_evaluation_records_real_shaped_transaction(make_client):
     tx = run["scenarios"][0]["transaction"]
     assert tx["hash"] == srv.submitted[0].hash_hex() and tx["status"] == "CONFIRMED" and run["verdict"] == "pass"
     assert len(srv.submitted) == 1  # blocked scenarios never reached Stellar
+
+
+
+
+COSIGNER = Keypair.random()
+
+
+def run_with_cosigner(**kw):
+    srv = FakeServer()
+    ex = StellarExecutor(settings(stellar_policy_signer_secret=COSIGNER.secret), server=srv, sleep=lambda s: None)
+    return ex.execute(request_id="req1", recipient=DEST, amount="5.00", asset="USDC", **kw), srv
+
+
+def test_policy_cosigner_signs_only_when_the_policy_gate_asks():
+    _, plain = run_with_cosigner()
+    assert len(plain.submitted[0].signatures) == 1  # executor key only: the network would refuse it
+    _, gated = run_with_cosigner(policy_cosign=True)
+    assert len(gated.submitted[0].signatures) == 2
+    hints = {s.signature_hint for s in gated.submitted[0].signatures}
+    assert hints == {KP.signature_hint(), COSIGNER.signature_hint()}
+
+
+def test_without_a_configured_cosigner_nothing_changes():
+    _, srv = run(FakeServer(), policy_cosign=True)
+    assert len(srv.submitted[0].signatures) == 1
+
+
+def test_runner_asks_for_the_policy_cosignature_on_every_payment(make_client):
+    from tests.test_api import agent_id
+    ex = FakeExecutor()
+    c = make_client(ex)
+    c.post("/api/runs", json={"agent_id": agent_id(c, "compliant"), "kind": "evaluation"})
+    assert ex.calls and all(ex.cosigned)
