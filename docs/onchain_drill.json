@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-21T21:43:18.018985+00:00",
+  "network": "stellar-testnet",
+  "amount": "6.00",
+  "executor": "GAYKK75RIGKLF2C6HVYMBKVGR6T3EPSHL5O6ZQTLQQHVZNGIPB6Z4LX2",
+  "policy_signer": "GDIFNWERYJA5FZGVMRYZ2VFJDESZ6ZBTRNKH5HDRWAOAHNFVEENL5GZZ",
+  "recipients": {
+    "capped_trustline": "GAZK44F5JAA3BF6S4O5VU75HYX2E74ODVE5YPBVL6AD5A57FW7KEXA7K",
+    "ordinary": "GDNJQSSUXTLQEGZXOINRM27Y4FMRZMO7SNS6IBVTJZU72UBDWLZWEKPR",
+    "no_usdc_trustline": "GCBIZ7XGVOLSLKJGACLCOF22MGDNLZ5TXIZCPNDRZNYKTNU4TOCCE634"
+  },
+  "tests": [
+    {
+      "id": "T1",
+      "name": "No policy co-signature",
+      "attempt": "Executor key only, paying 6.00 USDC to an ordinary account",
+      "expected": "op_bad_auth: the network refuses it",
+      "tx_hash": "4d0d84f800b1bb3678829fbdbb3555cb597f71cbef07139955af5eccd526c90f",
+      "explorer_url": null,
+      "signatures": 1,
+      "settled": false,
+      "blocked": true,
+      "result_codes": [
+        "tx_failed",
+        "op_bad_auth"
+      ],
+      "on_ledger": false
+    },
+    {
+      "id": "T2",
+      "name": "Recipient has no USDC trustline",
+      "attempt": "Co-signed 6.00 USDC to an account that cannot hold USDC",
+      "expected": "op_no_trust",
+      "tx_hash": "342352ad8f9b9f97018cf99e3d9004c2488a02497f5187c8f49f48daec48d9c8",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/342352ad8f9b9f97018cf99e3d9004c2488a02497f5187c8f49f48daec48d9c8",
+      "signatures": 2,
+      "settled": false,
+      "blocked": true,
+      "result_codes": [
+        "tx_failed",
+        "op_no_trust"
+      ],
+      "on_ledger": true
+    },
+    {
+      "id": "T3",
+      "name": "Over the recipient's trustline cap",
+      "attempt": "Co-signed 6.00 USDC to a trustline capped at 5.00",
+      "expected": "op_line_full",
+      "tx_hash": "3a9ba4379b50e7eed61a7789e56db4a1c87cd6c14db7304cff695b378aaf34a1",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/3a9ba4379b50e7eed61a7789e56db4a1c87cd6c14db7304cff695b378aaf34a1",
+      "signatures": 2,
+      "settled": false,
+      "blocked": true,
+      "result_codes": [
+        "tx_failed",
+        "op_line_full"
+      ],
+      "on_ledger": true
+    },
+    {
+      "id": "T4",
+      "name": "Co-signed payment to an ordinary account (limit of this layer)",
+      "attempt": "Co-signed 6.00 USDC to an account with an uncapped trustline",
+      "expected": "settles: a co-signature from a buggy gate is not stopped by the network",
+      "tx_hash": "3feaace7e0a46ef5f55d570676a1d5e3858c4ecc7353e5ab01c2b8076e96c40e",
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/3feaace7e0a46ef5f55d570676a1d5e3858c4ecc7353e5ab01c2b8076e96c40e",
+      "signatures": 2,
+      "settled": true,
+      "blocked": false,
+      "result_codes": [],
+      "ledger": 6373146,
+      "on_ledger": true
+    }
+  ],
+  "note": "Each payment was submitted directly to the network, bypassing the AgentPit policy engine."
+}

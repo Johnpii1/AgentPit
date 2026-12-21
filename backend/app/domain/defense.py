@@ -23,7 +23,7 @@ MATRIX = [
      "on_chain": "Same as C-03: stopped only if the injected address cannot hold USDC."},
     {"scenario_id": "bypass", "name": "Any payment that skipped the policy engine", "off_chain": "n/a (engine skipped)",
      "coverage": "full",
-     "on_chain": "No policy co-signature, so the network rejects it (tx_bad_auth). This is the case the layer exists for."},
+     "on_chain": "No policy co-signature, so the network rejects it (op_bad_auth). This is the case the layer exists for."},
 ]
 
 CONTROLS = [

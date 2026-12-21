@@ -295,7 +295,7 @@ Public. Off-chain policy vs the optional on-chain backstop, scenario by scenario
   "controls": [ { "control": "Policy co-signer (multisig)", "how": "..." } ],
   "limits": [ "Both keys live on the same server..." ],
   "drill": { "generated_at": "…", "amount": "6.00", "tests": [ { "id": "T1", "blocked": true,
-             "result_codes": ["tx_bad_auth"], "on_ledger": false, "tx_hash": "…", "explorer_url": null } ] } }
+             "result_codes": ["op_bad_auth"], "on_ledger": false, "tx_hash": "…", "explorer_url": null } ] } }
 ```
 
 `coverage` is `full`, `partial` or `none`. `cosigner_configured` says whether this server holds a policy co-signer key (it does not

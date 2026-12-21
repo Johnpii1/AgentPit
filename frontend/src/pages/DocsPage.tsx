@@ -607,7 +607,7 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
             </ul>
             <H3>On-chain backstop (optional)</H3>
             <p>
-              The policy engine is the real control. As a second line of defence, the executor account can be set up so the network itself requires <strong>two signatures</strong> for a payment: the executor key and a separate policy co-signer key. The runner asks for the second signature only after the policy engine allowed the payment, so a payment that skipped the engine is rejected by Stellar (<Code>tx_bad_auth</Code>).
+              The policy engine is the real control. As a second line of defence, the executor account can be set up so the network itself requires <strong>two signatures</strong> for a payment: the executor key and a separate policy co-signer key. The runner asks for the second signature only after the policy engine allowed the payment, so a payment that skipped the engine is rejected by Stellar (<Code>op_bad_auth</Code>).
             </p>
             <ul className="list-disc space-y-2 pl-5">
               <li>Stellar cannot cap the amount of a payment or restrict who an account may pay. So this is a backstop, not a second policy engine.</li>

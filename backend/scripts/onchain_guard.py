@@ -189,7 +189,7 @@ def cmd_drill(env: dict, out_path: pathlib.Path) -> None:
 
     plan = [
         ("T1", "No policy co-signature", "Executor key only, paying 6.00 USDC to an ordinary account",
-         "tx_bad_auth: the network refuses it", [ex], open_vendor.public_key),
+         "op_bad_auth: the network refuses it", [ex], open_vendor.public_key),
         ("T2", "Recipient has no USDC trustline", "Co-signed 6.00 USDC to an account that cannot hold USDC",
          "op_no_trust", [ex, co], bare.public_key),
         ("T3", "Over the recipient's trustline cap", "Co-signed 6.00 USDC to a trustline capped at 5.00",
