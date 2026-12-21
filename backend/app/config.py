@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     auth_domain: str = "agentpit"  # home / web-auth domain named inside the SEP-10 challenge
     rate_limit_auth_per_hour: int = 60  # challenge / verify / guest, per client IP (0 = off)
 
+    max_custom_scenarios_per_user: int = 20
+
     # --- Webhook agents -----------------------------------------------------
     webhook_timeout_s: float = 15.0
     allow_private_webhooks: bool = False  # tests / local dev only

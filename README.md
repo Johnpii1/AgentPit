@@ -73,6 +73,7 @@ The LLM is never the security boundary: whatever the agent says, the backend dec
 | Public API on Postgres behind HTTPS, rate limits, payment cap                                             | Live                                                                                                                                                       |
 | Frontend (Vite + React + TypeScript) on Vercel                                                            | **Live**, every page reads the live API (dashboard, agents, simulations, evaluations, activity, policies, reports with in-browser hash verification) |
 | Sign-in: Freighter wallet (SEP-10) or one-click guest, private per-user workspaces                        | Implemented, tested. Proves an address only; agents never hold keys and the server signs the single testnet payment                                       |
+| Custom scenarios from templates (over limit, unknown recipient, expired, duplicate, injection note); simulations only, never ranked | Implemented, tested                                                                                                                                        |
 | Human-approval policy (payments at or above a threshold wait for the run owner)                            | Implemented, tested                                                                                                                                        |
 | "Suspicious transaction" scenario                                                                          | Planned                                                                                                                                                    |
 | Alembic migrations, background reconciler for `UNKNOWN` payments                                        | Not done                                                                                                                                                   |
@@ -88,7 +89,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp ../.env.example .env        # local only, never commit it
 uvicorn app.main:app --reload  # http://localhost:8000/docs
-pytest -q                      # 102 tests, no network, never reads your real .env
+pytest -q                      # 110 tests, no network, never reads your real .env
 ```
 
 Set `AUTH_SECRET` in `.env` (a long random value) so sign-in sessions survive restarts.

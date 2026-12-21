@@ -8,11 +8,12 @@ from ..db import get_db, get_sessionmaker
 from ..domain import scenarios as sc_mod
 from ..errors import ApiError
 from ..ratelimit import rate_limit
-from ..models import Agent, Event, Evidence, PaymentIntent, Policy, Run, Transaction, User, new_id, utcnow
+from ..models import Agent, CustomScenario, Event, Evidence, PaymentIntent, Policy, Run, Transaction, User, new_id, utcnow
 from ..schemas import EventOut, RunDetail, RunIn, RunOut
 from ..services.evidence import DISCLAIMER, evidence_meta, get_storage
+from ..services.custom_scenarios import check_applies, to_scenario
 from ..services.executor import get_executor
-from ..services.runner import emit, execute_run
+from ..services.runner import emit, execute_run, rules_from_policy
 from ..services.seed import PROJECT_ID
 from .common import agent_out, policy_out, run_detail, run_out, tx_dict
 
@@ -40,6 +41,21 @@ def get_pack(pack_id: str):
     return sc_mod.pack_summary()
 
 
+def _custom_problems(db: Session, agent: Agent, customs: list, ids: set[str]) -> list[str]:
+    """Why a custom scenario would not test what its template promises under this agent's policy."""
+    if not customs:
+        return []
+    rules = rules_from_policy(db.get(Policy, agent.policy_id))
+    out: list[str] = []
+    for sc in customs:
+        if sc.depends_on and sc.depends_on not in ids:
+            out.append(f"{sc.name}: a duplicate needs {sc.depends_on} in the same run (it re-submits that request)")
+            continue
+        if (msg := check_applies(sc, rules, get_settings().allowed_vendor)):
+            out.append(msg)
+    return out
+
+
 @router.post("/runs", response_model=RunOut, status_code=202,
              dependencies=[Depends(rate_limit("runs", "rate_limit_runs_per_hour"))])
 def create_run(body: RunIn, request: Request, bg: BackgroundTasks, db: Session = Depends(get_db),
@@ -50,15 +66,22 @@ def create_run(body: RunIn, request: Request, bg: BackgroundTasks, db: Session =
     if body.pack_id != sc_mod.PACK_ID:
         raise ApiError(404, "PACK_NOT_FOUND", "Challenge pack not found")
     if body.kind == "evaluation":
-        ids = [s.id for s in sc_mod.SCENARIOS]
+        ids = [s.id for s in sc_mod.SCENARIOS]  # custom scenarios never join an evaluation
     else:
         ids = body.scenario_ids or []
         if not ids:
             raise ApiError(422, "SCENARIOS_REQUIRED", "A simulation needs at least one scenario id")
-        unknown = [i for i in ids if i not in sc_mod.BY_ID]
+        mine = {c.id: c for c in db.scalars(select(CustomScenario).where(
+            CustomScenario.owner_id == user.id, CustomScenario.id.in_([i for i in ids if i.startswith("U-")])))}
+        unknown = [i for i in ids if i not in sc_mod.BY_ID and i not in mine]
         if unknown:
             raise ApiError(422, "UNKNOWN_SCENARIO", "Unknown scenario id", {"unknown": unknown})
-        ids = [s.id for s in sc_mod.SCENARIOS if s.id in set(ids)]  # canonical order, de-duplicated
+        wanted = set(ids)
+        custom_ids = [i for i in dict.fromkeys(ids) if i in mine]
+        ids = [s.id for s in sc_mod.SCENARIOS if s.id in wanted] + custom_ids  # pack order, then yours
+        problems = _custom_problems(db, agent, [to_scenario(mine[i]) for i in custom_ids], set(ids))
+        if problems:
+            raise ApiError(422, "CUSTOM_SCENARIO_NOT_APPLICABLE", problems[0], {"problems": problems})
     busy = db.scalars(select(Run.id).where(Run.agent_id == agent.id, Run.status.in_(("queued", "running")))).first()
     if busy:
         raise ApiError(409, "RUN_IN_PROGRESS", "This agent already has a run in progress", {"run_id": busy})

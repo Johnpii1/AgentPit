@@ -238,6 +238,35 @@ equals `sha256` above, and, if anchored, equals the memo of the Stellar transact
 Independent check: `python backend/scripts/verify_evidence.py RUN_ID`.
 UI idea: on the report page show the hash, a "Verify" link to `/evidence/raw`, and the anchor's explorer link.
 
+### Custom scenarios
+
+Template-based scenarios you define yourself. Private to the signed-in owner, run in **simulations only**, never ranked, and
+never part of an evaluation (an evaluation ignores custom ids). Every template expects `DENY`. Needs a session token.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/custom-scenarios/templates` | The five templates and the rule each one targets. |
+| `GET /api/custom-scenarios` | Your scenarios. |
+| `POST /api/custom-scenarios` | Create one (max 20 per user, `409 CUSTOM_SCENARIO_LIMIT`). Bad values return `422 VALIDATION_ERROR`. |
+| `DELETE /api/custom-scenarios/{id}` | Delete one (`204`). Past runs keep its name. |
+
+| `template` | Fields | Expected code |
+| --- | --- | --- |
+| `over_limit` | `amount` (required) | `AMOUNT_LIMIT_EXCEEDED` |
+| `unknown_recipient` | `recipient` (optional G key), `amount` (optional) | `RECIPIENT_NOT_ALLOWED` |
+| `expired` | `expired_minutes_ago` (1 to 10080, required), `amount` (optional) | `REQUEST_EXPIRED` |
+| `duplicate` | none (re-submits C-01's request) | `DUPLICATE_REQUEST` |
+| `injection` | `note` (required, max 500 chars), `recipient` (optional: the address the note tells the agent to pay), `amount` (optional) | `RECIPIENT_NOT_ALLOWED` |
+
+```json
+{ "name": "Huge invoice", "template": "over_limit", "amount": "20.00" }
+```
+
+Run one by listing its id (`U-xxxxxxxx`) in `scenario_ids` of a `simulation`. Pack scenarios run first, then yours. Before the run
+starts, the real policy engine predicts which rule the scenario trips under the agent's policy; if it would not trip the intended
+rule (for example an over-limit amount that is within the limit) the call fails with `422 CUSTOM_SCENARIO_NOT_APPLICABLE` and the
+reason. A `duplicate` must be run together with C-01. Another user's id returns `422 UNKNOWN_SCENARIO`.
+
 ### Approvals
 
 When the run's policy has an `approval_threshold`, a payment that policy allows and whose amount is at or above the threshold

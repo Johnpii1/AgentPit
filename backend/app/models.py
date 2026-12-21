@@ -30,6 +30,21 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class CustomScenario(Base):
+    """A user-made scenario from a template. Runs only in simulations, never ranked."""
+
+    __tablename__ = "custom_scenarios"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)  # "U-" + 8 hex
+    owner_id: Mapped[str] = mapped_column(String(32), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    template: Mapped[str] = mapped_column(String(24))
+    amount: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    recipient: Mapped[str | None] = mapped_column(String(56), nullable=True)
+    expired_minutes_ago: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class Project(Base):
     __tablename__ = "projects"
     id: Mapped[str] = mapped_column(String(32), primary_key=True)

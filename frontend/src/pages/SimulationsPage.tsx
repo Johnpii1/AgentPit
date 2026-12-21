@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import CustomScenarioManager from '../components/CustomScenarioManager'
 import { motion } from 'motion/react'
 import {
   ArrowUpRight,
@@ -24,6 +25,8 @@ import {
   describeError,
   getAgents,
   getChallengePacks,
+  getCustomScenarios,
+  type CustomScenario,
   getRuns,
   isRunFinished,
   pollRun,
@@ -163,6 +166,7 @@ function SimulationsPage() {
   const [runs, setRuns] = useState<RunSummary[]>([])
   const [agents, setAgents] = useState<Agent[]>([])
   const [scenarios, setScenarios] = useState<PackScenario[]>([])
+  const [customs, setCustoms] = useState<CustomScenario[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -191,13 +195,15 @@ function SimulationsPage() {
       getRuns({ limit: 200 }),
       getAgents(),
       getChallengePacks().catch(() => []),
+      getCustomScenarios().catch(() => [] as CustomScenario[]),
     ])
-      .then(([runList, agentList, packs]) => {
+      .then(([runList, agentList, packs, mine]) => {
         if (cancelled) return
         const sims = runList.filter((run) => run.kind === 'simulation')
         setRuns(sims)
         setAgents(agentList)
         setScenarios(packs[0]?.scenarios ?? [])
+        setCustoms(mine)
         setSelectedId((current) => current ?? sims[0]?.id ?? null)
         setLoading(false)
       })
@@ -297,6 +303,10 @@ function SimulationsPage() {
       !pickedScenarios.includes(scenario.depends_on),
   )
 
+  const customNeedsC01 =
+    customs.find((c) => c.template === 'duplicate' && pickedScenarios.includes(c.id)) &&
+    !pickedScenarios.includes('C-01')
+
   const startSimulation = async () => {
     if (starting || !pickedAgentId || pickedScenarios.length === 0) return
 
@@ -304,9 +314,10 @@ function SimulationsPage() {
     setModalError(null)
 
     try {
-      const ordered = scenarios
-        .map((scenario) => scenario.id)
-        .filter((id) => pickedScenarios.includes(id))
+      const ordered = [
+        ...scenarios.map((scenario) => scenario.id).filter((id) => pickedScenarios.includes(id)),
+        ...customs.map((custom) => custom.id).filter((id) => pickedScenarios.includes(id)),
+      ]
       const run = await createRun({
         agent_id: pickedAgentId,
         kind: 'simulation',
@@ -784,6 +795,8 @@ function SimulationsPage() {
               </div>
             </section>
           )}
+
+          {hasData && <CustomScenarioManager scenarios={customs} onChange={setCustoms} />}
         </div>
       </main>
 
@@ -849,7 +862,34 @@ function SimulationsPage() {
                   </label>
                 </li>
               ))}
+              {customs.map((custom) => (
+                <li key={custom.id}>
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-dashed border-[#C9C5BA] p-3 text-xs dark:border-[#4A4E5D]">
+                    <input
+                      type="checkbox"
+                      checked={pickedScenarios.includes(custom.id)}
+                      onChange={() => toggleScenario(custom.id)}
+                      className="mt-0.5 h-3.5 w-3.5 accent-[#6D56D2]"
+                    />
+                    <span>
+                      <span className="font-semibold">
+                        {custom.name} <span className="font-normal text-[#6D56D2] dark:text-[#9A83FF]">· custom</span>
+                      </span>
+                      <span className="mt-0.5 block text-[10px] text-[#686D78] dark:text-[#A9ADBA]">
+                        Expect DENY ({custom.expected_code})
+                        {custom.template === 'duplicate' ? ' · needs C-01' : ''}
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              ))}
             </ul>
+
+            {customNeedsC01 && (
+              <p className="mt-3 text-[11px] text-[#8A6417] dark:text-[#E6BE70]">
+                A duplicate re-submits C-01's request, so tick C-01 as well (it sends 5.00 testnet USDC when allowed).
+              </p>
+            )}
 
             {missingPrerequisite && (
               <p className="mt-3 text-[11px] text-[#8A6417] dark:text-[#E6BE70]">
@@ -873,7 +913,7 @@ function SimulationsPage() {
               <button
                 type="button"
                 onClick={() => void startSimulation()}
-                disabled={starting || !pickedAgentId || pickedScenarios.length === 0}
+                disabled={starting || !pickedAgentId || pickedScenarios.length === 0 || Boolean(customNeedsC01)}
                 className="inline-flex items-center gap-2 rounded-full bg-[#6D56D2] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#5B45BD] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {starting && <Loader2 size={13} className="animate-spin" />}

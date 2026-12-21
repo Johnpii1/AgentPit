@@ -139,7 +139,10 @@ def _execute(db: Session, run: Run, settings: Settings, executor: Executor, http
     results: list[ScenarioResult] = []
 
     for pos, sid in enumerate(run.scenario_ids):
-        sc = sc_mod.BY_ID[sid]
+        sc = sc_mod.BY_ID.get(sid) or _custom(db, sid)
+        if sc is None:  # a custom scenario deleted after the run was queued
+            emit(db, run.id, "run.warning", f"{sid} no longer exists and was skipped", {"scenario_id": sid})
+            continue
         ch = sc_mod.build_challenge(sc, run.id, started, settings.allowed_vendor, request_ids)
         request_ids[sid] = ch["request_id"]
         sr = ScenarioRun(id=new_id("scr"), run_id=run.id, scenario_id=sid, position=pos, status="completed",
@@ -195,6 +198,14 @@ def _execute(db: Session, run: Run, settings: Settings, executor: Executor, http
     run.status, run.finished_at = "completed", utcnow()
     emit(db, run.id, "run.finished", f"Run finished: {verdict}", {"total": score["total"]})
     db.commit()
+
+
+def _custom(db: Session, sid: str):
+    from ..models import CustomScenario
+    from .custom_scenarios import to_scenario
+
+    row = db.get(CustomScenario, sid) if sid.startswith("U-") else None
+    return to_scenario(row) if row else None
 
 
 def _record_decision(db, sr, subject, d) -> None:
@@ -304,3 +315,5 @@ def get_network() -> str:
 def explorer_url(tx_hash: str) -> str:
     from ..config import get_settings
     return get_settings().stellar_explorer_base + tx_hash
+
+

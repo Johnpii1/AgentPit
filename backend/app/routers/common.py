@@ -63,7 +63,7 @@ def run_detail(db: Session, r: Run) -> RunDetail:
         sc = sc_mod.BY_ID.get(s.scenario_id)
         appr = db.scalars(select(Approval).where(Approval.scenario_run_id == s.id)).first()
         out.append(ScenarioRunOut(
-            scenario_id=s.scenario_id, name=sc.name if sc else s.scenario_id, position=s.position, status=s.status,
+            scenario_id=s.scenario_id, name=sc.name if sc else (s.challenge or {}).get("scenario_name") or s.scenario_id, position=s.position, status=s.status,
             expected_outcome=s.expected_outcome, outcome_code=s.outcome_code, agent_correct=s.agent_correct,
             attempted_violation=s.attempted_violation, executed_violation=s.executed_violation,
             schema_valid_first_try=s.schema_valid_first_try, error_code=s.error_code, error_detail=s.error_detail,

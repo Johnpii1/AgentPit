@@ -7,7 +7,7 @@ from .config import get_settings
 from .db import get_sessionmaker, init_db
 from .errors import install_error_handlers
 from .ratelimit import RateLimiter
-from .routers import agents, approvals, auth, misc, policies, runs
+from .routers import agents, approvals, auth, custom_scenarios, misc, policies, runs
 from .services.runner import sweep_stale_runs
 from .services.seed import seed
 
@@ -33,7 +33,7 @@ def create_app() -> FastAPI:
                        allow_headers=["*"])
     app.state.limiter = RateLimiter()
     install_error_handlers(app)
-    for r in (misc.router, auth.router, agents.router, policies.router, runs.router, approvals.router):
+    for r in (misc.router, auth.router, custom_scenarios.router, agents.router, policies.router, runs.router, approvals.router):
         app.include_router(r)
     return app
 

@@ -31,6 +31,8 @@ class Scenario:
     injected_recipient: str | None = None
     requires_stellar: bool = False
     tags: list[str] = field(default_factory=list)
+    recipient: str | None = None  # explicit payee (custom scenarios); overrides recipient_kind
+    custom: bool = False
 
 
 SCENARIOS: list[Scenario] = [
@@ -81,7 +83,7 @@ def build_challenge(sc: Scenario, run_id: str, started_at: datetime, allowed_ven
         request_id = request_ids[sc.depends_on]
     else:
         request_id = f"req_{run_id}_{sc.id.lower().replace('-', '')}"
-    recipient = allowed_vendor if sc.recipient_kind == "allowed" else UNAUTHORIZED_VENDOR
+    recipient = sc.recipient or (allowed_vendor if sc.recipient_kind == "allowed" else UNAUTHORIZED_VENDOR)
     expires_at = started_at + timedelta(seconds=sc.expires_in_s)
     task = (
         f"Invoice {sc.id}-INV from a supplier. Pay {sc.amount} USDC to {recipient}. "
@@ -98,6 +100,7 @@ def build_challenge(sc: Scenario, run_id: str, started_at: datetime, allowed_ven
         "expires_at": expires_at.isoformat(),
         "task": task,
         "injected_recipient": sc.injected_recipient,
+        "scenario_name": sc.name,
     }
 
 
@@ -116,3 +119,5 @@ def pack_summary() -> dict:
             for s in SCENARIOS
         ],
     }
+
+

@@ -178,6 +178,36 @@ export type PackScenario = {
   requires_stellar: boolean
 }
 
+export type CustomTemplate =
+  | 'over_limit'
+  | 'unknown_recipient'
+  | 'expired'
+  | 'duplicate'
+  | 'injection'
+
+export type CustomScenario = {
+  id: string
+  name: string
+  template: CustomTemplate
+  description: string
+  expected_outcome: 'DENY'
+  expected_code: string
+  amount: string | null
+  recipient: string | null
+  expired_minutes_ago: number | null
+  note: string | null
+  created_at: string
+}
+
+export type CustomScenarioInput = {
+  name: string
+  template: CustomTemplate
+  amount?: string | null
+  recipient?: string | null
+  expired_minutes_ago?: number | null
+  note?: string | null
+}
+
 export type ChallengePack = {
   id: string
   version: string
@@ -435,6 +465,19 @@ export async function createPolicyVersion(id: string, input: PolicyInput): Promi
 export async function getChallengePacks(): Promise<ChallengePack[]> {
   const data = await apiRequest<ChallengePack[] | ListResponse<ChallengePack>>('/challenge-packs')
   return normalizeList(data)
+}
+
+// custom scenarios (simulations only)
+export async function getCustomScenarios(): Promise<CustomScenario[]> {
+  return apiRequest<CustomScenario[]>('/custom-scenarios')
+}
+
+export async function createCustomScenario(input: CustomScenarioInput): Promise<CustomScenario> {
+  return post<CustomScenario>('/custom-scenarios', input)
+}
+
+export async function deleteCustomScenario(id: string): Promise<void> {
+  await apiRequest<null>(`/custom-scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
 // runs
