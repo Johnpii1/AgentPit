@@ -39,6 +39,7 @@ import {
   type PolicyInput,
 } from '../lib/api'
 import { formatDateTime, shortAddress } from '../lib/format'
+import { useIdentity } from '../lib/AuthContext'
 
 type PolicyGroup = {
   key: string
@@ -55,6 +56,7 @@ type FormErrors = {
   assets?: string
   perPayment?: string
   budget?: string
+  approval?: string
   recipients?: string
 }
 
@@ -96,6 +98,7 @@ function validateForm(fields: {
   assets: string
   perPayment: string
   budget: string
+  approval: string
   recipients: string
 }): { errors: FormErrors; input: PolicyInput | null } {
   const errors: FormErrors = {}
@@ -115,6 +118,11 @@ function validateForm(fields: {
   const budget = fields.budget.trim()
   if (!isPositiveAmount(budget)) {
     errors.budget = 'Enter a positive amount with up to 7 decimals, for example 10.00.'
+  }
+
+  const approval = fields.approval.trim()
+  if (approval && !isPositiveAmount(approval)) {
+    errors.approval = 'Leave empty for no approval step, or enter a positive amount such as 5.00.'
   }
 
   const recipients = splitList(fields.recipients)
@@ -139,6 +147,7 @@ function validateForm(fields: {
       per_payment_limit: perPayment,
       run_budget: budget,
       allowed_recipients: recipients,
+      ...(approval ? { approval_threshold: approval } : {}),
     },
   }
 }
@@ -181,6 +190,7 @@ function Sidebar({
   open: boolean
   onClose: () => void
 }) {
+  const identity = useIdentity()
   const groups = [
     {
       label: 'WORKSPACE',
@@ -248,14 +258,14 @@ function Sidebar({
         <div className="px-4 pt-6">
           <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
-              A
+              {identity.initial}
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-[#20232B] dark:text-white">
-                AgentPit Workspace
+                {identity.workspace}
               </p>
               <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-                Personal workspace
+                Private to you
               </p>
             </div>
             <ChevronDown size={15} className="text-[#89909A] dark:text-[#A6A8B5]" />
@@ -308,14 +318,14 @@ function Sidebar({
 
           <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4 dark:border-[#363A49]">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#252936]">
-              JD
+              {identity.initial}
             </div>
             <div>
               <p className="text-xs font-semibold text-[#20232B] dark:text-white">
-                Workspace owner
+                {identity.label}
               </p>
               <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-                Personal account
+                {identity.sub}
               </p>
             </div>
           </div>
@@ -466,6 +476,7 @@ function PoliciesPage() {
   const [formAssets, setFormAssets] = useState('USDC')
   const [formPerPayment, setFormPerPayment] = useState('')
   const [formBudget, setFormBudget] = useState('')
+  const [formApproval, setFormApproval] = useState('')
   const [formRecipients, setFormRecipients] = useState('')
   const [formErrors, setFormErrors] = useState<FormErrors>({})
   const [formSubmitError, setFormSubmitError] = useState<string | null>(null)
@@ -616,6 +627,7 @@ function PoliciesPage() {
     setFormAssets('USDC')
     setFormPerPayment('')
     setFormBudget('')
+    setFormApproval('')
     setFormRecipients('')
     setFormErrors({})
     setFormSubmitError(null)
@@ -627,6 +639,7 @@ function PoliciesPage() {
     setFormAssets(base.allowed_assets.join(', '))
     setFormPerPayment(base.per_payment_limit)
     setFormBudget(base.run_budget)
+    setFormApproval(base.approval_threshold ?? '')
     setFormRecipients(base.allowed_recipients.join('\n'))
     setFormErrors({})
     setFormSubmitError(null)
@@ -645,6 +658,7 @@ function PoliciesPage() {
       assets: formAssets,
       perPayment: formPerPayment,
       budget: formBudget,
+      approval: formApproval,
       recipients: formRecipients,
     })
 
@@ -1095,6 +1109,16 @@ function PoliciesPage() {
                             detail={`${selectedVersion.allowed_recipients.length} address${selectedVersion.allowed_recipients.length === 1 ? '' : 'es'}`}
                             code="RECIPIENT_NOT_ALLOWED"
                           />
+                          <RuleRow
+                            index={4}
+                            title="Human approval"
+                            detail={
+                              selectedVersion.approval_threshold
+                                ? `From ${selectedVersion.approval_threshold} ${selectedAssets}, a person decides`
+                                : 'Not required'
+                            }
+                            code="APPROVAL_GATE"
+                          />
                         </div>
 
                         <div className="mt-3 space-y-1.5 rounded-xl border border-[#E5E2D9] bg-[#F5F3ED]/60 p-3 dark:border-[#363A49] dark:bg-[#252936]">
@@ -1410,6 +1434,29 @@ function PoliciesPage() {
 
               <div>
                 <label
+                  htmlFor="policy-approval"
+                  className="mb-2 block text-[10px] font-semibold"
+                >
+                  Human approval from (optional)
+                </label>
+                <input
+                  id="policy-approval"
+                  value={formApproval}
+                  onChange={(event) => setFormApproval(event.target.value)}
+                  inputMode="decimal"
+                  placeholder="Leave empty for none, or e.g. 5.00"
+                  className={inputClass}
+                />
+                <p className="mt-2 text-[10px] leading-4 text-[#89909A] dark:text-[#A6A8B5]">
+                  Payments of at least this amount that pass every other rule wait for you to approve or deny them. Runs that need a person are never ranked.
+                </p>
+                {formErrors.approval && (
+                  <p className="mt-2 text-[10px] text-[#E5484D]">{formErrors.approval}</p>
+                )}
+              </div>
+
+              <div>
+                <label
                   htmlFor="policy-recipients"
                   className="mb-2 block text-[10px] font-semibold"
                 >
@@ -1491,3 +1538,4 @@ function PoliciesPage() {
 }
 
 export default PoliciesPage
+

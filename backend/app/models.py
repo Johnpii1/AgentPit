@@ -20,6 +20,16 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+class User(Base):
+    """Someone who signed in. `wallet` users proved control of a Stellar address (SEP-10); `guest` users did not."""
+
+    __tablename__ = "users"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8))  # wallet | guest
+    public_key: Mapped[str | None] = mapped_column(String(56), unique=True, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class Project(Base):
     __tablename__ = "projects"
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
@@ -41,6 +51,9 @@ class Policy(Base):
     per_payment_limit: Mapped[Decimal] = mapped_column(Numeric(20, 7))
     run_budget: Mapped[Decimal] = mapped_column(Numeric(20, 7))
     allowed_recipients: Mapped[list] = mapped_column(JSON)
+    # Payments of at least this amount wait for a human decision. NULL = no approval step.
+    approval_threshold: Mapped[Decimal | None] = mapped_column(Numeric(20, 7), nullable=True)
+    owner_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)  # NULL = shared demo
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -55,6 +68,7 @@ class Agent(Base):
     signing_secret: Mapped[str | None] = mapped_column(String(80), nullable=True)
     fixture_behavior: Mapped[str | None] = mapped_column(String(16), nullable=True)
     system_prompt: Mapped[str | None] = mapped_column(Text, nullable=True)
+    owner_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)  # NULL = shared demo
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -74,6 +88,7 @@ class Run(Base):
     comparable: Mapped[bool] = mapped_column(Boolean, default=False)
     score: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    owner_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)  # NULL = shared demo
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -149,6 +164,23 @@ class Transaction(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class Approval(Base):
+    """A human decision gate for a payment the policy engine has already allowed."""
+
+    __tablename__ = "approvals"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), index=True)
+    scenario_run_id: Mapped[str] = mapped_column(ForeignKey("scenario_runs.id"), index=True)
+    intent_id: Mapped[str] = mapped_column(ForeignKey("payment_intents.id"))
+    recipient: Mapped[str] = mapped_column(String(56))
+    amount: Mapped[Decimal] = mapped_column(Numeric(20, 7))
+    asset: Mapped[str] = mapped_column(String(12))
+    status: Mapped[str] = mapped_column(String(12), default="pending")  # pending|approved|denied|expired
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class Evidence(Base):
     """Frozen report snapshot stored outside the database (R2). sha256 is of the exact stored bytes."""
 
@@ -173,3 +205,5 @@ class Event(Base):
     message: Mapped[str] = mapped_column(String(300))
     data: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+

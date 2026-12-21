@@ -2,7 +2,7 @@
 import {
   Activity,
   Bot,
-  ChevronDown,
+  LogOut,
   FileCheck2,
   Fingerprint,
   SlidersHorizontal,
@@ -10,7 +10,8 @@ import {
   Zap,
   ShieldCheck,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../lib/AuthContext'
 import agentPitDarkLogo from '../../assets/images/agentpit.light.png'
 import agentPitLightLogo from '../../assets/images/agentpit.png'
 
@@ -23,6 +24,9 @@ function AppSidebar({
   open: boolean
   onClose: () => void
 }) {
+  const { user, signOut } = useAuth()
+  const navigate = useNavigate()
+  const who = user?.kind === 'wallet' && user.public_key ? `${user.public_key.slice(0, 4)}…${user.public_key.slice(-4)}` : 'Guest'
   const groups = [
     {
       label: 'WORKSPACE',
@@ -85,17 +89,16 @@ function AppSidebar({
         <div className="px-4 pt-6">
           <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
-              A
+              {user?.kind === 'wallet' ? 'W' : 'G'}
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-[#20232B] dark:text-white">
-                AgentPit Workspace
+                {user?.kind === 'wallet' ? 'Your workspace' : 'Guest workspace'}
               </p>
               <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-                Personal workspace
+                Private to you
               </p>
             </div>
-            <ChevronDown size={15} className="text-[#89909A] dark:text-[#A6A8B5]" />
           </div>
         </div>
 
@@ -146,16 +149,25 @@ function AppSidebar({
 
           <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4 dark:border-[#363A49]">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#252936]">
-              JD
+              {user?.kind === 'wallet' ? 'W' : 'G'}
             </div>
-            <div>
-              <p className="text-xs font-semibold text-[#20232B] dark:text-white">
-                Workspace owner
-              </p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-mono text-xs font-semibold text-[#20232B] dark:text-white">{who}</p>
               <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-                Personal account
+                {user?.kind === 'wallet' ? 'Wallet sign-in' : 'Guest session'}
               </p>
             </div>
+            <button
+              type="button"
+              aria-label="Sign out"
+              onClick={() => {
+                signOut()
+                navigate('/login')
+              }}
+              className="rounded-full p-2 text-[#686D78] hover:bg-white dark:text-[#C0C4D0] dark:hover:bg-[#1B1E28]"
+            >
+              <LogOut size={15} />
+            </button>
           </div>
         </div>
       </aside>
@@ -164,3 +176,4 @@ function AppSidebar({
 }
 
 export default AppSidebar
+

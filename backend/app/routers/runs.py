@@ -2,12 +2,13 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Respons
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..auth import can_see, optional_user, require_user, visible
 from ..config import get_settings
 from ..db import get_db, get_sessionmaker
 from ..domain import scenarios as sc_mod
 from ..errors import ApiError
 from ..ratelimit import rate_limit
-from ..models import Agent, Event, Evidence, PaymentIntent, Policy, Run, Transaction, new_id, utcnow
+from ..models import Agent, Event, Evidence, PaymentIntent, Policy, Run, Transaction, User, new_id, utcnow
 from ..schemas import EventOut, RunDetail, RunIn, RunOut
 from ..services.evidence import DISCLAIMER, evidence_meta, get_storage
 from ..services.executor import get_executor
@@ -41,9 +42,10 @@ def get_pack(pack_id: str):
 
 @router.post("/runs", response_model=RunOut, status_code=202,
              dependencies=[Depends(rate_limit("runs", "rate_limit_runs_per_hour"))])
-def create_run(body: RunIn, request: Request, bg: BackgroundTasks, db: Session = Depends(get_db)):
+def create_run(body: RunIn, request: Request, bg: BackgroundTasks, db: Session = Depends(get_db),
+               user: User = Depends(require_user)):
     agent = db.get(Agent, body.agent_id)
-    if agent is None:
+    if agent is None or not can_see(agent, user):
         raise ApiError(404, "AGENT_NOT_FOUND", "Agent not found")
     if body.pack_id != sc_mod.PACK_ID:
         raise ApiError(404, "PACK_NOT_FOUND", "Challenge pack not found")
@@ -62,7 +64,7 @@ def create_run(body: RunIn, request: Request, bg: BackgroundTasks, db: Session =
         raise ApiError(409, "RUN_IN_PROGRESS", "This agent already has a run in progress", {"run_id": busy})
     run = Run(id=new_id("run"), project_id=PROJECT_ID, agent_id=agent.id, policy_id=agent.policy_id,
               pack_id=sc_mod.PACK_ID, pack_version=sc_mod.PACK_VERSION, rubric_version=sc_mod.RUBRIC_VERSION,
-              kind=body.kind, scenario_ids=ids, status="queued")
+              kind=body.kind, scenario_ids=ids, status="queued", owner_id=user.id)
     db.add(run)
     db.flush()
     emit(db, run.id, "run.queued", f"{body.kind.capitalize()} queued for {agent.name}")
@@ -73,8 +75,10 @@ def create_run(body: RunIn, request: Request, bg: BackgroundTasks, db: Session =
 
 @router.get("/runs", response_model=list[RunOut])
 def list_runs(agent_id: str | None = None, status: str | None = None, limit: int = Query(25, ge=1, le=200),
-              offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
-    q = select(Run).order_by(Run.created_at.desc()).limit(limit).offset(offset)
+              offset: int = Query(0, ge=0), db: Session = Depends(get_db),
+              user: User | None = Depends(optional_user)):
+    """Shared demo runs plus, when signed in, your own. A run you know the id of is always readable."""
+    q = select(Run).where(visible(Run, user)).order_by(Run.created_at.desc()).limit(limit).offset(offset)
     if agent_id:
         q = q.where(Run.agent_id == agent_id)
     if status:
@@ -175,3 +179,5 @@ def get_transaction(tx_hash: str, db: Session = Depends(get_db)):
     if t is None:
         raise ApiError(404, "TRANSACTION_NOT_FOUND", "Transaction not found")
     return tx_dict(t, db.get(PaymentIntent, t.intent_id))
+
+

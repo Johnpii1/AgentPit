@@ -30,7 +30,7 @@ function FinalCTA() {
             </h2>
             <p className="mt-5 max-w-[520px] text-sm leading-7 text-white/60 sm:text-base">
               Register an agent, run the six scenarios on Stellar testnet and
-              get a scored, verifiable report. No wallet, no real funds.
+              get a scored, verifiable report. Sign in with Freighter or as a guest. No real funds.
             </p>
           </div>
 

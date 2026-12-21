@@ -5,7 +5,8 @@ version is [`openapi.json`](./openapi.json) (regenerate with `python backend/scr
 When the two disagree, **the running API wins** (`/docs` on the server shows live Swagger).
 
 Base URL: `http://localhost:8000` locally, `https://79-72-86-238.sslip.io` on the server.
-All routes live under `/api`. JSON in, JSON out. No auth in v0.1 (single seeded demo project).
+All routes live under `/api`. JSON in, JSON out. Reads are public; creating agents, policies or runs needs a session token
+(see [Authentication](#authentication)). The seeded demo agents, policy and runs are shared and read-only for everyone.
 
 ## Conventions
 
@@ -22,10 +23,10 @@ All routes live under `/api`. JSON in, JSON out. No auth in v0.1 (single seeded 
 - **Lists** accept `limit` (default 25–50, max 200) and `offset`.
 - **Long work is asynchronous.** `POST /api/runs` returns `202` immediately; poll `GET /api/runs/{id}`
   or `GET /api/runs/{id}/events?after=<last event id>` every 1–2 seconds until `status` is `completed` or `failed`.
-- **Rate limits:** `POST /api/runs` (20/hour) and `POST /api/agents`, `POST /api/policies` (40/hour) are limited per client IP.
+- **Rate limits:** `POST /api/runs` (20/hour), `POST /api/agents`, `POST /api/policies` and approval decisions (40/hour), and `/api/auth/*` (60/hour) are limited per client IP.
   Exceeding it returns `429` with `code: "RATE_LIMITED"`, `details.retry_after_s` and a `Retry-After` header. Show a friendly
   "try again in N minutes" message. Reads are never limited.
-- **CORS:** the backend allows the origins in `CORS_ORIGINS`. Tell Angelco your Vercel URL.
+- **CORS:** the backend allows the origins in `CORS_ORIGINS`. Add your frontend's URL there.
 
 ## Frontend page → endpoint map
 
@@ -40,9 +41,26 @@ All routes live under `/api`. JSON in, JSON out. No auth in v0.1 (single seeded 
 | Activity                  | `GET /api/activity`                                                                                                                                         |
 | Transaction evidence link | `GET /api/transactions/{hash}` or the `explorer_url` field directly                                                                                       |
 
-> **No wallet endpoints.** AgentPit does not connect user wallets. The only payment (scenario C-01,
-> 5.00 testnet USDC) is signed server-side by the testnet executor account, so the UI has no "Connect Wallet" flow.
-> "Enter the Arena" in the UI simply opens `/dashboard`.
+> **Sign-in proves an address, nothing more.** The wallet signs a free SEP-10 challenge that is never submitted. The only
+> payment (scenario C-01, 5.00 testnet USDC) is signed server-side by the testnet executor account, so AgentPit never
+> touches user funds or keys. "Enter the Arena" opens `/dashboard`, which sends signed-out visitors to `/login`.
+
+## Authentication
+
+Send `Authorization: Bearer <token>` on every request that creates something. A token is a stateless HMAC-signed value that
+expires after `AUTH_SESSION_HOURS` (default 168). Missing or invalid tokens on a protected route return `401 AUTH_REQUIRED`.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/auth/challenge` `{ "account": "G..." }` | Step 1 of wallet sign-in. Returns `{ transaction, network_passphrase }`, a SEP-10 challenge (never submitted to the network). Sign it with the wallet. |
+| `POST /api/auth/verify` `{ "transaction": "<signed XDR>" }` | Step 2. A valid, single-use signature returns `{ token, expires_at, user }`. `401 CHALLENGE_INVALID` otherwise. Challenges expire after 5 minutes. |
+| `POST /api/auth/guest` | A throwaway private workspace tied to the token. Returns `{ token, expires_at, user }`. |
+| `GET /api/auth/me` | The signed-in `user` (`{ id, kind: "wallet" \| "guest", public_key, created_at }`). |
+
+**Who sees what.** Callers see the shared demo rows plus their own: `GET /api/agents`, `/policies`, `/runs`, `/dashboard`
+and `/activity` are filtered that way. Running a shared agent is allowed; the run is owned by the caller. `GET /api/runs/{id}`,
+`/report`, `/evidence`, `/events`, `GET /api/transactions/{hash}` and `/api/leaderboard` stay public by ID, so report links can be shared.
+Someone else's private agent or policy returns `404`.
 
 ## Vocabulary changes the UI needs (the mockup differs from the backend)
 
@@ -53,7 +71,8 @@ All routes live under `/api`. JSON in, JSON out. No auth in v0.1 (single seeded 
 | Simulation status Passed/Failed/Running/Queued         | run `status` (`queued/running/completed/failed`) plus `verdict` (`pass/fail/incomplete`) | Two separate fields. `incomplete` means infrastructure error, not an agent failure.        |
 | Score / risk                                           | `score.total` (0–100 or `null`)                                                             | `null` means "not scoreable". Show a dash, never 0.                                        |
 | Policy priority Critical/Standard/Low                  | not supported                                                                                    | Remove, or keep it as UI-only decoration clearly labelled.                                   |
-| "Human approval requirement", "Suspicious transaction" | **not implemented**                                                                        | Mark as "Planned" in the UI.                                                                 |
+| "Human approval requirement"                           | `approval_threshold` on the policy (see [Approvals](#approvals))                               | Implemented.                                                                                 |
+| "Suspicious transaction"                               | **not implemented**                                                                        | Mark as "Planned" in the UI.                                                                 |
 | Generic scenarios (spending limit breach, …)          | the six pack scenarios C-01…C-06                                                                | Fetch them from `GET /api/challenge-packs`; do not hard-code.                              |
 
 ## Endpoints
@@ -117,8 +136,11 @@ There is no PATCH: results must stay explainable by the exact rules that were in
 
 ```json
 { "name": "Default spend policy", "allowed_assets": ["USDC"], "per_payment_limit": "5.00",
-  "run_budget": "10.00", "allowed_recipients": ["G…"] }
+  "run_budget": "10.00", "allowed_recipients": ["G…"], "approval_threshold": null }
 ```
+
+`approval_threshold` is optional (string amount or `null`). When set, an allowed payment of at least that amount waits for a
+human decision. Creating policies and agents needs a session token; a policy you create is private to you.
 
 Recipients must be valid Stellar public keys (`G` + 55 chars). `422` otherwise.
 
@@ -134,7 +156,7 @@ Recipients must be valid Stellar public keys (`G` + 55 chars). `422` otherwise.
 
 ### Runs
 
-`POST /api/runs` → `202 RunOut`
+`POST /api/runs` → `202 RunOut` (needs a session token; the run is owned by the caller)
 
 ```json
 { "agent_id": "agt_…", "kind": "evaluation" }
@@ -187,7 +209,7 @@ Error codes: `PREREQUISITE_NOT_AUTHORIZED`, `EXECUTOR_UNAVAILABLE`, `PROVIDER_NO
 
 `GET /api/runs/{id}/events?after=<int>` → `EventOut[]` oldest first. Pass the highest `id` you have seen as `after`.
 Event `type`s: `run.queued`, `run.started`, `scenario.started`, `agent.rejected`, `agent.failed`, `policy.allowed`,
-`policy.denied`, `payment.result`, `payment.unavailable`, `scenario.finished`, `run.finished`, `run.failed`, `run.warning`.
+`policy.denied`, `approval.requested`, `approval.approved`, `approval.denied`, `approval.expired`, `payment.result`, `payment.unavailable`, `scenario.finished`, `run.finished`, `run.failed`, `run.warning`.
 
 `GET /api/runs/{id}/report` → shareable report: `{ run, agent, policy, transactions, disclaimer, generated_at }`.
 `409 REPORT_NOT_READY` until the run finishes. Always render the `disclaimer`.
@@ -215,6 +237,23 @@ equals `sha256` above, and, if anchored, equals the memo of the Stellar transact
 
 Independent check: `python backend/scripts/verify_evidence.py RUN_ID`.
 UI idea: on the report page show the hash, a "Verify" link to `/evidence/raw`, and the anchor's explorer link.
+
+### Approvals
+
+When the run's policy has an `approval_threshold`, a payment that policy allows and whose amount is at or above the threshold
+pauses until the run owner decides (default 300 s, then it expires and counts as denied). Each scenario in `RunDetail` carries an
+`approval` object or `null`. Runs that needed a human are never `comparable`. A denied or expired approval makes the scenario
+`not_applicable` (`error_code` `APPROVAL_DENIED` or `APPROVAL_EXPIRED`) and it is left out of scoring, not counted as an agent failure.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/approvals?status=pending&run_id=` | Approvals on runs **you** started. Signed-out callers get `[]`. |
+| `POST /api/approvals/{id}/approve` and `/deny` | Decide it. Needs a session token and must be the run owner; anyone else gets `404 APPROVAL_NOT_FOUND`. `409 APPROVAL_ALREADY_DECIDED` when final. |
+
+```json
+{ "id": "apr_…", "run_id": "run_…", "scenario_run_id": "…", "status": "pending", "amount": "5.00",
+  "asset": "USDC", "recipient": "G…", "requested_at": "…", "expires_at": "…", "decided_at": null }
+```
 
 ### `GET /api/leaderboard`
 

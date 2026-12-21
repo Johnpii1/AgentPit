@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Link } from 'react-router-dom'
@@ -28,9 +29,9 @@ const questions = [
   {
     number: '04',
     category: 'WALLETS',
-    question: 'Do I need to connect a wallet?',
+    question: 'Do I need a wallet?',
     answer:
-      'No. AgentPit never asks for your keys and does not connect user wallets. Agents only propose a decision; the server signs the one testnet payment itself.',
+      'Not required. Sign in with the Freighter wallet to keep a private workspace on any device, or continue as a guest. Signing in only proves your address. AgentPit never sees your keys, and the server signs the one testnet payment itself.',
   },
   {
     number: '05',
@@ -226,3 +227,4 @@ function FAQ() {
 }
 
 export default FAQ
+

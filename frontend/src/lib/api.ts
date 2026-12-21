@@ -1,3 +1,5 @@
+import { clearSession, getSessionToken, type SessionUser } from './session'
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000')
   .replace(/\/+$/, '')
 
@@ -153,6 +155,7 @@ export type Policy = {
   per_payment_limit: string
   run_budget: string
   allowed_recipients: string[]
+  approval_threshold: string | null
   created_at: string
 }
 
@@ -162,6 +165,7 @@ export type PolicyInput = {
   per_payment_limit: string
   run_budget: string
   allowed_recipients: string[]
+  approval_threshold?: string
 }
 
 export type PackScenario = {
@@ -229,6 +233,22 @@ export type ScenarioRun = {
   agent_response: Record<string, unknown> | null
   decisions: Decision[]
   transaction: TransactionInfo | null
+  approval: Approval | null
+}
+
+export type ApprovalStatus = 'pending' | 'approved' | 'denied' | 'expired'
+
+export type Approval = {
+  id: string
+  run_id: string
+  scenario_run_id: string
+  status: ApprovalStatus
+  amount: string
+  asset: string
+  recipient: string
+  requested_at: string
+  expires_at: string
+  decided_at: string | null
 }
 
 export type RunDetail = RunSummary & { scenarios: ScenarioRun[] }
@@ -337,6 +357,7 @@ async function apiRequest<T>(
     headers: {
       Accept: 'application/json',
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(getSessionToken() ? { Authorization: `Bearer ${getSessionToken()}` } : {}),
       ...options.headers,
     },
   })
@@ -345,6 +366,7 @@ async function apiRequest<T>(
 
   if (!response.ok) {
     const error = data?.error
+    if (response.status === 401 && getSessionToken()) clearSession() // expired or invalid: sign in again
 
     throw new ApiError(response.status, {
       code: error?.code || 'REQUEST_FAILED',
@@ -418,6 +440,30 @@ export async function getChallengePacks(): Promise<ChallengePack[]> {
 // runs
 export async function createRun(input: RunInput): Promise<RunSummary> {
   return post<RunSummary>('/runs', input)
+}
+
+// approvals ---------------------------------------------------------------
+export async function getPendingApprovals(): Promise<Approval[]> {
+  return apiRequest<Approval[]>('/approvals?status=pending')
+}
+
+export async function decideApproval(id: string, action: 'approve' | 'deny'): Promise<Approval> {
+  return apiRequest<Approval>(`/approvals/${encodeURIComponent(id)}/${action}`, { method: 'POST' })
+}
+
+// auth --------------------------------------------------------------------
+type SessionResponse = { token: string; expires_at: number; user: SessionUser }
+
+export async function authChallenge(account: string) {
+  return post<{ transaction: string; network_passphrase: string }>('/auth/challenge', { account })
+}
+
+export async function authVerify(transaction: string): Promise<SessionResponse> {
+  return post<SessionResponse>('/auth/verify', { transaction })
+}
+
+export async function authGuest(): Promise<SessionResponse> {
+  return post<SessionResponse>('/auth/guest', {})
 }
 
 export async function getRuns(
@@ -503,3 +549,4 @@ export function pollRun(
     if (timer) clearTimeout(timer)
   }
 }
+

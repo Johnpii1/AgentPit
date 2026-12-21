@@ -1,3 +1,4 @@
+
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -22,6 +23,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { getHealth, type Health } from '../lib/api'
+import { useAuth } from '../lib/AuthContext'
 
 type SettingsSection =
   | 'general'
@@ -85,6 +87,7 @@ function writeSetting(key: string, value: string) {
 }
 
 function SettingsPage() {
+  const { user: authUser, signOut } = useAuth()
   const [activeSection, setActiveSection] =
     useState<SettingsSection>('general')
 
@@ -410,8 +413,8 @@ function SettingsPage() {
                 {activeSection === 'wallet' && (
                   <div className="space-y-8">
                     <SettingsGroup
-                      title="Wallet connection"
-                      description="Manage the wallet associated with your testing workspace."
+                      title="Sign-in"
+                      description="How you are signed in to this workspace."
                     >
                       <div className="flex flex-col justify-between gap-5 rounded-2xl border border-dashed border-[#C9C5BA] bg-white/60 p-5 dark:border-[#4A4E5D] dark:bg-[#252936] sm:flex-row sm:items-center">
                         <div className="flex items-center gap-4">
@@ -419,20 +422,29 @@ function SettingsPage() {
                             <Wallet size={22} />
                           </div>
 
-                          <div>
+                          <div className="min-w-0">
                             <p className="text-sm font-semibold text-[#171923] dark:text-white">
-                              No wallet connected
+                              {authUser?.kind === 'wallet' ? 'Wallet sign-in' : 'Guest session'}
                             </p>
 
-                            <p className="mt-1 text-[11px] text-[#454B58] dark:text-[#C0C4D0]">
-                              AgentPit does not connect user wallets. Payments are signed by a dedicated testnet account on the server.
+                            <p className="mt-1 break-all font-mono text-[11px] text-[#454B58] dark:text-[#C0C4D0]">
+                              {authUser?.public_key ?? 'This workspace lives in this browser only. Sign in with a wallet to keep it on any device.'}
                             </p>
                           </div>
                         </div>
 
                         <span className="rounded-full bg-[#ECEAE3] px-3 py-2 text-[10px] font-bold text-[#454B58] dark:bg-[#363A49] dark:text-[#D0D3DC]">
-                          NOT USED
+                          {authUser?.kind === 'wallet' ? 'VERIFIED' : 'GUEST'}
                         </span>
+                      </div>
+                      <div className="mt-4">
+                        <button
+                          type="button"
+                          onClick={signOut}
+                          className="rounded-full border border-[#C9C5BA] px-4 py-2 text-xs font-bold transition-colors hover:border-[#E5484D] hover:text-[#E5484D] dark:border-[#4A4E5D]"
+                        >
+                          Sign out
+                        </button>
                       </div>
 
                       <p className="mt-4 flex items-start gap-2 text-[10px] leading-5 text-[#454B58] dark:text-[#C0C4D0]">
@@ -440,9 +452,8 @@ function SettingsPage() {
                           size={14}
                           className="mt-0.5 shrink-0 text-[#6D56D2] dark:text-[#A18CFF]"
                         />
-                        Wallet connection and transaction authorization
-                        are separate steps. Connecting a wallet does not
-                        grant an agent permission to spend.
+                        Signing in only proves you own the address. It never grants an agent permission to spend:
+                        the single testnet payment is signed by a dedicated account on the server.
                       </p>
                     </SettingsGroup>
 
@@ -796,3 +807,4 @@ function ResourceLink({
 }
 
 export default SettingsPage
+

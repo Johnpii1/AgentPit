@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
@@ -35,6 +36,7 @@ import {
   type Agent,
   type DashboardData,
 } from '../lib/api'
+import { useIdentity } from '../lib/AuthContext'
 
 const navigation = [
   {
@@ -193,6 +195,7 @@ function Sidebar({
   open: boolean
   onClose: () => void
 }) {
+  const identity = useIdentity()
   const location = useLocation()
 
   return (
@@ -244,15 +247,15 @@ function Sidebar({
         <div className="px-4 pt-6">
           <div className="flex w-full items-center gap-3 rounded-xl border border-[#DDDAD1] bg-white/70 p-3 dark:border-[#363A49] dark:bg-[#1D202B]">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
-              A
+              {identity.initial}
             </div>
 
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-[#171923] dark:text-white">
-                AgentPit Workspace
+                {identity.workspace}
               </p>
               <p className="mt-1 text-[10px] text-[#626775] dark:text-[#C0C4D0]">
-                Personal workspace
+                Private to you
               </p>
             </div>
 
@@ -322,15 +325,15 @@ function Sidebar({
 
           <div className="mt-3 flex items-center gap-3 border-t border-[#DDDAD1] pt-4 dark:border-[#303442]">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#6D56D2]">
-              JD
+              {identity.initial}
             </div>
 
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-[#171923] dark:text-white">
-                Workspace owner
+                {identity.label}
               </p>
               <p className="mt-1 text-[10px] text-[#626775] dark:text-[#C0C4D0]">
-                Personal account
+                {identity.sub}
               </p>
             </div>
 
@@ -1516,3 +1519,4 @@ function DashboardPage() {
 }
 
 export default DashboardPage
+

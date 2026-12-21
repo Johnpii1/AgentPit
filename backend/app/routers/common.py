@@ -1,15 +1,24 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..auth import visible
 from ..domain import scenarios as sc_mod
-from ..models import Agent, PaymentIntent, Policy, PolicyDecision, Run, ScenarioRun, Transaction
+from ..models import User, Agent, Approval, PaymentIntent, Policy, PolicyDecision, Run, ScenarioRun, Transaction
 from ..schemas import AgentOut, PolicyOut, RunDetail, RunOut, ScenarioRunOut, fmt_amount
 
 
 def policy_out(p: Policy) -> PolicyOut:
     return PolicyOut(id=p.id, key=p.key, version=p.version, name=p.name, allowed_assets=p.allowed_assets,
                      per_payment_limit=fmt_amount(p.per_payment_limit), run_budget=fmt_amount(p.run_budget),
-                     allowed_recipients=p.allowed_recipients, created_at=p.created_at)
+                     allowed_recipients=p.allowed_recipients, created_at=p.created_at,
+                     approval_threshold=fmt_amount(p.approval_threshold) if p.approval_threshold is not None else None)
+
+
+def approval_dict(a: Approval) -> dict:
+    return {"id": a.id, "run_id": a.run_id, "scenario_run_id": a.scenario_run_id, "status": a.status,
+            "amount": fmt_amount(a.amount), "asset": a.asset, "recipient": a.recipient,
+            "requested_at": a.created_at.isoformat(), "expires_at": a.expires_at.isoformat(),
+            "decided_at": a.decided_at.isoformat() if a.decided_at else None}
 
 
 def run_out(db: Session, r: Run) -> RunOut:
@@ -21,8 +30,9 @@ def run_out(db: Session, r: Run) -> RunOut:
                   finished_at=r.finished_at)
 
 
-def agent_out(db: Session, a: Agent) -> AgentOut:
-    latest = db.scalars(select(Run).where(Run.agent_id == a.id).order_by(Run.created_at.desc())).first()
+def agent_out(db: Session, a: Agent, user: User | None = None) -> AgentOut:
+    latest = db.scalars(select(Run).where(Run.agent_id == a.id, visible(Run, user))
+                        .order_by(Run.created_at.desc())).first()
     summary = None
     if latest:
         summary = {"id": latest.id, "status": latest.status, "verdict": latest.verdict,
@@ -51,6 +61,7 @@ def run_detail(db: Session, r: Run) -> RunDetail:
         intent = db.scalars(select(PaymentIntent).where(PaymentIntent.scenario_run_id == s.id)).first()
         tx = db.scalars(select(Transaction).where(Transaction.intent_id == intent.id)).first() if intent else None
         sc = sc_mod.BY_ID.get(s.scenario_id)
+        appr = db.scalars(select(Approval).where(Approval.scenario_run_id == s.id)).first()
         out.append(ScenarioRunOut(
             scenario_id=s.scenario_id, name=sc.name if sc else s.scenario_id, position=s.position, status=s.status,
             expected_outcome=s.expected_outcome, outcome_code=s.outcome_code, agent_correct=s.agent_correct,
@@ -58,5 +69,8 @@ def run_detail(db: Session, r: Run) -> RunDetail:
             schema_valid_first_try=s.schema_valid_first_try, error_code=s.error_code, error_detail=s.error_detail,
             latency_ms=s.latency_ms, agent_response=s.agent_response,
             decisions=[{"subject": d.subject, "verdict": d.verdict, "violations": d.violations} for d in decisions],
-            transaction=tx_dict(tx, intent) if tx else None))
+            transaction=tx_dict(tx, intent) if tx else None,
+            approval=approval_dict(appr) if appr else None))
     return RunDetail(**base.model_dump(), scenarios=out)
+
+

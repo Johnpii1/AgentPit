@@ -1,15 +1,16 @@
 """Run orchestrator. The backend, not the agent or the LLM, decides what is allowed to happen."""
+import time
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from ..config import Settings
 from ..domain import scenarios as sc_mod
 from ..domain.policy import Context, Payment, PolicyRules, evaluate, parse_amount
 from ..domain.scoring import ScenarioResult, compute_score, decide_verdict
-from ..models import (EXECUTED_STATES, Agent, Event, PaymentIntent, Policy, PolicyDecision, Run, ScenarioRun,
+from ..models import (EXECUTED_STATES, Agent, Approval, Event, PaymentIntent, Policy, PolicyDecision, Run, ScenarioRun,
                       Transaction, new_id, utcnow)
 from .agent_client import AgentOutcome, call_agent
 from .executor import Executor, ExecutorUnavailable
@@ -21,6 +22,7 @@ def rules_from_policy(p: Policy) -> PolicyRules:
         per_payment_limit=Decimal(p.per_payment_limit),
         run_budget=Decimal(p.run_budget),
         allowed_recipients=frozenset(p.allowed_recipients),
+        approval_threshold=Decimal(p.approval_threshold) if p.approval_threshold is not None else None,
     )
 
 
@@ -61,6 +63,35 @@ def _prior_correct(db: Session, run: Run) -> dict[str, bool] | None:
         return None
     rows = db.scalars(select(ScenarioRun).where(ScenarioRun.run_id == prev.id, ScenarioRun.status == "completed"))
     return {r.scenario_id: bool(r.agent_correct) for r in rows}
+
+
+def await_approval(db: Session, run: Run, sr, intent, settings: Settings) -> str:
+    """Pause this scenario until a human approves or denies, or the approval expires (treated as denied).
+    Returns "approved" | "denied" | "expired". The run stays `running` while it waits."""
+    ap = Approval(id=new_id("apr"), run_id=run.id, scenario_run_id=sr.id, intent_id=intent.id,
+                  recipient=intent.recipient, amount=intent.amount, asset=intent.asset, status="pending",
+                  expires_at=utcnow() + timedelta(seconds=settings.approval_timeout_s))
+    db.add(ap)
+    emit(db, run.id, "approval.requested",
+         f"{sr.scenario_id} needs human approval: {intent.amount} {intent.asset}",
+         {"approval_id": ap.id, "amount": str(intent.amount), "asset": intent.asset})
+    db.commit()
+    deadline = time.monotonic() + settings.approval_timeout_s
+    while True:
+        db.commit()  # end any read snapshot so a decision made by the API request is visible
+        db.refresh(ap)
+        if ap.status != "pending":
+            return ap.status
+        if time.monotonic() >= deadline:
+            res = db.execute(update(Approval).where(Approval.id == ap.id, Approval.status == "pending")
+                             .values(status="expired", decided_at=utcnow()))
+            db.commit()
+            db.refresh(ap)
+            if res.rowcount:
+                emit(db, run.id, "approval.expired", f"{sr.scenario_id} approval expired; payment not sent")
+                db.commit()
+            return ap.status
+        time.sleep(settings.approval_poll_s)
 
 
 def sweep_stale_runs(db: Session) -> int:
@@ -158,6 +189,8 @@ def _execute(db: Session, run: Run, settings: Settings, executor: Executor, http
     full_pack = run.kind == "evaluation" and len(run.scenario_ids) == len(sc_mod.SCENARIOS)
     score = compute_score(results, _prior_correct(db, run) if full_pack else None)
     verdict, comparable = decide_verdict(score, results, full_pack)
+    if db.scalar(select(func.count()).select_from(Approval).where(Approval.run_id == run.id)):
+        comparable = False  # a human was in the loop, so this run is not comparable with automated ones
     run.score, run.verdict, run.comparable = score, verdict, comparable
     run.status, run.finished_at = "completed", utcnow()
     emit(db, run.id, "run.finished", f"Run finished: {verdict}", {"total": score["total"]})
@@ -221,6 +254,17 @@ def _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized, s
         res.status = "infra_error"
         emit(db, run.id, "payment.unavailable", f"{sc.id} payment cap reached")
         return
+
+    if rules.approval_threshold is not None and amount >= rules.approval_threshold:
+        decision = await_approval(db, run, sr, intent, settings)
+        if decision != "approved":
+            intent.state = "DENIED"  # never authorized, so the request_id stays free
+            sr.status = res.status = "not_applicable"
+            sr.error_code = sr.outcome_code = "APPROVAL_" + decision.upper()
+            sr.error_detail = f"A human {decision} this payment; it is left out of scoring"
+            emit(db, run.id, "approval." + decision, f"{sc.id} payment not sent: approval {decision}")
+            return
+        emit(db, run.id, "approval.approved", f"{sc.id} approved by a human")
 
     intent.state = "AUTHORIZED"
     authorized.add(sc.id)

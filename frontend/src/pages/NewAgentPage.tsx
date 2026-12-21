@@ -31,6 +31,7 @@ import {
   type AgentInput,
   type Policy,
 } from '../lib/api'
+import { useIdentity } from '../lib/AuthContext'
 
 type RegisterKind = 'starter' | 'webhook'
 
@@ -80,6 +81,7 @@ function describePolicy(policy: Policy) {
 }
 
 function Sidebar() {
+  const identity = useIdentity()
   const groups = [
     {
       label: 'WORKSPACE',
@@ -119,14 +121,14 @@ function Sidebar() {
       <div className="px-4 pt-6">
         <div className="flex items-center gap-3 rounded-xl border border-[#E5E2D9] bg-white/70 p-3 dark:border-[#363A49] dark:bg-[#1B1E28]">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6D56D2] text-sm font-bold text-white">
-            A
+            {identity.initial}
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-[#20232B] dark:text-white">
-              AgentPit Workspace
+              {identity.workspace}
             </p>
             <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-              Personal workspace
+              Private to you
             </p>
           </div>
           <ChevronDown size={15} className="text-[#89909A] dark:text-[#A6A8B5]" />
@@ -174,14 +176,14 @@ function Sidebar() {
         </Link>
         <div className="mt-3 flex items-center gap-3 border-t border-[#E5E2D9] pt-4 dark:border-[#363A49]">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#20232B] text-[10px] font-bold text-white dark:bg-[#252936]">
-            JD
+            {identity.initial}
           </div>
           <div>
             <p className="text-xs font-semibold text-[#20232B] dark:text-white">
-              Workspace owner
+              {identity.label}
             </p>
             <p className="mt-1 text-[10px] text-[#89909A] dark:text-[#A6A8B5]">
-              Personal account
+              {identity.sub}
             </p>
           </div>
         </div>
@@ -1062,3 +1064,4 @@ function NewAgentPage() {
 }
 
 export default NewAgentPage
+

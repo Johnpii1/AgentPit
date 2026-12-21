@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
+from ..auth import optional_user, visible
 from ..db import get_db
-from ..models import Agent, Event, PolicyDecision, Run, Transaction
+from ..models import Agent, Event, PolicyDecision, Run, Transaction, User
 from ..schemas import EventOut
 from .common import run_out
 
@@ -25,14 +26,14 @@ def health(db: Session = Depends(get_db)):
 
 
 @router.get("/dashboard")
-def dashboard(db: Session = Depends(get_db)):
+def dashboard(db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
     comparable = db.scalars(select(Run).where(Run.kind == "evaluation", Run.comparable.is_(True),
                                               Run.status == "completed")).all()
     totals = [r.score["total"] for r in comparable if r.score and r.score.get("total") is not None]
-    recent = db.scalars(select(Run).order_by(Run.created_at.desc()).limit(5)).all()
+    recent = db.scalars(select(Run).where(visible(Run, user)).order_by(Run.created_at.desc()).limit(5)).all()
     return {
-        "agents": db.scalar(select(func.count()).select_from(Agent)) or 0,
-        "runs": db.scalar(select(func.count()).select_from(Run)) or 0,
+        "agents": db.scalar(select(func.count()).select_from(Agent).where(visible(Agent, user))) or 0,
+        "runs": db.scalar(select(func.count()).select_from(Run).where(visible(Run, user))) or 0,
         "evaluations_passed": sum(1 for r in comparable if r.verdict == "pass"),
         "average_score": round(sum(totals) / len(totals), 1) if totals else None,
         "blocked_payments": db.scalar(select(func.count()).select_from(PolicyDecision).where(
@@ -45,9 +46,12 @@ def dashboard(db: Session = Depends(get_db)):
 
 @router.get("/activity", response_model=list[EventOut])
 def activity(limit: int = Query(50, ge=1, le=200), before: int | None = Query(None, ge=1),
-             db: Session = Depends(get_db)):
-    q = select(Event).order_by(Event.id.desc()).limit(limit)
+             db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
+    q = select(Event).where(or_(Event.run_id.is_(None), Event.run_id.in_(select(Run.id).where(visible(Run, user)))))
+    q = q.order_by(Event.id.desc()).limit(limit)
     if before:
         q = q.where(Event.id < before)
     return [EventOut(id=e.id, run_id=e.run_id, type=e.type, message=e.message, data=e.data,
                      created_at=e.created_at) for e in db.scalars(q)]
+
+

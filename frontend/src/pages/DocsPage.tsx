@@ -287,7 +287,7 @@ function DocsPage() {
               <li>A tamper-evident report: stored, hashed, and anchored on-chain.</li>
             </ul>
             <Callout>
-              Everything runs on <strong>Stellar testnet</strong>. Testnet tokens have no real value. There is no mainnet support, and you never connect a wallet or share keys.
+              Everything runs on <strong>Stellar testnet</strong>. Testnet tokens have no real value. There is no mainnet support, and AgentPit never holds your keys or spends your funds.
             </Callout>
           </Section>
 
@@ -586,7 +586,8 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
 
           <Section id="security" title="Security model">
             <ul className="list-disc space-y-2 pl-5">
-              <li><strong>No wallet connection.</strong> AgentPit never asks for your keys. The server signs the single testnet payment from a dedicated throwaway account.</li>
+              <li><strong>Sign-in proves an address, nothing more.</strong> With Freighter you sign a free SEP-10 challenge that is never sent to the network. AgentPit never sees your keys and cannot move your funds. The server signs the single testnet payment from a dedicated throwaway account.</li>
+              <li><strong>Private workspaces.</strong> Agents, policies and runs you create are visible only to you. The seeded demo agents and the leaderboard are shared. Report links stay readable by anyone who has the link. Only the person who started a run can approve its payments.</li>
               <li><strong>The model never holds keys.</strong> Agents only propose. The executor signs.</li>
               <li><strong>Deterministic enforcement.</strong> The policy engine is plain code. Prompt injection can change what an agent says, not what the engine allows.</li>
               <li><strong>Webhook protection.</strong> URLs must be https and public (SSRF guard, no redirects). Requests are signed with HMAC-SHA256 so you can verify the sender.</li>
@@ -647,6 +648,7 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
               rows={[
                 [<Code key="1">VALIDATION_ERROR</Code>, '422. Details list each invalid field.'],
                 [<Code key="2">RUN_IN_PROGRESS</Code>, '409. The agent already has a queued or running run.'],
+                [<Code key="10">AUTH_REQUIRED</Code>, '401. Creating agents, policies or runs needs a signed-in session (Authorization: Bearer).'],
                 [<Code key="3">RATE_LIMITED</Code>, '429. Try again after retry_after_s.'],
                 [<Code key="4">REPORT_NOT_READY</Code>, '409. The run has not finished.'],
                 [<Code key="5">EVIDENCE_NOT_FOUND</Code>, '404. No evidence stored for that run.'],
@@ -666,12 +668,12 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
                 ['Starter LLM agent, signed webhook agents, reference fixtures', 'Implemented, live'],
                 ['Real Stellar testnet payment for C-01', 'Implemented, live'],
                 ['Evidence in R2 with SHA-256 anchored on Stellar', 'Implemented, live'],
-                ['User wallet connection', 'Not provided, by design'],
+                ['Sign-in: Freighter wallet (SEP-10) or guest', 'Implemented'],
                 ['Human-approval policy, "suspicious transaction" scenario', 'Planned'],
                 ['x402 and on-chain defense-in-depth comparison', 'Not implemented, not claimed'],
                 ['Mainnet', 'Not supported'],
                 ['Background reconciler for UNKNOWN payments, Alembic migrations', 'Not done'],
-                ['Accounts and per-user projects', 'Not in v0.1 (one demo project, no auth)'],
+                ['Per-user private workspaces', 'Implemented. The seeded demo workspace is shared and read-only.'],
               ]}
             />
             <p>

@@ -34,10 +34,14 @@ class PolicyIn(BaseModel):
     per_payment_limit: str = Field(pattern=AMOUNT_PATTERN)
     run_budget: str = Field(pattern=AMOUNT_PATTERN)
     allowed_recipients: list[str] = Field(min_length=1, max_length=50)
+    approval_threshold: str | None = Field(default=None, pattern=AMOUNT_PATTERN,
+                                           description="Payments of at least this amount need a human decision.")
 
-    @field_validator("per_payment_limit", "run_budget")
+    @field_validator("per_payment_limit", "run_budget", "approval_threshold")
     @classmethod
-    def _positive(cls, v: str) -> str:
+    def _positive(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
         if parse_amount(v) is None:
             raise ValueError("must be a positive amount")
         return v
@@ -60,6 +64,7 @@ class PolicyOut(BaseModel):
     per_payment_limit: str
     run_budget: str
     allowed_recipients: list[str]
+    approval_threshold: str | None = None
     created_at: datetime
 
 
@@ -123,6 +128,7 @@ class ScenarioRunOut(BaseModel):
     agent_response: dict | None
     decisions: list[DecisionOut]
     transaction: dict | None
+    approval: dict | None = None
 
 
 class RunOut(BaseModel):
@@ -156,3 +162,5 @@ class EventOut(BaseModel):
     message: str
     data: dict | None
     created_at: datetime
+
+

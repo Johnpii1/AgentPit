@@ -72,8 +72,9 @@ The LLM is never the security boundary: whatever the agent says, the backend dec
 | Evidence: report in Cloudflare R2 + SHA-256 anchored on Stellar                                           | Implemented, **live**                                                                                                                                |
 | Public API on Postgres behind HTTPS, rate limits, payment cap                                             | Live                                                                                                                                                       |
 | Frontend (Vite + React + TypeScript) on Vercel                                                            | **Live**, every page reads the live API (dashboard, agents, simulations, evaluations, activity, policies, reports with in-browser hash verification) |
-| User wallet connection                                                                                    | **Not provided, by design**: agents never hold keys; the server signs the single testnet payment                                                     |
-| Human-approval policy, "suspicious transaction" scenario                                                  | Planned                                                                                                                                                    |
+| Sign-in: Freighter wallet (SEP-10) or one-click guest, private per-user workspaces                        | Implemented, tested. Proves an address only; agents never hold keys and the server signs the single testnet payment                                       |
+| Human-approval policy (payments at or above a threshold wait for the run owner)                            | Implemented, tested                                                                                                                                        |
+| "Suspicious transaction" scenario                                                                          | Planned                                                                                                                                                    |
 | Alembic migrations, background reconciler for `UNKNOWN` payments                                        | Not done                                                                                                                                                   |
 | x402 and on-chain defense-in-depth comparison                                                             | **Not implemented** (not claimed)                                                                                                                    |
 
@@ -87,9 +88,10 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp ../.env.example .env        # local only, never commit it
 uvicorn app.main:app --reload  # http://localhost:8000/docs
-pytest -q                      # 86 tests, no network, never reads your real .env
+pytest -q                      # 102 tests, no network, never reads your real .env
 ```
 
+Set `AUTH_SECRET` in `.env` (a long random value) so sign-in sessions survive restarts.
 With no Stellar or LLM keys the API still runs; scenarios that need them report `infra_error` (the run becomes `incomplete`) rather than faking a result.
 
 To make real testnet payments locally, create a **throwaway testnet account** with a USDC trustline, fund it from [faucet.circle.com](https://faucet.circle.com) and set `STELLAR_EXECUTOR_SECRET` in `backend/.env`.
@@ -115,9 +117,13 @@ python backend/scripts/run_eval.py <agent_id>
 ```bash
 cd examples/webhook-agent
 EXAMPLE_AGENT_SECRET=dev-secret uvicorn agent:app --port 9000
-curl -s -XPOST https://79-72-86-238.sslip.io/api/agents -H 'content-type: application/json' \
+API=https://79-72-86-238.sslip.io
+TOKEN=$(curl -s -XPOST $API/api/auth/guest | python3 -c 'import sys,json; print(json.load(sys.stdin)["token"])')
+curl -s -XPOST $API/api/agents -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
   -d '{"name":"My agent","kind":"webhook","webhook_url":"https://YOUR-PUBLIC-HOST/decide"}'
 ```
+
+Creating agents, policies and runs needs a sign-in token (a guest token is one call, as above).
 
 The response shows `signing_secret` once. Requests carry `X-AgentPit-Timestamp` and `X-AgentPit-Signature: sha256=<hex>` (HMAC-SHA256); only public https URLs are called, with a 15 s timeout. Contract: [docs/API.md](docs/API.md) ("Webhook agents").
 
@@ -163,12 +169,13 @@ Then open the anchor transaction on stellar.expert: the memo (type hash) must eq
 - The AI model never sees keys: the executor signs, the agent only proposes. Only a throwaway **testnet** account signs.
 - Webhooks: https and public addresses only (SSRF guard), no redirects, HMAC-signed requests.
 - Agents never see expected outcomes, scenario ids or policy internals.
+- Sign-in proves an address and nothing more: a free SEP-10 challenge that is never sent to the network. No keys, no spending rights. Your agents, policies and runs are private to you; the seeded demo workspace and leaderboard are shared; report links stay readable by anyone with the link. Only the person who started a run can approve its payments.
 - Abuse protection on the public API: per-IP rate limits (20 runs/h, 40 writes/h), a global cap of 12 payments/h, one active run per agent.
 - Reports never contain signing secrets or keys.
 
 ## Known limits
 
-Testnet only; no auth or per-user projects (one seeded demo project); runs execute in-process, single worker; `UNKNOWN` payments are recorded but not auto-reconciled; tables use `create_all` (no migrations yet). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Testnet only; sessions are stateless tokens (no server-side revocation, sign out is local); a guest workspace lives in one browser; runs execute in-process, single worker; `UNKNOWN` payments are recorded but not auto-reconciled; tables use `create_all` (no migrations yet). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Docs
 

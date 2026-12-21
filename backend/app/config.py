@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     rate_limit_writes_per_hour: int = 40    # POST /api/agents and /api/policies, per client IP (0 = off)
     max_payments_per_hour: int = 12         # global cap on payments the executor will send
 
+    # --- Human approval (policy.approval_threshold) ---
+    approval_timeout_s: float = 300.0  # an undecided approval expires and counts as denied
+    approval_poll_s: float = 1.0
+
+    # --- Sign-in (wallet via SEP-10, or guest) ---
+    auth_secret: str = ""  # signs session tokens and derives the SEP-10 server key; empty = random per process
+    auth_session_hours: int = 168
+    auth_domain: str = "agentpit"  # home / web-auth domain named inside the SEP-10 challenge
+    rate_limit_auth_per_hour: int = 60  # challenge / verify / guest, per client IP (0 = off)
+
     # --- Webhook agents -----------------------------------------------------
     webhook_timeout_s: float = 15.0
     allow_private_webhooks: bool = False  # tests / local dev only
@@ -59,3 +69,5 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+

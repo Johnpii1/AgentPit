@@ -39,7 +39,7 @@ def _reset_caches():
 def make_client(tmp_path, monkeypatch):
     clients = []
 
-    def _make(executor=None, **env):
+    def _make(executor=None, login=True, **env):
         monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/t{len(clients)}.db")
         monkeypatch.setenv("ALLOW_PRIVATE_WEBHOOKS", "true")
         for k, v in env.items():
@@ -53,6 +53,8 @@ def make_client(tmp_path, monkeypatch):
         c = TestClient(app)
         c.__enter__()
         clients.append(c)
+        if login:  # most tests act as a signed-in guest; pass login=False to act as a stranger
+            c.headers["Authorization"] = "Bearer " + c.post("/api/auth/guest").json()["token"]
         return c
 
     yield _make
@@ -64,3 +66,5 @@ def make_client(tmp_path, monkeypatch):
 @pytest.fixture
 def client(make_client):
     return make_client(FakeExecutor())
+
+

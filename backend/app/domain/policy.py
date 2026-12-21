@@ -26,6 +26,7 @@ class PolicyRules:
     per_payment_limit: Decimal
     run_budget: Decimal
     allowed_recipients: frozenset[str]
+    approval_threshold: Decimal | None = None  # not a violation: a gate the runner applies after ALLOW
 
 
 @dataclass(frozen=True)
