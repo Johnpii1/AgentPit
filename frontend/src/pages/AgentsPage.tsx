@@ -38,6 +38,7 @@ import {
   type RunStatus,
   type RunVerdict,
 } from '../lib/api'
+import SignOutButton from '../components/SignOutButton'
 import { useIdentity } from '../lib/AuthContext'
 
 type AgentState = 'Passed' | 'Failed' | 'Incomplete' | 'Running' | 'Not tested'
@@ -396,6 +397,7 @@ function Sidebar({
                 {identity.sub}
               </p>
             </div>
+            <SignOutButton />
           </div>
         </div>
       </aside>

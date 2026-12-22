@@ -31,6 +31,7 @@ import {
   type AgentInput,
   type Policy,
 } from '../lib/api'
+import SignOutButton from '../components/SignOutButton'
 import { useIdentity } from '../lib/AuthContext'
 
 type RegisterKind = 'starter' | 'webhook'
@@ -186,6 +187,7 @@ function Sidebar() {
               {identity.sub}
             </p>
           </div>
+          <SignOutButton />
         </div>
       </div>
     </aside>

@@ -38,6 +38,7 @@ import {
   type DashboardData,
 } from '../lib/api'
 
+import SignOutButton from '../components/SignOutButton'
 import { useIdentity } from '../lib/AuthContext'
 
 // ============================================================
@@ -413,6 +414,7 @@ function Sidebar({
                 {identity.sub}
               </p>
             </div>
+            <SignOutButton />
           </div>
         </div>
       </aside>

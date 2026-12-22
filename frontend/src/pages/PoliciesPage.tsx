@@ -39,6 +39,7 @@ import {
   type PolicyInput,
 } from '../lib/api'
 import { formatDateTime, shortAddress } from '../lib/format'
+import SignOutButton from '../components/SignOutButton'
 import { useIdentity } from '../lib/AuthContext'
 
 type PolicyGroup = {
@@ -328,6 +329,7 @@ function Sidebar({
                 {identity.sub}
               </p>
             </div>
+            <SignOutButton />
           </div>
         </div>
       </aside>
