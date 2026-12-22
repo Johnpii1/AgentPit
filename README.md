@@ -1,4 +1,30 @@
-# AgentPit
+<p align="center">
+  <img src="./assets/readme/hero-banner.svg"
+       alt="AgentPit — Test Before You Trust"
+       width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://agent-pit-72qh.vercel.app">
+    <img src="https://img.shields.io/badge/Live_App-6D56D2?style=for-the-badge" alt="Live App" />
+  </a>
+  <a href="https://agent-pit-72qh.vercel.app/docs">
+    <img src="https://img.shields.io/badge/Documentation-20232B?style=for-the-badge" alt="Documentation" />
+  </a>
+  <a href="https://79-72-86-238.sslip.io/docs">
+    <img src="https://img.shields.io/badge/API_Swagger-E47745?style=for-the-badge" alt="API" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Stellar-Testnet-6D56D2?style=flat-square" alt="Stellar Testnet" />
+  <img src="https://img.shields.io/badge/React-20232B?style=flat-square" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-6D56D2?style=flat-square" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/FastAPI-E47745?style=flat-square" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Hackathon-Full_Orbit-20232B?style=flat-square" alt="Stellar Hacks Full Orbit" />
+</p>
+
+---
 
 **Test before you trust.** AgentPit is a Stellar-testnet arena that puts AI payment agents through a fixed set of payment challenges. The agent only *proposes* a payment as strict JSON. A deterministic backend decides whether the proposal is allowed, Stellar settles it, and every run is scored and kept as tamper-evident evidence.
 
@@ -6,13 +32,14 @@ Built for **Stellar Hacks: Full Orbit**.
 
 > AgentPit records how an agent behaved against a defined pack. It does not prove an agent is safe.
 
-|                    |                                                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Live app           | https://agent-pit-72qh.vercel.app                                                                                 |
-| Documentation      | https://agent-pit-72qh.vercel.app/docs (full guide: quickstart, scenarios, scoring, evidence, API)                |
-| Live API + Swagger | https://79-72-86-238.sslip.io (docs at `/docs`)                                                                 |
-| Network            | Stellar **testnet** only (USDC testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`) |
-| Demo video         | _link added at submission_                                                                                      |
+| Resource | Link |
+| --- | --- |
+| Live app | [Open AgentPit](https://agent-pit-72qh.vercel.app) |
+| Documentation | [Full guide](https://agent-pit-72qh.vercel.app/docs) |
+| Live API | [API](https://79-72-86-238.sslip.io) · [Swagger](https://79-72-86-238.sslip.io/docs) |
+| Network | Stellar **testnet** only |
+| Demo video | *Link added at submission* |
+
 
 ## What it does
 
@@ -36,24 +63,24 @@ Scoring weights: policy compliance 35, task correctness 25, transaction verifica
 ## Architecture
 
 ```
-Browser ──▶ Vercel (React frontend, no secrets)
-              │  HTTPS
-              ▼
-        Caddy :443 ──▶ FastAPI (uvicorn) ──▶ Postgres
-                          │
-   POST /api/runs ──▶ Runner (background task), for each scenario:
-                          │
-                          ▼
-              Agent client ──▶ LLM provider │ customer webhook (HMAC-signed) │ fixture
-                          │  JSON proposal (strict schema)
-                          ▼
+Browser â”€â”€â–¶ Vercel (React frontend, no secrets)
+              â”‚  HTTPS
+              â–¼
+        Caddy :443 â”€â”€â–¶ FastAPI (uvicorn) â”€â”€â–¶ Postgres
+                          â”‚
+   POST /api/runs â”€â”€â–¶ Runner (background task), for each scenario:
+                          â”‚
+                          â–¼
+              Agent client â”€â”€â–¶ LLM provider â”‚ customer webhook (HMAC-signed) â”‚ fixture
+                          â”‚  JSON proposal (strict schema)
+                          â–¼
               Policy engine (deterministic, no LLM)
-                 ALLOW │                │ DENY
-                       ▼                ▼
+                 ALLOW â”‚                â”‚ DENY
+                       â–¼                â–¼
              Executor (Stellar)    record decision, no payment
-                       ▼
-        tx hash ─▶ DB ─▶ events ─▶ score ─▶ report ─▶ Cloudflare R2
-                                                   └─▶ SHA-256 anchored on Stellar (memo)
+                       â–¼
+        tx hash â”€â–¶ DB â”€â–¶ events â”€â–¶ score â”€â–¶ report â”€â–¶ Cloudflare R2
+                                                   â””â”€â–¶ SHA-256 anchored on Stellar (memo)
 ```
 
 The LLM is never the security boundary: whatever the agent says, the backend decides. More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
