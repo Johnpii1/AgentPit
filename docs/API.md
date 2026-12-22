@@ -154,6 +154,11 @@ Recipients must be valid Stellar public keys (`G` + 55 chars). `422` otherwise.
     "expected_outcome": "ALLOW", "expected_code": null, "depends_on": null, "requires_stellar": true } ] }
 ```
 
+`x402_scenarios` (X-01 to X-03) lists simulation-only scenarios whose payment goes over x402 instead of a classic payment. List their ids in
+`scenario_ids` of a `simulation` like any other; they are ignored by evaluations. X-01 pays 0.10 USDC from a separate buyer wallet when the policy
+allows it; X-02 (20 USDC) and X-03 (unallowlisted payee) are blocked before anything is signed. If the server has no x402 keys, X-01 ends as an
+infrastructure error (`EXECUTOR_UNAVAILABLE`), never as an agent failure.
+
 ### Runs
 
 `POST /api/runs` → `202 RunOut` (needs a session token; the run is owned by the caller)

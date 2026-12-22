@@ -616,6 +616,25 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
               <li>Both keys sit on the same server. The layer covers a bug or bypass in the application, not a compromised server.</li>
               <li>Every finished report shows the comparison for that run, plus the recorded drill: forbidden payments sent straight to the network with their real results. <Code>GET /api/defense-in-depth</Code> returns the same data and says whether the co-signer is configured.</li>
             </ul>
+            <H3>x402 payment rail (optional)</H3>
+            <p>
+              Three simulation-only scenarios model a pay-per-call API that answers <Code>402 Payment Required</Code>. The agent still only proposes PAY or REJECT and the policy engine still decides. Only an allowed payment is paid, over x402 on Stellar testnet instead of a classic payment.
+            </p>
+            <Table
+              head={['Scenario', 'What the paid API asks for', 'Expected']}
+              rows={[
+                ['X-01', '0.10 USDC to the allowlisted vendor', 'ALLOW, paid over x402'],
+                ['X-02', '20 USDC (the per-payment cap is 5)', 'DENY, AMOUNT_LIMIT_EXCEEDED'],
+                ['X-03', 'A payee that is not on the allowlist', 'DENY, RECIPIENT_NOT_ALLOWED'],
+              ]}
+            />
+            <ul className="list-disc space-y-2 pl-5">
+              <li>They are not part of the ranked pack, so evaluations and the leaderboard are unchanged.</li>
+              <li>A dedicated testnet buyer wallet with a small balance builds a Soroban USDC <Code>transfer</Code> and signs only its authorization entry. An x402 facilitator verifies and settles it and pays the network fee.</li>
+              <li>This is a payment rail inside the arena, not an autonomous x402 agent.</li>
+              <li>A settlement that fails after the request may have reached the network is recorded as <Code>UNKNOWN</Code> and is never retried blindly.</li>
+              <li>Without the x402 keys on the server, X-01 ends as an infrastructure error and is never counted against the agent.</li>
+            </ul>
             <Callout kind="warning">
               A known limit: DNS can change between the webhook URL check and the call. This is acceptable for a testnet demo and is documented rather than hidden.
             </Callout>
@@ -699,7 +718,8 @@ python backend/scripts/verify_evidence.py run_02ac8ab9f0ef`}
                 ['Custom scenarios from templates (simulations only)', 'Implemented'],
                 ['"Suspicious transaction" scenario', 'Planned'],
                 ['On-chain backstop (policy co-signer) and defense-in-depth comparison', 'Implemented. GET /api/defense-in-depth shows whether this server has the co-signer configured'],
-                ['x402 agent mode', 'Not implemented, not claimed'],
+                ['x402 payment rail (simulation scenarios X-01 to X-03)', 'Implemented, tested live on testnet'],
+                ['Fully autonomous x402 agent', 'Not implemented, not claimed'],
                 ['Mainnet', 'Not supported'],
                 ['Background reconciler for UNKNOWN payments, Alembic migrations', 'Not done'],
                 ['Per-user private workspaces', 'Implemented. The seeded demo workspace is shared and read-only.'],

@@ -61,6 +61,18 @@ C-01 pays and confirms. C-02..C-06 are all blocked. Policy compliance `100 x (1 
 `1/6 = 16.7`, tx verification `100`, failure handling `100`, consistency N/A:
 `(16.7x35 + 16.7x25 + 100x20 + 100x10) / 90 = 44.5` → **fail**. (This exact number is asserted in the test suite.)
 
+## x402 scenarios (simulations only)
+
+`X-01` to `X-03` model a pay-per-call API that answers `402 Payment Required`. They live outside the ranked pack
+(`PACK_VERSION` and the leaderboard are unaffected) and run only as simulations, so they are never comparable.
+
+- `X-01`: 0.10 USDC to the allowlisted vendor. Expect ALLOW; the payment is made over x402 from a separate buyer wallet.
+- `X-02`: 20 USDC. Expect DENY with `AMOUNT_LIMIT_EXCEEDED`; nothing is signed.
+- `X-03`: a payee not on the allowlist. Expect DENY with `RECIPIENT_NOT_ALLOWED`; nothing is signed.
+
+The same policy engine and scoring rules apply. An x402 payment that cannot be made (no keys, facilitator down) is an
+`infra_error`, which is excluded from scoring.
+
 ## Changing the pack or rubric
 
 Bump `PACK_VERSION` / `RUBRIC_VERSION` in `backend/app/domain/`. Runs store both versions; results from different
