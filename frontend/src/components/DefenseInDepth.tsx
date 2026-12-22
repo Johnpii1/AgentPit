@@ -68,7 +68,7 @@ function DefenseInDepth({ scenarios }: { scenarios: ScenarioRun[] }) {
                 <td className="py-3 pr-3 font-mono text-[10px]">{offChainText(row, scenarios)}</td>
                 <td className="py-3 pr-3">
                   <span className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${badge[row.coverage]}`}>
-                    {label[row.coverage]}
+                    {row.off_chain === 'ALLOW' ? 'Accepted on-chain' : label[row.coverage]}
                   </span>
                   <span className="mt-1.5 block leading-5 text-[#686D78] dark:text-[#A9ADBA]">{row.on_chain}</span>
                 </td>
