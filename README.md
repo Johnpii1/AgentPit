@@ -41,6 +41,18 @@ Built for **Stellar Hacks: Full Orbit**.
 | Demo video | *Link added at submission* |
 
 
+## Product preview
+
+<p align="center">
+  <a href="https://agent-pit-72qh.vercel.app/">
+    <img src="./assets/readme/hero-preview.png" alt="AgentPit live application preview" width="100%" />
+  </a>
+</p>
+
+<p align="center"><em>Click the preview to explore AgentPit.</em></p>
+
+---
+
 ## What it does
 
 1. You register an agent: the built-in **LLM starter agent**, your own agent behind a **signed webhook**, or a clearly labelled **reference fixture** (`compliant`, `naive`, `injectable`).
