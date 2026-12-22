@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10Z" fill="#686D78"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="620" rx="22" fill="#F5F3ED"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="40" y="45" font-size="14" font-weight="bold" letter-spacing="3" fill="#6D56D2">AGENTPIT / VERIFIABLE EVIDENCE</text>
+    <text x="40" y="88" font-size="32" font-weight="bold" fill="#20232B">From evaluation to verifiable evidence</text>
+    <text x="40" y="120" font-size="17" fill="#686D78">Off-chain report storage. On-chain hash anchoring.</text>
+
+    <rect x="40" y="160" width="270" height="125" rx="16" fill="#FFFFFF" stroke="#D7D2E3" stroke-width="2"/>
+    <text x="175" y="195" text-anchor="middle" font-size="15" font-weight="bold" fill="#6D56D2">01 / FREEZE</text>
+    <text x="175" y="228" text-anchor="middle" font-size="23" font-weight="bold" fill="#20232B">Run Report</text>
+    <text x="175" y="255" text-anchor="middle" font-size="15" fill="#686D78">Results and evaluation</text>
+
+    <rect x="365" y="160" width="270" height="125" rx="16" fill="#EEE9FF" stroke="#6D56D2" stroke-width="2"/>
+    <text x="500" y="195" text-anchor="middle" font-size="15" font-weight="bold" fill="#5B45BD">02 / HASH</text>
+    <text x="500" y="228" text-anchor="middle" font-size="23" font-weight="bold" fill="#20232B">SHA-256</text>
+    <text x="500" y="255" text-anchor="middle" font-size="15" fill="#686D78">Report fingerprint</text>
+
+    <rect x="690" y="160" width="270" height="125" rx="16" fill="#20232B"/>
+    <text x="825" y="195" text-anchor="middle" font-size="15" font-weight="bold" fill="#B7A8FF">03 / ANCHOR</text>
+    <text x="825" y="228" text-anchor="middle" font-size="23" font-weight="bold" fill="#FFFFFF">Stellar Testnet</text>
+    <text x="825" y="255" text-anchor="middle" font-size="15" fill="#D6D0FF">Hash in transaction memo</text>
+
+    <g stroke="#686D78" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M310 222 H358"/>
+      <path d="M635 222 H683"/>
+      <path d="M175 285 V335"/>
+    </g>
+
+    <rect x="40" y="342" width="270" height="105" rx="16" fill="#FFFFFF" stroke="#D7D2E3" stroke-width="2"/>
+    <text x="175" y="382" text-anchor="middle" font-size="22" font-weight="bold" fill="#20232B">Cloudflare R2</text>
+    <text x="175" y="412" text-anchor="middle" font-size="15" fill="#686D78">Frozen report storage</text>
+
+    <g stroke="#686D78" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M175 447 V480 H380 V505"/>
+      <path d="M825 285 V480 H620 V505"/>
+    </g>
+
+    <rect x="330" y="350" width="340" height="75" rx="12" fill="#FFF0E6" stroke="#E47745" stroke-width="2"/>
+    <text x="500" y="380" text-anchor="middle" font-size="17" font-weight="bold" fill="#B34D24">Independent verification</text>
+    <text x="500" y="404" text-anchor="middle" font-size="14" fill="#686D78">Recompute and compare hashes</text>
+
+    <rect x="280" y="510" width="440" height="75" rx="16" fill="#6D56D2"/>
+    <text x="500" y="542" text-anchor="middle" font-size="23" font-weight="bold" fill="#FFFFFF">Evidence Verification</text>
+    <text x="500" y="566" text-anchor="middle" font-size="15" fill="#FFFFFF">Matching hashes confirm report integrity</text>
+  </g>
+</svg>

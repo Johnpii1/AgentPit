@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10Z" fill="#686D78"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="560" rx="22" fill="#F5F3ED"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="40" y="45" font-size="14" font-weight="bold" letter-spacing="3" fill="#6D56D2">AGENTPIT / PAYMENT FLOW</text>
+    <text x="40" y="85" font-size="30" font-weight="bold" fill="#20232B">Every payment faces a policy decision</text>
+
+    <rect x="40" y="135" width="250" height="105" rx="16" fill="#FFFFFF" stroke="#D7D2E3" stroke-width="2"/>
+    <text x="165" y="175" text-anchor="middle" font-size="22" font-weight="bold" fill="#20232B">AI Agent</text>
+    <text x="165" y="205" text-anchor="middle" font-size="16" fill="#686D78">Proposes payment</text>
+
+    <rect x="365" y="135" width="270" height="105" rx="16" fill="#6D56D2"/>
+    <text x="500" y="175" text-anchor="middle" font-size="22" font-weight="bold" fill="#FFFFFF">Policy Engine</text>
+    <text x="500" y="205" text-anchor="middle" font-size="16" fill="#FFFFFF">Validates strict JSON</text>
+
+    <g fill="none" stroke="#686D78" stroke-width="2.5" marker-end="url(#arrow)">
+      <path d="M290 187 H358"/>
+      <path d="M440 240 V278 H245 V308"/>
+      <path d="M560 240 V278 H755 V308"/>
+    </g>
+
+    <rect x="95" y="315" width="300" height="90" rx="16" fill="#FFF0E6" stroke="#E47745" stroke-width="2"/>
+    <text x="245" y="350" text-anchor="middle" font-size="23" font-weight="bold" fill="#B34D24">DENY</text>
+    <text x="245" y="379" text-anchor="middle" font-size="16" fill="#686D78">No payment executed</text>
+
+    <rect x="605" y="315" width="300" height="90" rx="16" fill="#EEE9FF" stroke="#6D56D2" stroke-width="2"/>
+    <text x="755" y="350" text-anchor="middle" font-size="23" font-weight="bold" fill="#5B45BD">ALLOW</text>
+    <text x="755" y="379" text-anchor="middle" font-size="16" fill="#686D78">Eligible for execution</text>
+
+    <path d="M755 405 V435" fill="none" stroke="#686D78" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+    <rect x="605" y="440" width="300" height="75" rx="16" fill="#20232B"/>
+    <text x="755" y="470" text-anchor="middle" font-size="20" font-weight="bold" fill="#FFFFFF">Stellar Testnet</text>
+    <text x="755" y="495" text-anchor="middle" font-size="15" fill="#C7BFFF">USDC settlement</text>
+
+    <text x="245" y="445" text-anchor="middle" font-size="16" font-weight="bold" fill="#20232B">Decision recorded</text>
+    <text x="245" y="472" text-anchor="middle" font-size="14" fill="#686D78">Included in evaluation</text>
+  </g>
+</svg>

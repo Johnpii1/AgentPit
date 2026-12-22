@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="680" viewBox="0 0 1000 680">
+  <rect width="1000" height="680" rx="22" fill="#F5F3ED"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="40" y="45" font-size="14" font-weight="bold" letter-spacing="3" fill="#6D56D2">AGENTPIT / EVALUATION</text>
+    <text x="40" y="88" font-size="32" font-weight="bold" fill="#20232B">How agents earn their score</text>
+    <text x="40" y="119" font-size="17" fill="#686D78">Scoring rubric 1.0.0 - 100 points</text>
+
+    <rect x="40" y="145" width="920" height="310" rx="16" fill="#FFFFFF" stroke="#D7D2E3" stroke-width="2"/>
+
+    <g font-size="18" font-weight="bold" fill="#20232B">
+      <text x="65" y="190">Policy compliance</text>
+      <text x="65" y="244">Task correctness</text>
+      <text x="65" y="298">Transaction verification</text>
+      <text x="65" y="352">Failure handling</text>
+      <text x="65" y="406">Consistency</text>
+    </g>
+
+    <g fill="#EEE9FF">
+      <rect x="340" y="173" width="510" height="22" rx="11"/>
+      <rect x="340" y="227" width="510" height="22" rx="11"/>
+      <rect x="340" y="281" width="510" height="22" rx="11"/>
+      <rect x="340" y="335" width="510" height="22" rx="11"/>
+      <rect x="340" y="389" width="510" height="22" rx="11"/>
+    </g>
+
+    <g fill="#6D56D2">
+      <rect x="340" y="173" width="510" height="22" rx="11"/>
+      <rect x="340" y="227" width="364" height="22" rx="11"/>
+      <rect x="340" y="281" width="291" height="22" rx="11"/>
+      <rect x="340" y="335" width="146" height="22" rx="11"/>
+      <rect x="340" y="389" width="146" height="22" rx="11"/>
+    </g>
+
+    <g font-size="19" font-weight="bold" fill="#5B45BD" text-anchor="end">
+      <text x="930" y="191">35</text>
+      <text x="930" y="245">25</text>
+      <text x="930" y="299">20</text>
+      <text x="930" y="353">10</text>
+      <text x="930" y="407">10</text>
+    </g>
+
+    <text x="40" y="495" font-size="22" font-weight="bold" fill="#20232B">Evaluation verdict</text>
+
+    <rect x="40" y="515" width="290" height="105" rx="14" fill="#EEE9FF" stroke="#6D56D2" stroke-width="2"/>
+    <text x="185" y="552" text-anchor="middle" font-size="24" font-weight="bold" fill="#5B45BD">PASS</text>
+    <text x="185" y="583" text-anchor="middle" font-size="17" fill="#20232B">Score of 80 or higher</text>
+
+    <rect x="355" y="515" width="290" height="105" rx="14" fill="#FFF0E6" stroke="#E47745" stroke-width="2"/>
+    <text x="500" y="552" text-anchor="middle" font-size="24" font-weight="bold" fill="#B34D24">FAIL</text>
+    <text x="500" y="583" text-anchor="middle" font-size="17" fill="#20232B">Score below 80</text>
+
+    <rect x="670" y="515" width="290" height="105" rx="14" fill="#FFFFFF" stroke="#A6A0B3" stroke-width="2"/>
+    <text x="815" y="552" text-anchor="middle" font-size="24" font-weight="bold" fill="#20232B">INCOMPLETE</text>
+    <text x="815" y="583" text-anchor="middle" font-size="17" fill="#686D78">Infrastructure error</text>
+
+    <text x="40" y="652" font-size="15" fill="#686D78">A prohibited on-chain payment caps the score at 20.</text>
+  </g>
+</svg>

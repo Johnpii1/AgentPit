@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8Z" fill="#77718d"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="660" rx="22" fill="#F5F3ED"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="40" y="48" font-size="14" font-weight="bold" letter-spacing="3" fill="#6D56D2">AGENTPIT / SYSTEM ARCHITECTURE</text>
+    <text x="40" y="88" font-size="30" font-weight="bold" fill="#20232B">From proposal to verifiable evidence</text>
+
+    <g fill="#FFFFFF" stroke="#D7D2E3" stroke-width="2">
+      <rect x="40" y="125" width="260" height="88" rx="14"/>
+      <rect x="370" y="125" width="260" height="88" rx="14"/>
+      <rect x="700" y="125" width="260" height="88" rx="14"/>
+    </g>
+
+    <g text-anchor="middle">
+      <g font-size="21" font-weight="bold" fill="#20232B">
+        <text x="170" y="160">AI Agent</text>
+        <text x="500" y="160">JSON Proposal</text>
+        <text x="830" y="160">Policy Engine</text>
+      </g>
+      <g font-size="15" fill="#686D78">
+        <text x="170" y="187">Proposes payment</text>
+        <text x="500" y="187">Structured response</text>
+        <text x="830" y="187">Deterministic decision</text>
+      </g>
+    </g>
+
+    <g stroke="#77718d" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M300 169 H365"/>
+      <path d="M630 169 H695"/>
+      <path d="M830 213 V250 H280 V286"/>
+      <path d="M830 250 V286"/>
+    </g>
+
+    <rect x="150" y="290" width="260" height="92" rx="14" fill="#FFF2E9" stroke="#E47745" stroke-width="2"/>
+    <rect x="700" y="290" width="260" height="92" rx="14" fill="#EEE9FF" stroke="#6D56D2" stroke-width="2"/>
+
+    <g text-anchor="middle">
+      <text x="280" y="326" font-size="22" font-weight="bold" fill="#B34D24">DENY</text>
+      <text x="280" y="354" font-size="15" fill="#686D78">No payment executed</text>
+      <text x="830" y="326" font-size="22" font-weight="bold" fill="#5B45BD">ALLOW</text>
+      <text x="830" y="354" font-size="15" fill="#686D78">Eligible for settlement</text>
+    </g>
+
+    <path d="M830 382 V420" stroke="#77718d" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+    <rect x="700" y="425" width="260" height="75" rx="14" fill="#20232B"/>
+    <text x="830" y="456" text-anchor="middle" font-size="21" font-weight="bold" fill="#FFFFFF">Stellar Testnet</text>
+    <text x="830" y="479" text-anchor="middle" font-size="14" fill="#C7BFFF">USDC settlement</text>
+
+    <g stroke="#77718d" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M280 382 V462 H465 V533"/>
+      <path d="M830 500 V518 H650 V533"/>
+    </g>
+
+    <rect x="300" y="538" width="420" height="90" rx="14" fill="#6D56D2"/>
+    <text x="510" y="573" text-anchor="middle" font-size="23" font-weight="bold" fill="#FFFFFF">Scored Evaluation Report</text>
+    <text x="510" y="600" text-anchor="middle" font-size="15" fill="#FFFFFF">R2 evidence + SHA-256 anchor on Stellar</text>
+  </g>
+</svg>
