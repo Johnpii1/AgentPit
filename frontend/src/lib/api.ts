@@ -248,6 +248,8 @@ export type ChallengePack = {
   name: string
   description: string
   scenarios: PackScenario[]
+  /** Simulation-only scenarios paid over x402; never part of an evaluation. */
+  x402_scenarios?: PackScenario[]
 }
 
 export type Violation = { code: string; message: string }

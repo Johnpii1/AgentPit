@@ -34,6 +34,16 @@ class Settings(BaseSettings):
     # configured on-chain so the network rejects a payment that lacks it. Empty = single-signature account.
     stellar_policy_signer_secret: str = ""
     stellar_explorer_base: str = "https://stellar.expert/explorer/testnet/tx/"
+    # --- x402 payment rail (optional; off until a buyer key and facilitator key are set) ---
+    # A separate, small-balance testnet wallet pays x402 requests: its balance is the blast radius.
+    # The runner uses it only after the policy engine allowed the payment.
+    x402_buyer_secret: str = ""
+    x402_facilitator_url: str = "https://channels.openzeppelin.com/x402/testnet"
+    x402_facilitator_api_key: str = ""
+    x402_rpc_url: str = "https://soroban-testnet.stellar.org"
+    x402_network: str = "stellar:testnet"
+    x402_max_timeout_s: int = 60  # how long the signed authorization stays valid
+    x402_http_timeout_s: float = 45.0
     # Default allowlisted vendor used by the seeded policy and scenario C-01.
     # Replace with a funded testnet account that holds a USDC trustline.
     allowed_vendor: str = "GC5Z7E42LSEHSLSMTUWGOPMDO2HBGDIVKDGVGB23S7ASMBKT6OKB3D3H"

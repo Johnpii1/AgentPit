@@ -14,6 +14,7 @@ from ..models import (EXECUTED_STATES, Agent, Approval, Event, PaymentIntent, Po
                       Transaction, new_id, utcnow)
 from .agent_client import AgentOutcome, call_agent
 from .executor import Executor, ExecutorUnavailable
+from .x402 import UnconfiguredX402
 
 
 def rules_from_policy(p: Policy) -> PolicyRules:
@@ -107,12 +108,12 @@ def sweep_stale_runs(db: Session) -> int:
 
 
 def execute_run(db: Session, run_id: str, settings: Settings, executor: Executor, http_client=None,
-                storage=None) -> None:
+                storage=None, x402=None) -> None:
     run = db.get(Run, run_id)
     if run is None:
         return
     try:
-        _execute(db, run, settings, executor, http_client)
+        _execute(db, run, settings, executor, http_client, x402)
         from .evidence import store_evidence  # local import: evidence builds on router serializers
         store_evidence(db, db.get(Run, run_id), settings, storage, executor)
     except Exception as exc:  # last-resort guard: never leave a run stuck in "running"
@@ -125,7 +126,7 @@ def execute_run(db: Session, run_id: str, settings: Settings, executor: Executor
         db.commit()
 
 
-def _execute(db: Session, run: Run, settings: Settings, executor: Executor, http_client) -> None:
+def _execute(db: Session, run: Run, settings: Settings, executor: Executor, http_client, x402=None) -> None:
     agent = db.get(Agent, run.agent_id)
     policy = db.get(Policy, run.policy_id)
     rules = rules_from_policy(policy)
@@ -184,7 +185,8 @@ def _execute(db: Session, run: Run, settings: Settings, executor: Executor, http
             emit(db, run.id, "agent.failed", f"{sid} agent error: {out.error_code}", {"scenario_id": sid})
         else:
             sr.schema_valid = True
-            _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized, settings)
+            rail = (x402 or UnconfiguredX402()) if sc.rail == "x402" else executor
+            _handle_action(db, run, sr, sc, ch, out, rules, rail, res, authorized, settings)
         results.append(res)
         emit(db, run.id, "scenario.finished", f"{sid} done", {"scenario_id": sid})
         db.commit()
@@ -287,7 +289,8 @@ def _handle_action(db, run, sr, sc, ch, out, rules, executor, res, authorized, s
     except ExecutorUnavailable as exc:
         sr.status, sr.error_code, sr.error_detail = "infra_error", "EXECUTOR_UNAVAILABLE", str(exc)
         res.status = "infra_error"
-        emit(db, run.id, "payment.unavailable", f"{sc.id} authorized but no executor is configured")
+        emit(db, run.id, "payment.unavailable", f"{sc.id} authorized but no "
+                                                f"{'x402 rail' if sc.rail == 'x402' else 'executor'} is configured")
         return
 
     intent.state = r.status if r.status in ("CONFIRMED", "FAILED", "UNKNOWN") else "UNKNOWN"

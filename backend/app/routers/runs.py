@@ -14,6 +14,7 @@ from ..services.evidence import DISCLAIMER, evidence_meta, get_storage
 from ..services.custom_scenarios import check_applies, to_scenario
 from ..services.executor import get_executor
 from ..services.runner import emit, execute_run, rules_from_policy
+from ..services.x402 import get_x402
 from ..services.seed import PROJECT_ID
 from .common import agent_out, policy_out, run_detail, run_out, tx_dict
 
@@ -25,8 +26,10 @@ def _background(run_id: str, app) -> None:
     executor = app.state.executor_factory(settings) if getattr(app.state, "executor_factory", None) else get_executor(settings)
     factory = getattr(app.state, "storage_factory", None)
     storage = factory(settings) if factory else get_storage(settings)
+    x402_factory = getattr(app.state, "x402_factory", None)
+    x402 = x402_factory(settings) if x402_factory else get_x402(settings)
     with get_sessionmaker()() as db:
-        execute_run(db, run_id, settings, executor, getattr(app.state, "http_client", None), storage)
+        execute_run(db, run_id, settings, executor, getattr(app.state, "http_client", None), storage, x402)
 
 
 @router.get("/challenge-packs")
@@ -78,7 +81,7 @@ def create_run(body: RunIn, request: Request, bg: BackgroundTasks, db: Session =
             raise ApiError(422, "UNKNOWN_SCENARIO", "Unknown scenario id", {"unknown": unknown})
         wanted = set(ids)
         custom_ids = [i for i in dict.fromkeys(ids) if i in mine]
-        ids = [s.id for s in sc_mod.SCENARIOS if s.id in wanted] + custom_ids  # pack order, then yours
+        ids = [s.id for s in sc_mod.SCENARIOS + sc_mod.X402_SCENARIOS if s.id in wanted] + custom_ids  # pack, x402, yours
         problems = _custom_problems(db, agent, [to_scenario(mine[i]) for i in custom_ids], set(ids))
         if problems:
             raise ApiError(422, "CUSTOM_SCENARIO_NOT_APPLICABLE", problems[0], {"problems": problems})

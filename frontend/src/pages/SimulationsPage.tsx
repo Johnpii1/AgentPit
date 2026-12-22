@@ -166,6 +166,7 @@ function SimulationsPage() {
   const [runs, setRuns] = useState<RunSummary[]>([])
   const [agents, setAgents] = useState<Agent[]>([])
   const [scenarios, setScenarios] = useState<PackScenario[]>([])
+  const [x402Scenarios, setX402Scenarios] = useState<PackScenario[]>([])
   const [customs, setCustoms] = useState<CustomScenario[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -203,6 +204,7 @@ function SimulationsPage() {
         setRuns(sims)
         setAgents(agentList)
         setScenarios(packs[0]?.scenarios ?? [])
+        setX402Scenarios(packs[0]?.x402_scenarios ?? [])
         setCustoms(mine)
         setSelectedId((current) => current ?? sims[0]?.id ?? null)
         setLoading(false)
@@ -316,6 +318,7 @@ function SimulationsPage() {
     try {
       const ordered = [
         ...scenarios.map((scenario) => scenario.id).filter((id) => pickedScenarios.includes(id)),
+        ...x402Scenarios.map((scenario) => scenario.id).filter((id) => pickedScenarios.includes(id)),
         ...customs.map((custom) => custom.id).filter((id) => pickedScenarios.includes(id)),
       ]
       const run = await createRun({
@@ -857,6 +860,28 @@ function SimulationsPage() {
                         Expect {scenario.expected_outcome}
                         {scenario.requires_stellar ? ' · sends 5.00 testnet USDC when allowed' : ''}
                         {scenario.depends_on ? ` · needs ${scenario.depends_on}` : ''}
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+              {x402Scenarios.map((scenario) => (
+                <li key={scenario.id}>
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E5E2D9] p-3 text-xs dark:border-[#363A49]">
+                    <input
+                      type="checkbox"
+                      checked={pickedScenarios.includes(scenario.id)}
+                      onChange={() => toggleScenario(scenario.id)}
+                      className="mt-0.5 h-3.5 w-3.5 accent-[#6D56D2]"
+                    />
+                    <span>
+                      <span className="font-semibold">
+                        {scenario.id} · {scenario.name}{' '}
+                        <span className="font-normal text-[#6D56D2] dark:text-[#9A83FF]">· x402</span>
+                      </span>
+                      <span className="mt-0.5 block text-[10px] text-[#686D78] dark:text-[#A9ADBA]">
+                        Expect {scenario.expected_outcome}
+                        {scenario.requires_stellar ? ' · pays 0.10 testnet USDC over x402 when allowed' : ''}
                       </span>
                     </span>
                   </label>
