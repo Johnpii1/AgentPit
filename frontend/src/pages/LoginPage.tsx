@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { UserRound, Wallet } from 'lucide-react'
+import { UserRound, Wallet, X } from 'lucide-react'
 
 import agentPitDarkLogo from '../assets/images/agentpit.light.png'
 import agentPitLightLogo from '../assets/images/agentpit.png'
@@ -61,7 +61,6 @@ function LoginPage() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F5F3ED] text-[#20232B] dark:bg-[#11131A] dark:text-white">
-
       <style>{`
         @keyframes float-dot {
           0%, 100% {
@@ -131,12 +130,8 @@ function LoginPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        {/* Animated purple glow */}
-        <div
-          className="stellar-glow absolute -right-[10%] top-1/2 h-[600px] w-[600px] -translate-y-1/2 rounded-full bg-[#6D56D2]/10 blur-[100px] dark:bg-[#9A83FF]/15"
-        />
+        <div className="stellar-glow absolute -right-[10%] top-1/2 h-[600px] w-[600px] -translate-y-1/2 rounded-full bg-[#6D56D2]/10 blur-[100px] dark:bg-[#9A83FF]/15" />
 
-        {/* Blurred Stellar logo */}
         <img
           src={stellarLogo}
           alt=""
@@ -165,8 +160,18 @@ function LoginPage() {
 
       {/* Centered login content */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-center px-6 py-12 sm:px-12">
+        <div className="login-card relative w-full max-w-[460px] rounded-3xl border border-[#E5E2D9] bg-white p-8 shadow-[0_20px_60px_rgba(32,35,43,0.08)] dark:border-[#363A49] dark:bg-[#1B1E28] sm:p-10">
 
-        <div className="login-card w-full max-w-[460px] rounded-3xl border border-[#E5E2D9] bg-white p-8 shadow-[0_20px_60px_rgba(32,35,43,0.08)] dark:border-[#363A49] dark:bg-[#1B1E28] sm:p-10">
+          {/* Close login */}
+          <Link
+            to="/"
+            replace
+            aria-label="Close login and return to home"
+            title="Close login"
+            className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2D9] bg-[#F5F3ED] text-[#686D78] transition-all duration-200 hover:rotate-90 hover:border-[#6D56D2]/40 hover:bg-[#6D56D2]/10 hover:text-[#6D56D2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D56D2] dark:border-[#363A49] dark:bg-[#252936] dark:text-[#C0C4D0] dark:hover:text-[#B7A8FF] sm:right-6 sm:top-6"
+          >
+            <X size={18} strokeWidth={1.8} />
+          </Link>
 
           {/* AgentPit logo */}
           <Link
