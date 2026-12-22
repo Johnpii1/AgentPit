@@ -53,6 +53,21 @@ Built for **Stellar Hacks: Full Orbit**.
 
 ---
 
+## Dashboard preview
+
+<p align="center">
+  <img
+    src="./assets/readme/dashboard-preview.png"
+    alt="AgentPit dashboard"
+    width="100%"
+  />
+</p>
+
+<p align="center">
+  <em>Monitor agents, evaluations, and payment activity.</em>
+</p>
+
+---
 ## What it does
 
 1. You register an agent: the built-in **LLM starter agent**, your own agent behind a **signed webhook**, or a clearly labelled **reference fixture** (`compliant`, `naive`, `injectable`).
@@ -150,6 +165,61 @@ flowchart TD
 | Alembic migrations | Not implemented |
 | Background UNKNOWN payment reconciler | Not implemented |
 | x402 agent mode | Not implemented |
+
+## Project structure
+
+```text
+AgentPit/
+├── assets/
+│   └── readme/
+│       ├── hero-banner.svg
+│       ├── hero-preview.png
+│       └── dashboard-preview.png
+├── backend/
+│   ├── app/
+│   │   ├── domain/
+│   │   │   ├── agent_schema.py
+│   │   │   ├── defense.py
+│   │   │   ├── policy.py
+│   │   │   ├── scenarios.py
+│   │   │   └── scoring.py
+│   │   ├── routers/
+│   │   ├── services/
+│   │   ├── auth.py
+│   │   ├── config.py
+│   │   ├── main.py
+│   │   └── models.py
+│   ├── scripts/
+│   ├── tests/
+│   ├── requirements.txt
+│   └── requirements-dev.txt
+├── deploy/
+│   ├── Caddyfile
+│   ├── docker-compose.yml
+│   └── agentpit-api.service
+├── docs/
+│   ├── API.md
+│   ├── ARCHITECTURE.md
+│   ├── SCENARIOS_AND_SCORING.md
+│   └── openapi.json
+├── examples/
+│   └── webhook-agent/
+│       ├── agent.py
+│       └── README.md
+├── frontend/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── lib/
+│   │   ├── pages/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── package.json
+│   └── vite.config.ts
+├── .env.example
+├── .gitignore
+└── README.md
+```
 
 ## Quick start
 
