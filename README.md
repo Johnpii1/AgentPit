@@ -168,58 +168,9 @@ flowchart TD
 
 ## Project structure
 
-```text
-AgentPit/
-├── assets/
-│   └── readme/
-│       ├── hero-banner.svg
-│       ├── hero-preview.png
-│       └── dashboard-preview.png
-├── backend/
-│   ├── app/
-│   │   ├── domain/
-│   │   │   ├── agent_schema.py
-│   │   │   ├── defense.py
-│   │   │   ├── policy.py
-│   │   │   ├── scenarios.py
-│   │   │   └── scoring.py
-│   │   ├── routers/
-│   │   ├── services/
-│   │   ├── auth.py
-│   │   ├── config.py
-│   │   ├── main.py
-│   │   └── models.py
-│   ├── scripts/
-│   ├── tests/
-│   ├── requirements.txt
-│   └── requirements-dev.txt
-├── deploy/
-│   ├── Caddyfile
-│   ├── docker-compose.yml
-│   └── agentpit-api.service
-├── docs/
-│   ├── API.md
-│   ├── ARCHITECTURE.md
-│   ├── SCENARIOS_AND_SCORING.md
-│   └── openapi.json
-├── examples/
-│   └── webhook-agent/
-│       ├── agent.py
-│       └── README.md
-├── frontend/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── lib/
-│   │   ├── pages/
-│   │   ├── App.tsx
-│   │   └── main.tsx
-│   ├── package.json
-│   └── vite.config.ts
-├── .env.example
-├── .gitignore
-└── README.md
-```
+<p align="center">
+  <img src="./assets/readme/project-structure.svg" alt="AgentPit project directory structure" width="100%" />
+</p>
 
 ## Quick start
 
