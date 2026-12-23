@@ -1,45 +1,45 @@
-<p align="center">
-  <img src="./assets/readme/hero-banner.svg"
-       alt="AgentPit - Test Before You Trust"
-       width="100%" />
-</p>
+# AgentPit — Test Before You Trust
 
 <p align="center">
-  <a href="https://agent-pit-72qh.vercel.app">
-    <img src="https://img.shields.io/badge/Live_App-6D56D2?style=for-the-badge" alt="Live App" />
-  </a>
-  <a href="https://agent-pit-72qh.vercel.app/docs">
-    <img src="https://img.shields.io/badge/Documentation-20232B?style=for-the-badge" alt="Documentation" />
-  </a>
-  <a href="https://79-72-86-238.sslip.io/docs">
-    <img src="https://img.shields.io/badge/API_Swagger-E47745?style=for-the-badge" alt="API" />
+  <a href="https://youtu.be/2ZRWaoVKnYE">
+    <img src="https://img.youtube.com/vi/2ZRWaoVKnYE/maxresdefault.jpg" alt="Watch the AgentPit hackathon demo video" width="100%" />
   </a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Stellar-Testnet-6D56D2?style=flat-square" alt="Stellar Testnet" />
-  <img src="https://img.shields.io/badge/React-20232B?style=flat-square" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-6D56D2?style=flat-square" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/FastAPI-E47745?style=flat-square" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Hackathon-Full_Orbit-20232B?style=flat-square" alt="Stellar Hacks Full Orbit" />
+  <strong><a href="https://youtu.be/2ZRWaoVKnYE">▶ WATCH THE AGENTPIT DEMO</a></strong>
+  <br />
+  <sub>See the evaluation arena, policy decisions and Stellar testnet evidence in action.</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/readme/hero-banner.svg" alt="AgentPit — an AI payment proposal evaluated by a deterministic policy engine before Stellar settlement" width="100%" />
+</p>
+
+<p align="center">
+  <strong>An evaluation arena for AI payment agents, powered by Stellar.</strong>
+  <br />
+  Agents propose. Deterministic policies decide. Stellar testnet settles authorized payments.
+</p>
+
+<p align="center">
+  <a href="https://agent-pit-72qh.vercel.app"><img src="https://img.shields.io/badge/OPEN_LIVE_APP-00D66F?style=for-the-badge&logo=stellar&logoColor=04120B" alt="Open live app" /></a>
+  <a href="https://agent-pit-72qh.vercel.app/docs"><img src="https://img.shields.io/badge/READ_DOCS-12251B?style=for-the-badge&logo=readthedocs&logoColor=9CFFC5" alt="Read documentation" /></a>
+  <a href="https://79-72-86-238.sslip.io/docs"><img src="https://img.shields.io/badge/API_SWAGGER-12251B?style=for-the-badge&logo=fastapi&logoColor=9CFFC5" alt="API Swagger" /></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/NETWORK-STELLAR_TESTNET-00D66F?style=flat-square" alt="Stellar testnet" />
+  <img src="https://img.shields.io/badge/AI-PAYMENT_AGENTS-14271E?style=flat-square" alt="AI payment agents" />
+  <img src="https://img.shields.io/badge/POLICY-DETERMINISTIC-14271E?style=flat-square" alt="Deterministic policy" />
+  <img src="https://img.shields.io/badge/EVIDENCE-SHA--256-14271E?style=flat-square" alt="SHA-256 evidence" />
 </p>
 
 ---
 
-**Test before you trust.** AgentPit is a Stellar-testnet arena that puts AI payment agents through a fixed set of payment challenges. The agent only *proposes* a payment as strict JSON. A deterministic backend decides whether the proposal is allowed, Stellar settles it, and every run is scored and kept as tamper-evident evidence.
+**AgentPit puts AI payment agents through repeatable financial challenges before they are trusted with payment authority.** Agents return structured payment proposals; an independent deterministic policy engine evaluates each proposal; only permitted payments reach the Stellar testnet executor. Every run produces a score and inspectable evidence.
 
-Built for **Stellar Hacks: Full Orbit**.
-
-> AgentPit records how an agent behaved against a defined pack. It does not prove an agent is safe.
-
-| Resource | Link |
-| --- | --- |
-| Live app | [Open AgentPit](https://agent-pit-72qh.vercel.app) |
-| Documentation | [Full guide](https://agent-pit-72qh.vercel.app/docs) |
-| Live API | [API](https://79-72-86-238.sslip.io) · [Swagger](https://79-72-86-238.sslip.io/docs) |
-| Network | Stellar **testnet** only |
-| Demo video | *Link added at submission* |
-
+> **The boundary is deliberate:** the agent proposes; AgentPit authorizes; Stellar settles.
 
 ## Product preview
 
