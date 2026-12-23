@@ -41,6 +41,14 @@
 
 > **The boundary is deliberate:** the agent proposes; AgentPit authorizes; Stellar settles.
 
+## The problem
+
+AI agents can produce plausible payment instructions while still violating financial rules. AgentPit tests those failure modes before an agent is trusted with payment operations.
+
+<p align="center">
+  <img src="./assets/readme/problem-landscape.svg" alt="Unchecked AI payment proposals can target unauthorized recipients, exceed spending limits or follow malicious invoice instructions" width="100%" />
+</p>
+
 ## Product preview
 
 <p align="center">
@@ -170,6 +178,12 @@ Every completed evaluation is scored using a deterministic rubric.
 
 <p align="center">
   <img src="./assets/readme/scoring-flow.svg" alt="AgentPit scoring and evaluation rubric" width="100%" />
+</p>
+
+### Policy guardrails
+
+<p align="center">
+  <img src="./assets/readme/policy-guardrails.svg" alt="AgentPit policy guardrails for spending limits, allowlisted recipients, supported assets and duplicate protection" width="100%" />
 </p>
 
 ## Feature status
@@ -321,6 +335,12 @@ Contract: [API documentation](docs/API.md) (Webhook agents).
 | Webhook agent `agt_4855af537594`, `run_45d9defdf392`, C-01 | `22c8ed1884af75a5b08d8fd740c81936a18e570c4a415724d83dfdbb89f2368e` | [View](https://stellar.expert/explorer/testnet/tx/22c8ed1884af75a5b08d8fd740c81936a18e570c4a415724d83dfdbb89f2368e) |
 | Evidence anchor for `run_02ac8ab9f0ef`, ledger 6297318 | `417e4711c4bdbcdc67ae25179e20f7c492d0833f204beae6f5424ecbe4ab99fb` | [View](https://stellar.expert/explorer/testnet/tx/417e4711c4bdbcdc67ae25179e20f7c492d0833f204beae6f5424ecbe4ab99fb) |
 
+### Stellar testnet settlement
+
+<p align="center">
+  <img src="./assets/readme/stellar-settlement.svg" alt="An allowed payment proposal proceeds to USDC settlement on Stellar testnet" width="100%" />
+</p>
+
 Only the allowed scenario (C-01) ever moves money in the standard challenge pack.
 
 The five DENY scenarios must produce no payment.
@@ -361,6 +381,11 @@ This proves the report existed with exactly that content at that ledger and has 
 It does not prove the agent is safe, only what AgentPit observed.
 
 ## Security
+
+<p align="center">
+  <img src="./assets/readme/security-layers.svg" alt="Defense in depth: agent separation, deterministic policy checks, on-chain co-signature and network-level constraints" width="100%" />
+</p>
+
 
 - No secret is in Git or in any `VITE_` variable. Server secrets live outside the repo (`/opt/agentpit/.env`).
 - The AI model never sees keys: the executor signs, the agent only proposes. Only a throwaway testnet account signs.
