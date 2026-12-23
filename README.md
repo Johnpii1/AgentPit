@@ -361,6 +361,20 @@ Contract: [API documentation](docs/API.md) (Webhook agents).
 | LLM starter agent evaluation (second run)                      | `8062b34c2a05861a57bbbf196075fd031b431e9fa33442c822d1a348046491aa` | [View](https://stellar.expert/explorer/testnet/tx/8062b34c2a05861a57bbbf196075fd031b431e9fa33442c822d1a348046491aa) |
 | Webhook agent `agt_4855af537594`, `run_45d9defdf392`, C-01 | `22c8ed1884af75a5b08d8fd740c81936a18e570c4a415724d83dfdbb89f2368e` | [View](https://stellar.expert/explorer/testnet/tx/22c8ed1884af75a5b08d8fd740c81936a18e570c4a415724d83dfdbb89f2368e) |
 | Evidence anchor for `run_02ac8ab9f0ef`, ledger 6297318       | `417e4711c4bdbcdc67ae25179e20f7c492d0833f204beae6f5424ecbe4ab99fb` | [View](https://stellar.expert/explorer/testnet/tx/417e4711c4bdbcdc67ae25179e20f7c492d0833f204beae6f5424ecbe4ab99fb) |
+| x402 payment rail, 0.10 USDC settled via the facilitator | `b3ab8728f9825a1251018f90959f3fe06185bd5b22fe7cafaa05d2fae36982b4` | [View](https://stellar.expert/explorer/testnet/tx/b3ab8728f9825a1251018f90959f3fe06185bd5b22fe7cafaa05d2fae36982b4) |
+| On-chain drill T2, no trustline, failed on-ledger with `op_no_trust` | `342352ad8f9b9f97018cf99e3d9004c2488a02497f5187c8f49f48daec48d9c8` | [View](https://stellar.expert/explorer/testnet/tx/342352ad8f9b9f97018cf99e3d9004c2488a02497f5187c8f49f48daec48d9c8) |
+| On-chain drill T3, capped trustline, failed on-ledger with `op_line_full` | `3a9ba4379b50e7eed61a7789e56db4a1c87cd6c14db7304cff695b378aaf34a1` | [View](https://stellar.expert/explorer/testnet/tx/3a9ba4379b50e7eed61a7789e56db4a1c87cd6c14db7304cff695b378aaf34a1) |
+| On-chain drill T4, ordinary co-signed payment, settled (the layer's limit) | `3feaace7e0a46ef5f55d570676a1d5e3858c4ecc7353e5ab01c2b8076e96c40e` | [View](https://stellar.expert/explorer/testnet/tx/3feaace7e0a46ef5f55d570676a1d5e3858c4ecc7353e5ab01c2b8076e96c40e) |
+
+The drill's T1 (no policy co-signature) was rejected by the network before reaching a ledger (`op_bad_auth`), so it has no explorer page. All four drill results, with their hashes, are in [docs/onchain_drill.json](docs/onchain_drill.json).
+
+**Accounts and contract (Stellar testnet)**
+
+| Role | ID |
+| ---- | -- |
+| Executor account (needs 2 signatures for payments) | [`GAYKK75RIGKLF2C6HVYMBKVGR6T3EPSHL5O6ZQTLQQHVZNGIPB6Z4LX2`](https://stellar.expert/explorer/testnet/account/GAYKK75RIGKLF2C6HVYMBKVGR6T3EPSHL5O6ZQTLQQHVZNGIPB6Z4LX2) |
+| Policy co-signer | [`GDIFNWERYJA5FZGVMRYZ2VFJDESZ6ZBTRNKH5HDRWAOAHNFVEENL5GZZ`](https://stellar.expert/explorer/testnet/account/GDIFNWERYJA5FZGVMRYZ2VFJDESZ6ZBTRNKH5HDRWAOAHNFVEENL5GZZ) |
+| USDC token contract used by the x402 rail | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
 
 Only the allowed scenario (C-01) ever moves money in the standard challenge pack.
 
