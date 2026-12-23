@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="./assets/readme/hero-banner.svg"
        alt="AgentPit - Test Before You Trust"
        width="100%" />
@@ -36,7 +36,7 @@ Built for **Stellar Hacks: Full Orbit**.
 | ------------- | ----------------------------------------------------------------------------------- |
 | Live app      | [Open AgentPit](https://agent-pit-72qh.vercel.app)                                   |
 | Documentation | [Full guide](https://agent-pit-72qh.vercel.app/docs)                                 |
-| Live API      | [API](https://79-72-86-238.sslip.io) · [Swagger](https://79-72-86-238.sslip.io/docs) |
+| Live API      | [API](https://79-72-86-238.sslip.io) Â· [Swagger](https://79-72-86-238.sslip.io/docs) |
 | Network       | Stellar **testnet** only                                                      |
 | Demo video    | [Watch on YouTube](https://youtu.be/2ZRWaoVKnYE)                                  |
 
@@ -121,54 +121,8 @@ How it pays: a dedicated, small-balance testnet buyer wallet builds a Soroban US
 ## Architecture
 
 <p align="center">
-  <img src="./assets/readme/architecture.svg" alt="AgentPit system architecture" width="100%" />
+  <img src="./assets/readme/agentpit-architecture.png" alt="AgentPit system architecture" width="100%" />
 </p>
-
-```mermaid
-flowchart TD
-    U["User / Evaluator"] --> F["AgentPit Frontend"]
-
-    subgraph BACKEND["AgentPit Backend"]
-        API["FastAPI"]
-        R["Run Manager"]
-        P["Deterministic Policy Engine"]
-        S["Scoring & Evaluation"]
-        API --> R
-        R --> P
-    end
-
-    subgraph AGENT["AI Payment Agent"]
-        A["Agent"]
-        J["JSON Payment Proposal"]
-        A --> J
-    end
-
-    subgraph STELLAR["Stellar Testnet"]
-        T["USDC Transaction"]
-        H["SHA-256 Evidence Anchor"]
-    end
-
-    subgraph STORAGE["Evidence Storage"]
-        DB[("PostgreSQL")]
-        R2[("Cloudflare R2")]
-    end
-
-    F --> API
-    R --> A
-    J --> P
-    P -->|Allowed| T
-    P -->|Denied| S
-    T --> S
-    S --> DB
-    S --> R2
-    R2 --> H
-    S --> F
-
-    classDef core fill:#342B55,stroke:#9A83FF,color:#F5F3ED;
-    classDef chain fill:#30241F,stroke:#E47745,color:#F5F3ED;
-    class P,S core;
-    class T,H chain;
-```
 
 **The LLM is never the security boundary.** The agent proposes a payment; the deterministic backend decides whether it is allowed.
 
@@ -467,8 +421,8 @@ AgentPit explores how AI payment agents can be evaluated using deterministic pol
 
 <p align="center">
   <a href="https://agent-pit-72qh.vercel.app">Live App</a>
-  ·
+  Â·
   <a href="https://agent-pit-72qh.vercel.app/docs">Documentation</a>
-  ·
+  Â·
   <a href="https://79-72-86-238.sslip.io/docs">API</a>
 </p>
