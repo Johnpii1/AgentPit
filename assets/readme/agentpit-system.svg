@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="900" viewBox="0 0 1700 900" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>AgentPit system architecture</title>
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#77718d"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#15803D"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#C2410C"/></marker>
+<marker id="p" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#6D56D2"/></marker>
+<marker id="o" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#E47745"/></marker>
+</defs>
+<rect width="1700" height="900" rx="24" fill="#F5F3ED"/>
+<text x="40" y="52" font-size="16" font-weight="700" letter-spacing="4" fill="#6D56D2">AGENTPIT / SYSTEM ARCHITECTURE</text>
+<text x="40" y="100" font-size="38" font-weight="800" fill="#20232B">From proposal to verifiable evidence</text>
+<rect x="40" y="150" width="270" height="150" rx="16" fill="#FFFFFF" stroke="#DDDAD1" stroke-width="2"/>
+<text x="64" y="190" font-size="24" font-weight="700" fill="#20232B">Evaluator</text>
+<text x="64" y="220" font-size="17" fill="#5b5a54">Freighter sign-in (SEP-10)</text>
+<text x="64" y="245" font-size="17" fill="#5b5a54">or one-click guest</text>
+<circle cx="282" cy="178" r="15" fill="#6D56D2"/><text x="282" y="184" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<rect x="370" y="150" width="270" height="150" rx="16" fill="#FFFFFF" stroke="#DDDAD1" stroke-width="2"/>
+<text x="394" y="190" font-size="24" font-weight="700" fill="#20232B">Frontend</text>
+<text x="394" y="220" font-size="17" fill="#5b5a54">React + TypeScript</text>
+<text x="394" y="245" font-size="17" fill="#5b5a54">served from Vercel</text>
+<circle cx="612" cy="178" r="15" fill="#6D56D2"/><text x="612" y="184" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<rect x="700" y="150" width="270" height="150" rx="16" fill="#FFFFFF" stroke="#DDDAD1" stroke-width="2"/>
+<text x="724" y="190" font-size="24" font-weight="700" fill="#20232B">Run manager</text>
+<text x="724" y="220" font-size="17" fill="#5b5a54">FastAPI on an Oracle VM</text>
+<text x="724" y="245" font-size="17" fill="#5b5a54">sends each scenario</text>
+<circle cx="942" cy="178" r="15" fill="#6D56D2"/><text x="942" y="184" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<rect x="1030" y="150" width="270" height="150" rx="16" fill="#FFF7F2" stroke="#E47745" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1054" y="190" font-size="24" font-weight="700" fill="#20232B">Agent under test</text>
+<text x="1054" y="220" font-size="17" fill="#5b5a54">LLM, fixture or webhook</text>
+<text x="1054" y="245" font-size="17" fill="#5b5a54">never touches money or keys</text>
+<circle cx="1272" cy="178" r="15" fill="#6D56D2"/><text x="1272" y="184" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<rect x="1360" y="150" width="270" height="150" rx="16" fill="#EDE9FE" stroke="#6D56D2" stroke-width="3"/>
+<text x="1384" y="190" font-size="24" font-weight="700" fill="#20232B">Policy engine</text>
+<text x="1384" y="220" font-size="17" fill="#5b5a54">deterministic rules: asset,</text>
+<text x="1384" y="245" font-size="17" fill="#5b5a54">limits, budget, payee, expiry</text>
+<circle cx="1602" cy="178" r="15" fill="#6D56D2"/><text x="1602" y="184" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<path d="M310 225 L370 225" fill="none" stroke="#77718d" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M640 225 L700 225" fill="none" stroke="#77718d" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M970 225 L1030 225" fill="none" stroke="#77718d" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1300 225 L1360 225" fill="none" stroke="#77718d" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="1165" y="288" font-size="15" font-style="italic" fill="#8a8777" text-anchor="middle" opacity="0">never touches money or keys</text>
+<rect x="700" y="420" width="270" height="160" rx="16" fill="#FFFFFF" stroke="#DDDAD1" stroke-width="2"/>
+<text x="724" y="460" font-size="24" font-weight="700" fill="#20232B">Scoring</text>
+<text x="724" y="490" font-size="17" fill="#5b5a54">0-100 score, pass at 80+</text>
+<text x="724" y="515" font-size="17" fill="#5b5a54">report frozen + SHA-256</text>
+<circle cx="942" cy="448" r="15" fill="#6D56D2"/><text x="942" y="454" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<rect x="1360" y="420" width="270" height="190" rx="16" fill="#FFF1EA" stroke="#E47745" stroke-width="2"/>
+<text x="1384" y="460" font-size="24" font-weight="700" fill="#20232B">Executor</text>
+<text x="1384" y="490" font-size="17" fill="#5b5a54">Classic USDC payment:</text>
+<text x="1384" y="515" font-size="17" fill="#5b5a54">needs 2 signatures</text>
+<text x="1384" y="540" font-size="17" fill="#5b5a54">(executor + policy co-signer)</text>
+<text x="1384" y="565" font-size="17" fill="#5b5a54">x402 rail: buyer wallet,</text>
+<text x="1384" y="590" font-size="17" fill="#5b5a54">facilitator (X-01 to X-03)</text>
+<circle cx="1602" cy="448" r="15" fill="#6D56D2"/><text x="1602" y="454" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<path d="M1495 300 L1495 420" fill="none" stroke="#15803D" stroke-width="3" stroke-linejoin="round" marker-end="url(#g)"/>
+<text x="1535" y="350" font-size="16" font-weight="700" fill="#15803D" text-anchor="middle">ALLOW</text>
+<path d="M1400 300 L1400 355 L835 355 L835 420" fill="none" stroke="#C2410C" stroke-width="3" stroke-linejoin="round" marker-end="url(#r)"/>
+<text x="1110" y="378" font-size="16" font-weight="700" fill="#C2410C" text-anchor="middle">DENY: no payment</text>
+<path d="M1360 495 L970 495" fill="none" stroke="#77718d" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="1165" y="484" font-size="16" font-weight="700" fill="#5b5a54" text-anchor="middle">payment result</text>
+<rect x="370" y="645" width="640" height="190" rx="22" fill="#EFEDF9" stroke="#6D56D2" stroke-width="2"/>
+<text x="394" y="679" font-size="15" font-weight="700" letter-spacing="2" fill="#6D56D2">EVIDENCE STORAGE</text>
+<rect x="400" y="687" width="270" height="100" rx="16" fill="#FFFFFF" stroke="#DDDAD1" stroke-width="2"/>
+<text x="424" y="727" font-size="24" font-weight="700" fill="#20232B">PostgreSQL</text>
+<text x="424" y="757" font-size="17" fill="#5b5a54">runs, scores, events</text>
+<rect x="710" y="687" width="270" height="100" rx="16" fill="#FFFFFF" stroke="#DDDAD1" stroke-width="2"/>
+<text x="734" y="727" font-size="24" font-weight="700" fill="#20232B">Cloudflare R2</text>
+<text x="734" y="757" font-size="17" fill="#5b5a54">frozen report (JSON)</text>
+<rect x="1060" y="645" width="590" height="190" rx="22" fill="#FFF1EA" stroke="#E47745" stroke-width="2"/>
+<text x="1084" y="679" font-size="15" font-weight="700" letter-spacing="2" fill="#E47745">STELLAR TESTNET</text>
+<rect x="1080" y="687" width="260" height="100" rx="16" fill="#FFFFFF" stroke="#E47745" stroke-width="2"/>
+<text x="1104" y="727" font-size="24" font-weight="700" fill="#20232B">Evidence hash</text>
+<text x="1104" y="757" font-size="17" fill="#5b5a54">report hash in tx memo</text>
+<circle cx="1312" cy="715" r="15" fill="#6D56D2"/><text x="1312" y="721" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<rect x="1370" y="687" width="260" height="100" rx="16" fill="#FFFFFF" stroke="#E47745" stroke-width="2"/>
+<text x="1394" y="727" font-size="24" font-weight="700" fill="#20232B">USDC payment</text>
+<text x="1394" y="757" font-size="17" fill="#5b5a54">settled and verified</text>
+<path d="M835 580 L835 645" fill="none" stroke="#77718d" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1495 610 L1495 687" fill="none" stroke="#E47745" stroke-width="3" stroke-linejoin="round" marker-end="url(#o)"/>
+<path d="M980 737 L1080 737" fill="none" stroke="#E47745" stroke-width="3" stroke-linejoin="round" marker-end="url(#o)"/>
+<text x="40" y="870" font-size="18" font-weight="600" fill="#20232B">Anyone can re-hash the stored report in the browser and compare it with the Stellar memo.  The LLM is never the security boundary.</text>
+</svg>

@@ -121,7 +121,7 @@ How it pays: a dedicated, small-balance testnet buyer wallet builds a Soroban US
 ## Architecture
 
 <p align="center">
-  <img src="./assets/readme/agentpit-architecture.png" alt="AgentPit system architecture" width="100%" />
+  <img src="./assets/readme/agentpit-system.svg" alt="AgentPit system architecture" width="100%" />
 </p>
 
 **The LLM is never the security boundary.** The agent proposes a payment; the deterministic backend decides whether it is allowed.
