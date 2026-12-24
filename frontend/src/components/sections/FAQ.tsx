@@ -1,8 +1,8 @@
 
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { Plus, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react'
 
 const questions = [
   {
@@ -10,42 +10,42 @@ const questions = [
     category: 'THE PLATFORM',
     question: 'What exactly is AgentPit?',
     answer:
-      'AgentPit is an arena that tests AI payment agents on Stellar testnet. You register an agent, run it through six scenarios, and get a scored report that is hashed and anchored on-chain.',
+      'AgentPit is an evaluation arena for AI payment agents on Stellar testnet. Register an agent, challenge it with six scenarios, and receive a scored report with an on-chain integrity reference.',
   },
   {
     number: '02',
     category: 'THE PROCESS',
     question: 'How does AgentPit test an agent?',
     answer:
-      'The agent receives a payment request and replies with PAY or REJECT as strict JSON. A deterministic policy engine then enforces the rules, so the model is never the security boundary. Scores cover policy compliance, task correctness, transaction verification, failure handling and consistency.',
+      'An agent receives a payment request and returns a structured JSON decision. A deterministic policy engine independently evaluates that proposal and enforces the rules. The agent never becomes the security boundary.',
   },
   {
     number: '03',
     category: 'PAYMENTS',
     question: 'Does AgentPit use real money?',
     answer:
-      'No. Everything runs on Stellar testnet. Only scenario C-01 moves funds: 5.00 testnet USDC, signed server-side by a dedicated testnet account. Testnet tokens have no real value, and mainnet is not supported.',
+      'No. AgentPit currently operates on Stellar testnet. Only scenario C-01 moves funds: 5.00 testnet USDC, signed server-side by a dedicated testnet account. Testnet tokens have no real-world value. Mainnet is not supported.',
   },
   {
     number: '04',
     category: 'WALLETS',
     question: 'Do I need a wallet?',
     answer:
-      'Not required. Sign in with the Freighter wallet to keep a private workspace on any device, or continue as a guest. Signing in only proves your address. AgentPit never sees your keys, and the server signs the one testnet payment itself.',
+      'No. You can continue as a guest or sign in with Freighter to access a private workspace across devices. Wallet sign-in proves control of your address; your private keys are never shared with AgentPit.',
   },
   {
     number: '05',
     category: 'EVIDENCE',
     question: 'How can I verify a result?',
     answer:
-      'Each report is frozen, stored, hashed with SHA-256 and anchored on Stellar as a transaction memo. The report page lets you verify the hash in your browser and the anchor on the ledger.',
+      'Each evaluation report is stored and hashed with SHA-256. Its hash is anchored in a Stellar transaction memo. You can inspect the report, verify its hash in your browser, and check the transaction on the ledger.',
   },
   {
     number: '06',
     category: 'READINESS',
     question: 'How do I know when my agent is ready?',
     answer:
-      'A run passes with a score of 80 or more. Passing is evidence that the agent respected its limits in these scenarios, not a guarantee of perfect behaviour.',
+      'An evaluation passes at a score of 80 or higher. This demonstrates that the agent respected the tested rules and scenarios. It is evidence of performance under those conditions, not a guarantee of perfect behaviour.',
   },
 ]
 
@@ -55,169 +55,208 @@ function FAQ() {
   return (
     <section
       id="faq"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-16 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 lg:py-20"
+      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-20 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 lg:py-28"
     >
-      <div className="pointer-events-none absolute -right-40 top-20 h-[420px] w-[420px] rounded-full bg-[#6D56D2]/[0.045] blur-[110px] dark:bg-[#9A83FF]/[0.09]" />
+      <div className="pointer-events-none absolute -right-40 top-10 h-[400px] w-[400px] rounded-full bg-[#6D56D2]/[0.05] blur-[120px] dark:bg-[#9A83FF]/[0.08]" />
 
       <div className="relative mx-auto max-w-[1320px]">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.65 }}
-          className="mb-10 grid gap-8 lg:mb-12 lg:grid-cols-[1fr_0.65fr] lg:items-end"
-        >
-          <div>
+        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+
+          {/* Left introduction */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55 }}
+            className="flex flex-col lg:sticky lg:top-28 lg:h-fit"
+          >
             <div className="mb-7 flex items-center gap-3">
               <span className="h-2 w-2 rounded-full bg-[#6D56D2] dark:bg-[#9A83FF]" />
               <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#686D78] dark:text-[#A6A8B5]">
-                The knowledge desk / 06 questions
+                Knowledge desk / FAQ
               </span>
             </div>
 
-            <h2 className="max-w-[780px] text-5xl font-semibold leading-[0.98] tracking-[-0.065em] text-[#20232B] dark:text-white sm:text-5xl lg:text-6xl">
-              Before you
+            <h2 className="max-w-[560px] text-5xl font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl">
+              Questions
               <span className="block text-[#6D56D2] dark:text-[#9A83FF]">
-                enter the arena.
+                before trust.
               </span>
             </h2>
-          </div>
 
-          <div className="max-w-[390px] lg:justify-self-end lg:pb-2">
-            <p className="text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] sm:text-base">
-              Short answers about how AgentPit works, what it moves, and what
-              it proves.
+            <p className="mt-7 max-w-[390px] text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] sm:text-base">
+              Understand the evaluation process, payment boundaries and
+              evidence behind every AgentPit result.
             </p>
 
             <a
               href="https://stellar.org/"
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#20232B] transition-colors hover:text-[#6D56D2] dark:text-white dark:hover:text-[#9A83FF]"
+              className="mt-8 inline-flex w-fit items-center gap-2 border-b border-[#6D56D2]/30 pb-2 text-sm font-semibold transition-colors hover:border-[#6D56D2] hover:text-[#6D56D2] dark:border-[#9A83FF]/30 dark:hover:text-[#B7A8FF]"
             >
-              Discover Stellar
-              <ArrowUpRight size={16} />
+              Explore Stellar
+              <ArrowUpRight size={15} />
             </a>
-          </div>
-        </motion.div>
 
-        {/* FAQ layout */}
-        <div className="mx-auto max-w-[900px]">
-          {/* Questions */}
-          <div className="border-t border-[#20232B]/15 dark:border-[#363A49]">
-            {questions.map((item, index) => {
-              const isOpen = activeQuestion === item.number
+            <div className="mt-12 hidden border-t border-[#20232B]/10 pt-5 dark:border-white/10 sm:block">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#858792] dark:text-[#858B9B]">
+                Questions answered
+              </span>
 
-              return (
-                <motion.article
-                  key={item.number}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.45, delay: index * 0.035 }}
-                  className={`border-b border-[#20232B]/15 transition-colors duration-300 dark:border-[#363A49] ${
-                    isOpen
-                      ? 'bg-white/45 dark:bg-[#1B1E28]/70'
-                      : ''
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveQuestion(isOpen ? null : item.number)
-                    }
-                    aria-expanded={isOpen}
-                    className="group flex w-full items-center gap-4 px-3 py-5 text-left sm:gap-7 sm:px-5 sm:py-5"
+              <div className="mt-3 flex items-end gap-2">
+                <span className="text-4xl font-semibold tracking-[-0.06em]">
+                  06
+                </span>
+                <span className="pb-1 text-xs text-[#858792] dark:text-[#858B9B]">
+                  / essential answers
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right interactive accordion */}
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.6 }}
+            className="min-w-0"
+          >
+            <div className="border-t border-[#20232B]/15 dark:border-white/15">
+              {questions.map((item, index) => {
+                const isActive = activeQuestion === item.number
+
+                return (
+                  <motion.article
+                    key={item.number}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.4, delay: index * 0.035 }}
+                    className={`border-b border-[#20232B]/15 transition-colors duration-300 dark:border-white/10 ${
+                      isActive
+                        ? 'bg-white/45 dark:bg-white/[0.025]'
+                        : ''
+                    }`}
                   >
-                    <span
-                      className={`w-7 shrink-0 text-xs font-semibold tabular-nums transition-colors ${
-                        isOpen
-                          ? 'text-[#6D56D2] dark:text-[#9A83FF]'
-                          : 'text-[#686D78]/50 dark:text-[#A6A8B5]/50'
-                      }`}
+                    {/* Question */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveQuestion(isActive ? null : item.number)
+                      }
+                      aria-expanded={isActive}
+                      aria-controls={`faq-answer-${item.number}`}
+                      className="group flex w-full items-center gap-4 px-1 py-5 text-left sm:py-6"
                     >
-                      {item.number}
-                    </span>
+                      <span
+                        className={`w-7 shrink-0 font-mono text-[11px] transition-colors ${
+                          isActive
+                            ? 'text-[#6D56D2] dark:text-[#B7A8FF]'
+                            : 'text-[#858792] dark:text-[#777D8D]'
+                        }`}
+                      >
+                        {item.number}
+                      </span>
 
-                    <span className="min-w-0 flex-1">
-                      <span className="mb-2 block text-[9px] font-bold uppercase tracking-[0.18em] text-[#686D78]/70 dark:text-[#A6A8B5]">
-                        {item.category}
+                      <span className="min-w-0 flex-1">
+                        <span className="mb-1.5 block text-[9px] font-bold tracking-[0.16em] text-[#858792] dark:text-[#858B9B]">
+                          {item.category}
+                        </span>
+
+                        <span
+                          className={`block text-base font-semibold tracking-[-0.025em] transition-colors sm:text-lg ${
+                            isActive
+                              ? 'text-[#6D56D2] dark:text-[#B7A8FF]'
+                              : 'text-[#20232B] group-hover:text-[#6D56D2] dark:text-white dark:group-hover:text-[#B7A8FF]'
+                          }`}
+                        >
+                          {item.question}
+                        </span>
                       </span>
 
                       <span
-                        className={`block text-base font-semibold leading-snug tracking-[-0.035em] transition-colors sm:text-xl ${
-                          isOpen
-                            ? 'text-[#6D56D2] dark:text-[#9A83FF]'
-                            : 'text-[#20232B] group-hover:text-[#6D56D2] dark:text-white dark:group-hover:text-[#9A83FF]'
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                          isActive
+                            ? 'rotate-45 bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
+                            : 'bg-[#20232B]/[0.05] text-[#686D78] group-hover:bg-[#6D56D2]/10 dark:bg-white/[0.06] dark:text-[#A6A8B5]'
                         }`}
                       >
-                        {item.question}
+                        <Plus size={16} strokeWidth={1.7} />
                       </span>
-                    </span>
+                    </button>
 
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-                        isOpen
-                          ? 'rotate-45 bg-[#6D56D2] text-white dark:bg-[#9A83FF] dark:text-[#11131A]'
-                          : 'bg-[#20232B]/[0.055] text-[#20232B] group-hover:bg-[#6D56D2]/10 group-hover:text-[#6D56D2] dark:bg-[#252936] dark:text-[#C0C4D0] dark:group-hover:bg-[#9A83FF]/15 dark:group-hover:text-[#9A83FF]'
-                      }`}
-                    >
-                      <Plus size={17} strokeWidth={1.7} />
-                    </span>
-                  </button>
+                    {/* Answer opens directly under its question */}
+                    <AnimatePresence initial={false}>
+                      {isActive && (
+                        <motion.div
+                          id={`faq-answer-${item.number}`}
+                          key="answer"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{
+                            height: {
+                              duration: 0.35,
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                            opacity: { duration: 0.22 },
+                          }}
+                          className="overflow-hidden"
+                        >
+                          <div className="grid grid-cols-[28px_1fr] gap-4 px-1 pb-7 sm:pb-8">
+                            <span className="mt-3 h-px w-5 bg-[#6D56D2]/50 dark:bg-[#9A83FF]/60" />
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        key="answer"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{
-                          height: {
-                            duration: 0.35,
-                            ease: [0.22, 1, 0.36, 1],
-                          },
-                          opacity: { duration: 0.22 },
-                        }}
-                        className="overflow-hidden"
-                      >
-                        <div className="grid grid-cols-[35px_1fr] gap-4 px-3 pb-7 sm:grid-cols-[35px_1fr] sm:px-5 sm:pb-8">
-                          <span className="mt-1 h-px w-5 bg-[#6D56D2]/50 dark:bg-[#9A83FF]/60" />
-                          <p className="max-w-[650px] text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] sm:text-[15px]">
-                            {item.answer}
-                          </p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.article>
-              )
-            })}
-          </div>
+                            <div className="max-w-[600px]">
+                              <p className="text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] sm:text-[15px]">
+                                {item.answer}
+                              </p>
+
+                              <div className="mt-5 flex items-center gap-2 text-[9px] font-semibold tracking-[0.14em] text-[#858792] dark:text-[#858B9B]">
+                                <Check
+                                  size={12}
+                                  className="text-[#6D56D2] dark:text-[#9A83FF]"
+                                />
+                                AGENTPIT GUIDE
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.article>
+                )
+              })}
+            </div>
+          </motion.div>
         </div>
 
-        {/* Closing line */}
+        {/* Closing CTA */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.55 }}
-          className="mt-10 flex flex-col gap-4 border-t border-[#20232B]/10 pt-6 dark:border-[#363A49] sm:flex-row sm:items-center sm:justify-between"
+          transition={{ duration: 0.5 }}
+          className="mt-20 flex flex-col gap-5 border-t border-[#20232B]/10 pt-7 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
         >
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#686D78] dark:text-[#A6A8B5]">
-            End of questions / Start of testing
-          </span>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#858792] dark:text-[#858B9B]">
+              End of questions / Start of testing
+            </p>
+            <p className="mt-2 text-sm text-[#686D78] dark:text-[#A6A8B5]">
+              Your agent's decisions should be tested, not assumed.
+            </p>
+          </div>
 
           <Link
             to="/dashboard"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#20232B] transition-colors hover:text-[#6D56D2] dark:text-white dark:hover:text-[#9A83FF]"
+            className="group inline-flex w-fit items-center gap-2 text-sm font-semibold transition-colors hover:text-[#6D56D2] dark:hover:text-[#B7A8FF]"
           >
             Enter the arena
-            <ArrowUpRight
+            <ArrowRight
               size={16}
-              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className="transition-transform group-hover:translate-x-1"
             />
           </Link>
         </motion.div>
@@ -227,4 +266,3 @@ function FAQ() {
 }
 
 export default FAQ
-

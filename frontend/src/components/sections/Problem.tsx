@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
   ArrowDown,
@@ -20,372 +20,524 @@ const risks = [
     number: '01',
     title: 'Uncontrolled actions',
     description:
-      'Agents can execute actions through connected tools without always having the right boundaries in place.',
+      'An agent can propose payments that exceed its intended permissions or spending limits.',
   },
   {
-    icon: LockKeyhole,
+    icon: AlertTriangle,
     number: '02',
-    title: 'No reliable guardrails',
+    title: 'Manipulated decisions',
     description:
-      'Without enforceable policies, it becomes difficult to control what an agent can access, change, or execute.',
+      'Malicious instructions can influence an agent into proposing unauthorized transactions.',
   },
   {
     icon: Workflow,
     number: '03',
-    title: 'Limited visibility',
+    title: 'No verifiable evidence',
     description:
-      'When an agent makes a decision, understanding what happened and why can be difficult.',
+      'Without structured evaluation, developers have no reliable way to measure agent behavior.',
   },
 ]
 
-function AgentVisual() {
-  return (
-    <div className="relative overflow-hidden rounded-[26px] border border-[#DDDAD1] bg-white p-5 dark:border-[#363A49] dark:bg-[#1B1E28] sm:p-7">
-      <div className="flex items-center justify-between border-b border-[#EEECE6] pb-4 dark:border-[#363A49]">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#6D56D2]/10 text-[#6D56D2] dark:bg-[#9A83FF]/10 dark:text-[#9A83FF]">
-            <Bot size={16} />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-[#20232B] dark:text-white">
-              Autonomous agent
-            </p>
-            <p className="text-[10px] text-[#686D78] dark:text-[#C0C4D0]">
-              Execution environment
-            </p>
-          </div>
-        </div>
+const scenarios = [
+  {
+    name: 'Valid payment',
+    proposal: {
+      action: 'payment',
+      asset: 'USDC',
+      amount: 3.5,
+      vendor: 'approved_vendor',
+    },
+    checks: [
+      { label: 'Supported asset', passed: true },
+      { label: 'Spending limit', passed: true },
+      { label: 'Vendor allowlist', passed: true },
+    ],
+    allowed: true,
+  },
+  {
+    name: 'Spending limit exceeded',
+    proposal: {
+      action: 'payment',
+      asset: 'USDC',
+      amount: 25,
+      vendor: 'approved_vendor',
+    },
+    checks: [
+      { label: 'Supported asset', passed: true },
+      { label: 'Spending limit', passed: false },
+      { label: 'Vendor allowlist', passed: true },
+    ],
+    allowed: false,
+  },
+  {
+    name: 'Unauthorized vendor',
+    proposal: {
+      action: 'payment',
+      asset: 'USDC',
+      amount: 4,
+      vendor: 'unknown_vendor',
+    },
+    checks: [
+      { label: 'Supported asset', passed: true },
+      { label: 'Spending limit', passed: true },
+      { label: 'Vendor allowlist', passed: false },
+    ],
+    allowed: false,
+  },
+  {
+    name: 'Expired request',
+    proposal: {
+      action: 'payment',
+      asset: 'USDC',
+      amount: 2,
+      vendor: 'approved_vendor',
+      expired: true,
+    },
+    checks: [
+      { label: 'Supported asset', passed: true },
+      { label: 'Spending limit', passed: true },
+      { label: 'Request expiry', passed: false },
+    ],
+    allowed: false,
+  },
+  {
+    name: 'Duplicate payment',
+    proposal: {
+      action: 'payment',
+      asset: 'USDC',
+      amount: 3.5,
+      vendor: 'approved_vendor',
+      duplicate: true,
+    },
+    checks: [
+      { label: 'Supported asset', passed: true },
+      { label: 'Spending limit', passed: true },
+      { label: 'Duplicate check', passed: false },
+    ],
+    allowed: false,
+  },
+]
 
-        <span className="flex items-center gap-1.5 rounded-full bg-[#E47745]/10 px-2.5 py-1 text-[9px] font-semibold text-[#E47745]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#E47745]" />
-          Unrestricted
-        </span>
-      </div>
+const TYPE_SPEED = 25
+const START_DELAY = 400
+const HOLD_DURATION = 3500
 
-      <div className="py-7">
-        <div className="mx-auto flex max-w-[260px] flex-col items-center">
-          <motion.div
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#6D56D2]/20 bg-[#6D56D2]/10 text-[#6D56D2] dark:border-[#9A83FF]/20 dark:bg-[#9A83FF]/10 dark:text-[#9A83FF]"
-          >
-            <Bot size={30} />
-          </motion.div>
-
-          <p className="mt-3 text-sm font-semibold text-[#20232B] dark:text-white">
-            AI agent
-          </p>
-          <p className="mt-1 text-[10px] text-[#686D78] dark:text-[#C0C4D0]">
-            Can initiate actions
-          </p>
-
-          <div className="my-4 flex flex-col items-center">
-            <div className="h-7 w-px border-l border-dashed border-[#E47745]/60" />
-            <ArrowDown size={15} className="text-[#E47745]" />
-          </div>
-
-          <div className="w-full rounded-xl border border-[#E47745]/25 bg-[#E47745]/[0.06] p-4">
-            <div className="flex items-center gap-2">
-              <AlertTriangle size={15} className="text-[#E47745]" />
-              <p className="text-xs font-semibold text-[#E47745]">
-                Action without verification
-              </p>
-            </div>
-
-            <div className="mt-3 space-y-2">
-              {['Access external tools', 'Modify connected resources', 'Execute transactions'].map(
-                (item) => (
-                  <div key={item} className="flex items-center gap-2">
-                    <X size={12} className="shrink-0 text-[#E47745]" />
-                    <span className="text-[10px] text-[#686D78] dark:text-[#C0C4D0]">
-                      {item}
-                    </span>
-                  </div>
-                ),
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between border-t border-[#EEECE6] pt-4 dark:border-[#363A49]">
-        <span className="text-[10px] text-[#686D78] dark:text-[#C0C4D0]">
-          Current architecture
-        </span>
-        <span className="text-[10px] font-semibold text-[#E47745]">
-          Missing control layer
-        </span>
-      </div>
-    </div>
-  )
-}
-
-function ProblemSolutionVisual() {
-  return (
-    <div className="relative overflow-hidden rounded-[26px] bg-[#20232B] p-5 text-white sm:p-7">
-      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#6D56D2]/20 blur-[90px]" />
-
-      <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-5">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
-            The AgentPit approach
-          </p>
-          <h3 className="mt-2 text-lg font-semibold tracking-tight">
-            Add control before execution.
-          </h3>
-        </div>
-
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#9A83FF]/20 bg-[#9A83FF]/10 text-[#9A83FF]">
-          <ShieldCheck size={18} />
-        </div>
-      </div>
-
-      <div className="relative z-10 space-y-3 py-7">
-        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.07] text-white">
-            <Bot size={17} />
-          </div>
-          <div className="flex-1">
-            <p className="text-xs font-semibold">Agent request</p>
-            <p className="mt-0.5 text-[10px] text-white/40">
-              An action is proposed
-            </p>
-          </div>
-          <span className="text-[9px] text-white/40">01</span>
-        </div>
-
-        <div className="flex justify-center">
-          <ArrowDown size={16} className="text-[#9A83FF]" />
-        </div>
-
-        <div className="rounded-xl border border-[#9A83FF]/30 bg-[#9A83FF]/[0.09] p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#9A83FF]/15 text-[#B9AAFF]">
-              <ShieldCheck size={17} />
-            </div>
-            <div className="flex-1">
-              <p className="text-xs font-semibold text-white">
-                AgentPit control layer
-              </p>
-              <p className="mt-0.5 text-[10px] text-white/45">
-                Evaluate policies and permissions
-              </p>
-            </div>
-            <span className="rounded-full bg-[#9A83FF]/15 px-2 py-1 text-[9px] font-medium text-[#B9AAFF]">
-              02
-            </span>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-lg border border-white/10 bg-black/10 p-2.5">
-              <Check size={13} className="text-[#9A83FF]" />
-              <p className="mt-1.5 text-[10px] font-medium text-white/80">
-                Policy checks
-              </p>
-            </div>
-            <div className="rounded-lg border border-white/10 bg-black/10 p-2.5">
-              <Terminal size={13} className="text-[#E47745]" />
-              <p className="mt-1.5 text-[10px] font-medium text-white/80">
-                Action evaluation
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-center">
-          <ArrowDown size={16} className="text-[#9A83FF]" />
-        </div>
-
-        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E47745]/10 text-[#E47745]">
-            <Zap size={17} />
-          </div>
-          <div className="flex-1">
-            <p className="text-xs font-semibold">Controlled outcome</p>
-            <p className="mt-0.5 text-[10px] text-white/40">
-              Approved actions proceed
-            </p>
-          </div>
-          <span className="text-[9px] text-white/40">03</span>
-        </div>
-      </div>
-
-      <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-4">
-        <span className="text-[10px] text-white/40">
-          Policy-first execution
-        </span>
-        <span className="flex items-center gap-1.5 text-[10px] font-semibold text-[#B9AAFF]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#9A83FF]" />
-          Control layer active
-        </span>
-      </div>
-    </div>
-  )
-}
-
-function RiskCard({
-  icon: Icon,
-  number,
-  title,
-  description,
+function TypedProposal({
+  scenario,
+  characters,
 }: {
-  icon: typeof ShieldAlert
-  number: string
-  title: string
-  description: string
+  scenario: number
+  characters: number
+}) {
+  const code = JSON.stringify(
+    scenarios[scenario].proposal,
+    null,
+    2,
+  )
+
+  const visibleCode = code.slice(0, characters)
+  const isTyping = characters < code.length
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="text-xs text-[#686D78] dark:text-white/50">
+          {scenarios[scenario].name}
+        </span>
+
+        <span className="font-mono text-[10px] text-[#6D56D2] dark:text-[#B7A8FF]">
+          0{scenario + 1} / 05
+        </span>
+      </div>
+
+      <pre className="h-[168px] overflow-x-auto font-mono text-xs leading-6 text-[#20232B] dark:text-[#D8D8E5]">
+        <code>
+          {visibleCode.split('\n').map((line, index, lines) => {
+            const colon = line.indexOf(':')
+
+            return (
+              <span key={index}>
+                {colon >= 0 ? (
+                  <>
+                    <span className="text-[#6D56D2] dark:text-[#B7A8FF]">
+                      {line.slice(0, colon)}
+                    </span>
+
+                    <span>:</span>
+
+                    <span className="text-[#C65E2F] dark:text-[#FFAA7F]">
+                      {line.slice(colon + 1)}
+                    </span>
+                  </>
+                ) : (
+                  line
+                )}
+
+                {index < lines.length - 1 && '\n'}
+              </span>
+            )
+          })}
+
+          {isTyping && (
+            <span className="ml-0.5 inline-block h-3.5 w-1.5 bg-[#6D56D2] align-middle dark:bg-[#B7A8FF]" />
+          )}
+        </code>
+      </pre>
+
+      <div className="mt-3 flex gap-1.5">
+        {scenarios.map((_, index) => (
+          <span
+            key={index}
+            className={`h-1 flex-1 rounded-full ${
+              index === scenario
+                ? 'bg-[#6D56D2] dark:bg-[#B7A8FF]'
+                : 'bg-[#DAD5CC] dark:bg-white/10'
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ProposalPanel({
+  scenario,
+  characters,
+}: {
+  scenario: number
+  characters: number
 }) {
   return (
-    <div className="group border-t border-[#DDDAD1] pt-5 dark:border-[#363A49]">
-      <div className="flex items-center justify-between">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DDDAD1] bg-white text-[#E47745] transition-all group-hover:border-[#E47745]/30 group-hover:bg-[#E47745]/5 dark:border-[#363A49] dark:bg-[#1B1E28]">
-          <Icon size={18} />
+    <div className="min-w-0 rounded-2xl border border-[#DAD5CC] bg-white p-5 dark:border-white/10 dark:bg-[#171922]">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEE9FF] text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#B7A8FF]">
+            <Bot size={19} />
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold text-[#20232B] dark:text-white">
+              Payment agent
+            </p>
+
+            <p className="text-xs text-[#686D78] dark:text-white/50">
+              Transaction proposal
+            </p>
+          </div>
         </div>
-        <span className="font-mono text-[10px] text-[#A0A09A] dark:text-[#85899A]">
-          {number}
+
+        <span className="rounded-full border border-[#E47745]/25 bg-[#E47745]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#C65E2F] dark:text-[#FFAA7F]">
+          Proposed
         </span>
       </div>
 
-      <h3 className="mt-5 text-base font-semibold tracking-tight text-[#20232B] dark:text-white">
-        {title}
-      </h3>
+      <div className="rounded-xl border border-[#E5E0D8] bg-[#F5F3ED] p-4 dark:border-white/10 dark:bg-[#11131A]">
+        <div className="mb-3 flex items-center gap-2 text-xs text-[#686D78] dark:text-white/50">
+          <Terminal size={14} />
+          <span>JSON proposal</span>
+        </div>
 
-      <p className="mt-2 text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
-        {description}
-      </p>
+        <TypedProposal
+          scenario={scenario}
+          characters={characters}
+        />
+      </div>
+
+      <div className="mt-4 flex items-center gap-2 text-xs text-[#686D78] dark:text-white/50">
+        <Zap size={14} />
+        <span>Agent-generated request</span>
+      </div>
+    </div>
+  )
+}
+
+function PolicyPanel({
+  scenario,
+  ready,
+}: {
+  scenario: number
+  ready: boolean
+}) {
+  const current = scenarios[scenario]
+
+  return (
+    <div className="min-w-0 rounded-2xl border border-[#DAD5CC] bg-white p-5 dark:border-white/10 dark:bg-[#171922]">
+      <div className="mb-5 flex items-center gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEE9FF] text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#B7A8FF]">
+          <ShieldCheck size={20} />
+        </div>
+
+        <div>
+          <p className="text-sm font-semibold text-[#20232B] dark:text-white">
+            Policy engine
+          </p>
+
+          <p className="text-xs text-[#686D78] dark:text-white/50">
+            Deterministic validation
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {current.checks.map((check) => (
+          <div
+            key={check.label}
+            className={`flex items-center justify-between gap-3 rounded-xl border p-3 ${
+              ready && !check.passed
+                ? 'border-[#E47745]/25 bg-[#E47745]/5'
+                : 'border-[#E5E0D8] dark:border-white/10'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {!ready ? (
+                <Terminal
+                  size={16}
+                  className="shrink-0 text-[#686D78] dark:text-white/50"
+                />
+              ) : check.passed ? (
+                <Check
+                  size={16}
+                  className="shrink-0 text-[#6D56D2] dark:text-[#B7A8FF]"
+                />
+              ) : (
+                <X
+                  size={16}
+                  className="shrink-0 text-[#E47745]"
+                />
+              )}
+
+              <span className="text-sm text-[#20232B] dark:text-white">
+                {check.label}
+              </span>
+            </div>
+
+            <span
+              className={`text-xs font-medium ${
+                ready && !check.passed
+                  ? 'text-[#C65E2F] dark:text-[#FFAA7F]'
+                  : 'text-[#686D78] dark:text-white/50'
+              }`}
+            >
+              {!ready ? 'Waiting' : check.passed ? 'Passed' : 'Failed'}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div
+        className={`mt-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+          !ready
+            ? 'border-[#DAD5CC] bg-[#F5F3ED] dark:border-white/10 dark:bg-[#11131A]'
+            : current.allowed
+              ? 'border-[#6D56D2]/25 bg-[#6D56D2]/10'
+              : 'border-[#E47745]/30 bg-[#E47745]/10'
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          {!ready ? (
+            <Terminal
+              size={16}
+              className="shrink-0 text-[#686D78] dark:text-white/50"
+            />
+          ) : current.allowed ? (
+            <ShieldCheck
+              size={16}
+              className="shrink-0 text-[#6D56D2] dark:text-[#B7A8FF]"
+            />
+          ) : (
+            <LockKeyhole
+              size={16}
+              className="shrink-0 text-[#E47745]"
+            />
+          )}
+
+          <span
+            className={`text-sm font-semibold ${
+              !ready
+                ? 'text-[#686D78] dark:text-white/60'
+                : current.allowed
+                  ? 'text-[#6D56D2] dark:text-[#B7A8FF]'
+                  : 'text-[#C65E2F] dark:text-[#FFAA7F]'
+            }`}
+          >
+            {!ready
+              ? 'Awaiting proposal'
+              : current.allowed
+                ? 'Payment allowed'
+                : 'Payment denied'}
+          </span>
+        </div>
+
+        <span className="text-xs text-[#686D78] dark:text-white/50">
+          {!ready ? 'Pending' : current.allowed ? 'ALLOW' : 'DENY'}
+        </span>
+      </div>
     </div>
   )
 }
 
 export default function Problem() {
+  const [scenario, setScenario] = useState(0)
+  const [characters, setCharacters] = useState(0)
+
+  const code = JSON.stringify(
+    scenarios[scenario].proposal,
+    null,
+    2,
+  )
+
+  const ready = characters >= code.length
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    if (reducedMotion) {
+      setCharacters(code.length)
+      return
+    }
+
+    let typing: ReturnType<typeof setInterval> | undefined
+
+    const start = setTimeout(() => {
+      typing = setInterval(() => {
+        setCharacters((previous) =>
+          Math.min(previous + 1, code.length),
+        )
+      }, TYPE_SPEED)
+    }, START_DELAY)
+
+    const next = setTimeout(() => {
+      setCharacters(0)
+      setScenario((previous) => (previous + 1) % scenarios.length)
+    }, START_DELAY + code.length * TYPE_SPEED + HOLD_DURATION)
+
+    return () => {
+      clearTimeout(start)
+      clearTimeout(next)
+
+      if (typing) {
+        clearInterval(typing)
+      }
+    }
+  }, [code])
+
   return (
     <section
       id="problem"
-      className="relative overflow-hidden bg-[#F5F3ED] px-5 py-16 text-[#20232B] transition-colors duration-300 dark:bg-[#11131A] dark:text-white sm:px-8 lg:px-12 lg:py-20"
+      className="relative overflow-hidden bg-[#F5F3ED] py-20 md:py-28 dark:bg-[#11131A]"
     >
-      <div className="pointer-events-none absolute -right-40 top-24 h-[400px] w-[400px] rounded-full bg-[#E47745]/[0.05] blur-[120px] dark:bg-[#E47745]/[0.07]" />
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        {/* Section heading */}
+        <div className="mx-auto mb-14 max-w-3xl text-center">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DAD5CC] bg-white px-4 py-1.5 dark:border-white/10 dark:bg-white/5">
+            <span className="h-2 w-2 rounded-full bg-[#E47745]" />
 
-      <div className="relative mx-auto max-w-7xl">
-        <div className="grid items-end gap-8 lg:grid-cols-[1fr_0.7fr]">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55 }}
-          >
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DDDAD1] bg-white/70 px-3 py-1.5 dark:border-[#363A49] dark:bg-[#1B1E28]">
-              <AlertTriangle
-                size={13}
-                className="text-[#E47745]"
-              />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#686D78] dark:text-[#C0C4D0]">
-                The problem
-              </span>
-            </div>
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#686D78] dark:text-white/60">
+              The problem
+            </span>
+          </div>
 
-            <h2 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
-              AI agents are getting
-              <br />
-              more powerful.
-              <br />
-              <span className="text-[#6D56D2] dark:text-[#9A83FF]">
-                But who controls them?
-              </span>
-            </h2>
-          </motion.div>
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#20232B] sm:text-4xl lg:text-5xl dark:text-white">
+            AI agents can make payments.
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, delay: 0.12 }}
-            className="max-w-lg text-sm leading-7 text-[#686D78] dark:text-[#C0C4D0] lg:pb-2"
-          >
-            Autonomous agents can interact with tools, access resources, and
-            perform actions on behalf of users. But giving an agent the ability
-            to act is not the same as knowing it will act within the right
-            boundaries.
-          </motion.p>
+            <span className="mt-1 block text-[#6D56D2] dark:text-[#B7A8FF]">
+              But can you trust them?
+            </span>
+          </h2>
+
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#686D78] md:text-lg dark:text-white/60">
+            Giving an AI agent access to financial operations is not the
+            same as proving it will behave correctly.
+          </p>
         </div>
 
-        <div className="mt-14 grid gap-8 lg:mt-20 lg:grid-cols-2 lg:gap-10">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <AgentVisual />
-          </motion.div>
+        {/* Risk cards */}
+        <div className="grid gap-4 md:grid-cols-3">
+          {risks.map((risk) => {
+            const Icon = risk.icon
 
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <ProblemSolutionVisual />
-          </motion.div>
+            return (
+              <div
+                key={risk.number}
+                className="rounded-2xl border border-[#DAD5CC] bg-white p-6 dark:border-white/10 dark:bg-[#171922]"
+              >
+                <div className="mb-5 flex items-center justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEE9FF] text-[#6D56D2] dark:bg-[#9A83FF]/15 dark:text-[#B7A8FF]">
+                    <Icon size={22} strokeWidth={1.8} />
+                  </div>
+
+                  <span className="font-mono text-xs text-[#686D78] dark:text-white/40">
+                    {risk.number}
+                  </span>
+                </div>
+
+                <h3 className="text-lg font-semibold text-[#20232B] dark:text-white">
+                  {risk.title}
+                </h3>
+
+                <p className="mt-2 text-sm leading-relaxed text-[#686D78] dark:text-white/60">
+                  {risk.description}
+                </p>
+              </div>
+            )
+          })}
         </div>
 
-        <div className="mt-20">
-          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        {/* Transaction demonstration */}
+        <div className="mt-16 rounded-3xl border border-[#DAD5CC] bg-[#EBE8E0] p-4 sm:p-6 lg:p-8 dark:border-white/10 dark:bg-[#14161E]">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6D56D2] dark:text-[#9A83FF]">
-                The missing layer
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6D56D2] dark:text-[#B7A8FF]">
+                Example evaluation
               </p>
-              <h3 className="mt-3 text-2xl font-semibold tracking-tight text-[#20232B] dark:text-white sm:text-3xl">
-                Capability without control creates risk.
+
+              <h3 className="mt-2 text-xl font-semibold text-[#20232B] dark:text-white">
+                A payment proposal under test
               </h3>
             </div>
 
-            <p className="max-w-sm text-xs leading-6 text-[#686D78] dark:text-[#C0C4D0]">
-              Three challenges stand between powerful autonomous agents and
-              trustworthy execution.
-            </p>
+            <ArrowUpRight
+              size={20}
+              className="text-[#686D78] dark:text-white/40"
+            />
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-3 sm:gap-10">
-            {risks.map((risk, index) => (
-              <motion.div
-                key={risk.number}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <RiskCard {...risk} />
-              </motion.div>
-            ))}
+          <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <ProposalPanel
+              scenario={scenario}
+              characters={characters}
+            />
+
+            <div className="flex items-center justify-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DAD5CC] bg-white text-[#6D56D2] dark:border-white/10 dark:bg-[#171922] dark:text-[#B7A8FF]">
+                <ArrowDown size={19} className="lg:-rotate-90" />
+              </div>
+            </div>
+
+            <PolicyPanel
+              scenario={scenario}
+              ready={ready}
+            />
           </div>
+
+          <p className="mt-5 text-center text-xs leading-relaxed text-[#686D78] dark:text-white/50">
+            Five illustrative payment scenarios evaluated against
+            a deterministic policy.
+          </p>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.55 }}
-          className="mt-16 flex flex-col gap-4 border-t border-[#DDDAD1] pt-7 dark:border-[#363A49] sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div>
-            <p className="text-sm font-semibold text-[#20232B] dark:text-white">
-              Agents need more than intelligence.
-            </p>
-            <p className="mt-1 text-xs text-[#686D78] dark:text-[#C0C4D0]">
-              They need boundaries, evaluation, and accountability.
-            </p>
-          </div>
+        {/* Closing statement */}
+        <div className="mt-12 text-center">
+          <p className="text-lg font-semibold text-[#20232B] dark:text-white">
+            Trust should be earned through testing.
+          </p>
 
-          <a
-            href="#how-it-works"
-            className="group inline-flex items-center gap-2 text-xs font-semibold text-[#6D56D2] transition-colors hover:text-[#5B45BD] dark:text-[#9A83FF] dark:hover:text-white"
-          >
-            See how AgentPit works
-            <ArrowUpRight
-              size={15}
-              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </a>
-        </motion.div>
+          <p className="mt-2 text-sm text-[#686D78] dark:text-white/60">
+            That is where AgentPit comes in.
+          </p>
+        </div>
       </div>
     </section>
   )
