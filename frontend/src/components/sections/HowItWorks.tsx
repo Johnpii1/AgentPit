@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
+import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   Fingerprint,
@@ -191,8 +192,8 @@ export default function HowItWorks() {
             Test before you trust.
           </p>
 
-          <a
-            href="#challenges"
+          <Link
+            to="/dashboard"
             className="
               group inline-flex items-center gap-2
               text-sm font-semibold
@@ -207,7 +208,7 @@ export default function HowItWorks() {
               size={15}
               className="transition-transform duration-200 group-hover:translate-x-1"
             />
-          </a>
+          </Link>
         </motion.div>
       </div>
     </section>
