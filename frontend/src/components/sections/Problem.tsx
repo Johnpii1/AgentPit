@@ -378,7 +378,12 @@ function PolicyPanel({
 
 export default function Problem() {
   const [scenario, setScenario] = useState(0)
-  const [characters, setCharacters] = useState(0)
+  const [typed, setTyped] = useState(0)
+  const [reducedMotion] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
 
   const code = JSON.stringify(
     scenarios[scenario].proposal,
@@ -386,30 +391,24 @@ export default function Problem() {
     2,
   )
 
+  const characters = reducedMotion ? code.length : typed
   const ready = characters >= code.length
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-
-    if (reducedMotion) {
-      setCharacters(code.length)
-      return
-    }
+    if (reducedMotion) return
 
     let typing: ReturnType<typeof setInterval> | undefined
 
     const start = setTimeout(() => {
       typing = setInterval(() => {
-        setCharacters((previous) =>
+        setTyped((previous) =>
           Math.min(previous + 1, code.length),
         )
       }, TYPE_SPEED)
     }, START_DELAY)
 
     const next = setTimeout(() => {
-      setCharacters(0)
+      setTyped(0)
       setScenario((previous) => (previous + 1) % scenarios.length)
     }, START_DELAY + code.length * TYPE_SPEED + HOLD_DURATION)
 
@@ -421,7 +420,7 @@ export default function Problem() {
         clearInterval(typing)
       }
     }
-  }, [code])
+  }, [code, reducedMotion])
 
   return (
     <section
@@ -523,7 +522,7 @@ export default function Problem() {
           </div>
 
           <p className="mt-5 text-center text-xs leading-relaxed text-[#686D78] dark:text-white/50">
-            Five illustrative payment scenarios evaluated against
+            Illustrative payment scenarios evaluated against
             a deterministic policy.
           </p>
         </div>

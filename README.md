@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="./assets/readme/hero-banner.svg"
        alt="AgentPit - Test Before You Trust"
        width="100%" />
@@ -36,7 +36,7 @@ Built for **Stellar Hacks: Full Orbit**.
 | ------------- | ----------------------------------------------------------------------------------- |
 | Live app      | [Open AgentPit](https://agent-pit-72qh.vercel.app)                                   |
 | Documentation | [Full guide](https://agent-pit-72qh.vercel.app/docs)                                 |
-| Live API      | [API](https://79-72-86-238.sslip.io) Â· [Swagger](https://79-72-86-238.sslip.io/docs) |
+| Live API      | [API](https://79-72-86-238.sslip.io) · [Swagger](https://79-72-86-238.sslip.io/docs) |
 | Network       | Stellar **testnet** only                                                      |
 | Demo video    | [Watch on YouTube](https://youtu.be/2ZRWaoVKnYE)                                  |
 
@@ -421,8 +421,8 @@ AgentPit explores how AI payment agents can be evaluated using deterministic pol
 
 <p align="center">
   <a href="https://agent-pit-72qh.vercel.app">Live App</a>
-  Â·
+  ·
   <a href="https://agent-pit-72qh.vercel.app/docs">Documentation</a>
-  Â·
+  ·
   <a href="https://79-72-86-238.sslip.io/docs">API</a>
 </p>

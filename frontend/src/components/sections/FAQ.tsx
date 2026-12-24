@@ -24,7 +24,7 @@ const questions = [
     category: 'PAYMENTS',
     question: 'Does AgentPit use real money?',
     answer:
-      'No. AgentPit currently operates on Stellar testnet. Only scenario C-01 moves funds: 5.00 testnet USDC, signed server-side by a dedicated testnet account. Testnet tokens have no real-world value. Mainnet is not supported.',
+      'No. AgentPit currently operates on Stellar testnet. In an evaluation only scenario C-01 moves funds: 5.00 testnet USDC, signed server-side by a dedicated testnet account. The optional x402 simulation X-01 pays 0.10 testnet USDC. Testnet tokens have no real-world value. Mainnet is not supported.',
   },
   {
     number: '04',

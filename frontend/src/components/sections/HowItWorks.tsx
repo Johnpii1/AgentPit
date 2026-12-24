@@ -192,7 +192,7 @@ export default function HowItWorks() {
           </p>
 
           <a
-            href="/"
+            href="#challenges"
             className="
               group inline-flex items-center gap-2
               text-sm font-semibold
