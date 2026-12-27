@@ -943,6 +943,16 @@ function AgentsPage() {
                       Run a simulation
                     </Link>
 
+                    {!selectedAgent.is_fixture && (
+                      <Link
+                        to={`/agents/new?from=${encodeURIComponent(selectedAgent.id)}`}
+                        className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] px-5 py-3 text-[10px] font-semibold text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B] dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white"
+                      >
+                        <Plus size={14} />
+                        Create new from this agent
+                      </Link>
+                    )}
+
                     <Link
                       to="/policies"
                       className="inline-flex items-center gap-2 rounded-full border border-[#E5E2D9] px-5 py-3 text-[10px] font-semibold text-[#686D78] transition-colors hover:bg-white hover:text-[#20232B] dark:border-[#363A49] dark:text-[#C0C4D0] dark:hover:bg-[#252936] dark:hover:text-white"
