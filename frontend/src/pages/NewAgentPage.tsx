@@ -286,6 +286,13 @@ function NewAgentPage() {
     (step === 1 && (kind === 'starter' || urlValid)) ||
     step === 2
 
+  const continueHint =
+    step === 0 && !agentName.trim()
+      ? 'Enter an agent name to continue.'
+      : step === 1 && kind === 'webhook' && !urlValid
+        ? 'Enter a valid HTTPS webhook URL to continue, or choose the starter agent.'
+        : null
+
   const selectedPolicy = policies.find((policy) => policy.id === policyId)
 
   const handleNext = () => {
@@ -815,6 +822,15 @@ function NewAgentPage() {
                       </p>
                     </div>
                   </>
+                )}
+
+                {step < 3 && !canContinue && continueHint && (
+                  <p
+                    role="status"
+                    className="mt-6 text-[11px] font-semibold text-[#C2410C] dark:text-[#FFB38A]"
+                  >
+                    {continueHint}
+                  </p>
                 )}
 
                 <div className="mt-9 flex items-center justify-between border-t border-[#E5E2D9] pt-6 dark:border-[#363A49]">
