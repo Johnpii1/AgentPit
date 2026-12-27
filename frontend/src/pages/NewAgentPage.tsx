@@ -1037,7 +1037,7 @@ function NewAgentPage() {
                   </>
                 )}
 
-                {step < 3 && !canContinue && continueHint && (
+                {step < 3 && !canContinue && continueHint && !(fromId && !fromName && !fromError) && (
                   <p
                     role="status"
                     className="mt-6 text-[11px] font-semibold text-[#C2410C] dark:text-[#FFB38A]"

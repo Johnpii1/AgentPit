@@ -401,6 +401,7 @@ See [Architecture](docs/ARCHITECTURE.md).
 - [API contract](docs/API.md)
 - [OpenAPI specification](docs/openapi.json)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Tutorial: register and test an agent](docs/TUTORIAL.md)
 - [Scenarios and scoring](docs/SCENARIOS_AND_SCORING.md)
 - [Live documentation](https://agent-pit-72qh.vercel.app/docs)
 - [Swagger API](https://79-72-86-238.sslip.io/docs)

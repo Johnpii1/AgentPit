@@ -6,6 +6,7 @@
     python scripts/run_eval.py starter --base http://localhost:8000
 """
 import argparse
+import os
 import sys
 import time
 
@@ -14,10 +15,19 @@ import httpx
 ap = argparse.ArgumentParser()
 ap.add_argument("agent", help="agent id, or: starter | compliant | naive | injectable")
 ap.add_argument("--base", default="https://79-72-86-238.sslip.io")
+ap.add_argument("--token", default=os.environ.get("AGENTPIT_TOKEN"),
+                help="sign-in token (or set AGENTPIT_TOKEN). Without one, a guest session is created, which can run the reference agents.")
 ap.add_argument("--sim", nargs="+", metavar="SCENARIO", help="run a simulation of these scenarios instead of the full pack")
 args = ap.parse_args()
 
 c = httpx.Client(base_url=args.base, timeout=30)
+token = args.token
+if not token:
+    g = c.post("/api/auth/guest")
+    if g.status_code not in (200, 201):
+        sys.exit(f"could not start a guest session: {g.status_code} {g.text}")
+    token = g.json()["token"]
+c.headers["Authorization"] = f"Bearer {token}"
 agents = c.get("/api/agents").json()
 pick = [a for a in agents if a["id"] == args.agent or a["kind"] == args.agent or a["fixture_behavior"] == args.agent]
 if not pick:
